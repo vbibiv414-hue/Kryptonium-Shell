@@ -1,8 +1,12 @@
 # Kryptonium
 
-A minimal, lightweight [Quickshell](https://quickshell.org) shell for Wayland. One config, three compositors: **Hyprland**, **Niri** and **MangoWC**.
+A small Quickshell shell for Wayland that runs the same config on Hyprland, Niri and MangoWC. It ships a bar, dock, launcher, control panel, notifications, wallpaper manager, desktop widgets, a custom lock screen and a settings app, with six UI languages (English, Vietnamese, Chinese, Russian, Spanish, Japanese).
 
-Bar, dock, app launcher, control panel, notifications, OSD, wallpaper manager, desktop widgets, custom lock screen and a settings app. The UI is translated into English, Vietnamese, Chinese, Russian, Spanish and Japanese.
+![Overview](assets/overview.jpg)
+
+| | |
+|---|---|
+| ![Music player and lyrics](assets/music.jpg) | ![Desktop pet](assets/pet.jpg) |
 
 ## Install
 
@@ -13,48 +17,42 @@ cd kryptonium
 qs -c kryptonium
 ```
 
-`install.sh` copies `kryptonium/` to `~/.config/quickshell/kryptonium`. Add `--sddm` to also install the login theme.
+On Arch, Artix and derivatives the script installs every dependency with pacman, and falls back to paru or yay for AUR packages. Elsewhere it prints the package list so you can install it yourself. It then copies `kryptonium/` to `~/.config/quickshell/kryptonium` and moves any previous install to a `.bak` folder.
 
-To autostart, run `qs -c kryptonium` from your compositor config.
+Flags: `-y` skips the prompt, `--dry-run` shows what would happen, `--no-deps` copies files only, `--sddm` also installs the login theme.
 
-## Requirements
+`install.sh` prints the autostart line for each compositor when it finishes. You need one of Hyprland, Niri or MangoWC already installed.
 
-- Quickshell with the Wayland, Pam and Io modules, Qt 6.5 or newer
-- python3
-- A compositor: Hyprland, Niri or MangoWC
-
-Optional, each enables one feature: `grim` and `slurp` (screenshots, lock blur), `wf-recorder` (recording), `wl-clipboard`, `brightnessctl`, `pactl`, `nmcli`, `powerprofilesctl`, `playerctl`-compatible MPRIS players, `cava` (visualizer), `fastfetch`, `matugen` (wallpaper colors), `wlr-randr` (monitor modes on Niri and Mango), `wlopm` (screen off on Mango), `kitty`.
-
-## Compositor notes
+## Compositor support
 
 | | Hyprland | Niri | MangoWC |
 |---|---|---|---|
 | Workspaces and previews | yes | yes | yes |
 | Cursor theme sync | yes | yes | yes |
-| Effects (blur, shadows, radius) | yes | border and radius | only on builds with scenefx |
-| Desktop pet follows the pointer | yes | no pointer IPC, wanders | yes |
+| Blur, shadows, rounded corners | yes | borders and corners | only with scenefx builds |
+| Pet follows the pointer | yes | no | yes |
 
-Mango effects are probed with `mango -p` and unsupported keys are removed, so builds without scenefx never show config errors.
+Mango settings are checked with `mango -p` and keys your build rejects are dropped, so a build without scenefx will not show config errors.
 
 ## Lock screen
 
-Enable the custom lock screen in Settings. It supports several layouts, drag-and-drop widgets, password indicators (dots, stars, bars, shapes), typing effects and wrong-password effects.
+Turn it on in Settings. It has full, floating and stack layouts, draggable widgets, four password indicators, and separate effects for typing and for a wrong password.
 
-## SDDM theme
+## Login theme
 
-`sddm/kryptonium-saturn` is a Qt 6 login theme with a parallax Saturn background, glass panels, and dark, light and black tones. Set `mode=` in its `theme.conf`.
+`sddm/kryptonium-saturn` is a Qt 6 SDDM theme with a parallax Saturn background and glass panels, in dark, light and black tones. Set `mode=` in its `theme.conf`. It needs SDDM 0.21 or newer, and blur needs Qt 6.5 or newer (older versions get a tinted panel).
 
 ```sh
-sudo ./sddm/install.sh
+./install.sh --no-deps --sddm
 sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/kryptonium-saturn
 ```
 
-Needs SDDM 0.21 or newer. Glass blur needs Qt 6.5 or newer and falls back to a tinted panel otherwise. If `/etc/sddm.conf` sets `Current=`, it overrides the theme, so edit that line.
+If `/etc/sddm.conf` sets `Current=`, it overrides the theme. Edit or remove that line.
 
 ## Status
 
-Developed on Artix Linux (runit) with fish. Hyprland is the most exercised target; Niri and Mango support is newer, so please open an issue with your compositor version if something is off.
+Built on Artix (runit) with fish, and Hyprland is the most tested target. If something breaks on Niri or Mango, open an issue with your compositor version.
 
-## License
+## Credits and license
 
-MIT. The login theme bundles the Inter font under the SIL Open Font License (see `sddm/kryptonium-saturn/fonts/LICENSE-Inter.txt`). The Saturn photo is from pixnio.com.
+MIT. The login theme bundles Inter under the SIL Open Font License (`sddm/kryptonium-saturn/fonts/LICENSE-Inter.txt`). The Saturn photo comes from pixnio.com.
