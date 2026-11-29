@@ -11,8 +11,8 @@ A small Quickshell shell for Wayland that runs the same config on Hyprland, Niri
 ## Install
 
 ```sh
-git clone https://github.com/<you>/kryptonium
-cd kryptonium
+git clone https://github.com/vbibiv414-hue/Kryptonium-Shell
+cd Kryptonium-Shell
 ./install.sh
 qs -c kryptonium
 ```
