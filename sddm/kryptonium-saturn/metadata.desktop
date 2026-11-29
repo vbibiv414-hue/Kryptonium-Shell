@@ -1,0 +1,9 @@
+[SddmGreeterTheme]
+Name=Kryptonium Saturn
+Description=Saturn login screen with parallax depth, dark, light and black tones
+Author=Kryptonium
+Version=1.0
+Type=sddm-theme
+MainScript=Main.qml
+ConfigFile=theme.conf
+QtVersion=6

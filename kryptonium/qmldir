@@ -1,0 +1,96 @@
+singleton AppLauncherState 1.0 AppLauncherState.qml
+AppLauncher 1.0 AppLauncher.qml
+ControlPanel 1.0 ControlPanel.qml
+WallpaperPanel 1.0 WallpaperPanel.qml
+BackdropLayer BackdropLayer.qml
+SettingsWindow SettingsWindow.qml
+singleton Config Config.qml
+Dock Dock.qml
+DockIcon DockIcon.qml
+DesktopWidgets DesktopWidgets.qml
+OSD 1.0 OSD.qml
+Bar 1.0 Bar.qml
+singleton Compositor 1.0 Compositor.qml
+singleton Cava 1.0 Cava.qml
+singleton Weather 1.0 Weather.qml
+HyprBackend 1.0 HyprBackend.qml
+NiriBackend 1.0 NiriBackend.qml
+MangoBackend 1.0 MangoBackend.qml
+singleton Wallpaper 1.0 Wallpaper.qml
+WallpaperLayer 1.0 WallpaperLayer.qml
+singleton Effects 1.0 Effects.qml
+singleton SysStats 1.0 SysStats.qml
+singleton Distro 1.0 Distro.qml
+singleton WTheme 1.0 WTheme.qml
+WShape 1.0 WShape.qml
+WClock 1.0 WClock.qml
+WStat 1.0 WStat.qml
+WWeather 1.0 WWeather.qml
+WCava 1.0 WCava.qml
+WMedia 1.0 WMedia.qml
+StylePicker 1.0 StylePicker.qml
+singleton Lock 1.0 Lock.qml
+LockScreen 1.0 LockScreen.qml
+LockContent 1.0 LockContent.qml
+LockCard 1.0 LockCard.qml
+LockSlider 1.0 LockSlider.qml
+LockPreview 1.0 LockPreview.qml
+LockDragHandle 1.0 LockDragHandle.qml
+LockPreviewWindow 1.0 LockPreviewWindow.qml
+ControlDash 1.0 ControlDash.qml
+singleton ContextMenu 1.0 ContextMenu.qml
+FrameLayer 1.0 FrameLayer.qml
+WExtra WExtra.qml
+singleton Tools 1.0 Tools.qml
+ToolsLayer 1.0 ToolsLayer.qml
+IntroFx 1.0 IntroFx.qml
+Bloom 1.0 Bloom.qml
+Shimmer 1.0 Shimmer.qml
+Ripple 1.0 Ripple.qml
+RoundClip 1.0 RoundClip.qml
+singleton Notifs 1.0 Notifs.qml
+NotifToasts 1.0 NotifToasts.qml
+ShotOverlay 1.0 ShotOverlay.qml
+ControlTabs 1.0 ControlTabs.qml
+ControlHotspot 1.0 ControlHotspot.qml
+DisplayArrange 1.0 DisplayArrange.qml
+DisplayModes 1.0 DisplayModes.qml
+ControlDrawer 1.0 ControlDrawer.qml
+ControlCards 1.0 ControlCards.qml
+BarPopout 1.0 BarPopout.qml
+Welcome 1.0 Welcome.qml
+ShapeBadge 1.0 ShapeBadge.qml
+WaveBar 1.0 WaveBar.qml
+CurveCell 1.0 CurveCell.qml
+HomeCard 1.0 HomeCard.qml
+Anim 1.0 Anim.qml
+CAnim 1.0 CAnim.qml
+StateLayer 1.0 StateLayer.qml
+ListAdd 1.0 ListAdd.qml
+ListRemove 1.0 ListRemove.qml
+ListDisplace 1.0 ListDisplace.qml
+SettingsRail 1.0 SettingsRail.qml
+HomeGroups 1.0 HomeGroups.qml
+SpringAnim 1.0 SpringAnim.qml
+Spring 1.0 Spring.qml
+FastfetchPage 1.0 FastfetchPage.qml
+singleton I18n 1.0 I18n.qml
+DepthSheen 1.0 DepthSheen.qml
+DepthShadow 1.0 DepthShadow.qml
+LockCookie 1.0 LockCookie.qml
+LockPowerChips 1.0 LockPowerChips.qml
+WDigital 1.0 WDigital.qml
+WFetch 1.0 WFetch.qml
+CornerDock 1.0 CornerDock.qml
+SizeScrim 1.0 SizeScrim.qml
+PolkitPrompt 1.0 PolkitPrompt.qml
+WelcomeMock 1.0 WelcomeMock.qml
+BatteryWatch 1.0 BatteryWatch.qml
+PrivacyDot 1.0 PrivacyDot.qml
+singleton ScriptWidget 1.0 ScriptWidget.qml
+singleton Eggs 1.0 Eggs.qml
+EggIdle 1.0 EggIdle.qml
+HotCorners 1.0 HotCorners.qml
+SwitcherLayer 1.0 SwitcherLayer.qml
+LockWarn 1.0 LockWarn.qml
+LockKeys 1.0 LockKeys.qml
