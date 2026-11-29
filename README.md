@@ -6,7 +6,8 @@ A small Quickshell shell for Wayland that runs the same config on Hyprland, Niri
 
 | | |
 |---|---|
-| ![Music player and lyrics](assets/music.jpg) | ![Desktop pet](assets/pet.jpg) |
+| ![Control panel](assets/control.jpg) | ![Desktop pet](assets/pet.jpg) |
+| ![Teal wallpaper theme](assets/teal.jpg) | ![Fastfetch widget on a forest wallpaper](assets/forest.jpg) |
 
 ## Install
 
@@ -48,6 +49,18 @@ sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/kryptonium-saturn
 ```
 
 If `/etc/sddm.conf` sets `Current=`, it overrides the theme. Edit or remove that line.
+
+## Troubleshooting
+
+No sound on MangoWC: without systemd nothing starts PipeWire for you. Add these lines to `~/.config/mango/config.conf`:
+
+```
+exec_once=pipewire
+exec_once=wireplumber
+exec_once=pipewire-pulse
+```
+
+Mango uses `exec_once` with an underscore, and `mango -p` checks the syntax. Do not put them in `kryptonium-session.conf`, which the shell rewrites.
 
 ## Status
 
