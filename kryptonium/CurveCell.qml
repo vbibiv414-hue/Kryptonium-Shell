@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 
-// Thẻ xem đường cong chuyển động (trang Motion trong Settings): bấm để chạy thử
 Rectangle {
     DepthSheen {}
     id: cc

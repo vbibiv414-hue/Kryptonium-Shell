@@ -116,7 +116,7 @@ Singleton {
         if (mode === "rec" && !canRec) { note = missing(["wf-recorder"]); return }
         if (overlayOpen || freezeProc.running) return
         overlayMode = mode
-        const base = "/tmp/kryptonium-shot-" + Date.now() + "-"
+        const base = (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/kryptonium-shot-" + Date.now() + "-"
         let cmd = ""
         let chk = ""
         for (const s of Quickshell.screens) {

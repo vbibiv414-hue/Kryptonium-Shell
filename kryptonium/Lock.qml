@@ -21,7 +21,7 @@ Singleton {
         buffer = ""; error = ""; busy = false
         pendingTest = !!test
         if (Config.lockCfg.layout === "floating" && Config.lockCfg.shotBg) {
-            const base = "/tmp/kryptonium-lock-" + Date.now() + "-"
+            const base = (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/kryptonium-lock-" + Date.now() + "-"
             let cmd = ""
             for (const s of Quickshell.screens)
                 cmd += "grim -o '" + s.name + "' '" + base + s.name + ".png' & "

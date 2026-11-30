@@ -1,8 +1,5 @@
 .pragma library
 
-// Thư viện hình dùng chung cho ShapeBadge (huy hiệu) và WShape (widget desktop).
-// Mỗi hình được đổi về dạng bán kính theo góc R[i] tại theta = 2*pi*i/N, nên hai hình bất kỳ có thể nội suy (morph) cho nhau.
-
 var N = 240
 
 var defs = {
@@ -121,7 +118,6 @@ function heartOutline() {
     return P
 }
 
-// spec: tên trong defs, hoặc object { t: "cookie", n, a, rot } (kiểu cookie cũ của widget)
 function radial(spec) {
     var d = typeof spec === "string" ? (defs[spec] || defs.circle) : spec
     var R = new Array(N), i, th

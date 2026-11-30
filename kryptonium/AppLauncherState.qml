@@ -11,7 +11,7 @@ Singleton {
 
     Settings {
         id: _settings
-        fileName: "/home/xuandang/.config/minimal-shell/launcher.conf"
+        fileName: Quickshell.env("HOME") + "/.config/kryptonium/launcher.conf"
         property string recentIdsSerialized: "[]"
     }
 

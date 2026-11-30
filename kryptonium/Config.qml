@@ -234,7 +234,6 @@ Singleton {
         return edgeInset(side, name) + (dockPosition === side ? (dockReserve[name] || 0) : 0)
     }
     function setDock(k, v) { const c = Object.assign({}, dockCfg); c[k] = v; dockCfg = c; saveTimer.restart() }
-    // kiểu dáng / chuyển động (trang Home, Shapes, Motion, Components trong Settings)
     property var styleCfg: ({ motion: "expressive", speed: 100, bounce: 100, sliderK: 100, switchIcons: true, wavy: true, waveThick: 4, shape: "default", shapeWidgets: true })
     function widgetShape(k) { const m = styleCfg.wshape; return (m && m[k]) ? m[k] : "default" }
     function setWidgetShape(k, v) { const c = Object.assign({}, styleCfg); const m = Object.assign({}, c.wshape || {}); m[k] = v; c.wshape = m; styleCfg = c; saveTimer.restart() }
@@ -313,7 +312,6 @@ Singleton {
     property string animLevel: "full"
     readonly property real animK: animLevel === "off" ? 0 : (animLevel === "lite" ? 0.55 : 1)
     function ms(v) { return Math.round(v * animK * 100 / Math.max(25, styleCfg.speed)) }
-    // ── Design tokens (merge of Hikai / Caelestia / Noctalia / Serpantinum) ──
     readonly property int rSm: Math.round(radius * 0.5)
     readonly property int rMd: radius
     readonly property int rLg: radius + 4
@@ -337,7 +335,6 @@ Singleton {
     readonly property var curEffects: [0.34, 0.8, 0.34, 1, 1, 1]
     readonly property var curOut: [0.16, 1, 0.3, 1, 1, 1]
     readonly property var curIn: [0.4, 0, 0.2, 1, 1, 1]
-    // Lò xo vật lý (độ cứng, giảm chấn) theo token; Speed ~ tần số, Bounce ~ độ nảy
     readonly property real spSpeed: Math.max(0.5, Math.min(2, styleCfg.speed / 100))
     readonly property real spBounce: Math.max(0, Math.min(2, styleCfg.bounce / 100))
     readonly property var springTok: ({ lnSize: [150, 0.7], lnItem: [260, 0.68], ctlReveal: [55, 0.9], ctlPanel: [110, 0.78], ctlTab: [230, 0.72], ctlTile: [300, 0.62], spatialFast: [800, 0.6], spatialDefault: [380, 0.8], spatialSlow: [200, 0.8], effectsFast: [3800, 1], effectsDefault: [1600, 1], effectsSlow: [800, 1] })

@@ -3436,7 +3436,7 @@ FloatingWindow {
                     }
                     Card {
                                             SettingRow { label: I18n.tr("TTY access") }
-                        ActionButton { label: I18n.tr("I WANT TO ACCESS TTY"); onClicked: Quickshell.execDetached(["sh", "-c", 'e="$1"; for t in kitty foot alacritty konsole xterm; do command -v $t >/dev/null && exec $t -e "$e" tty; done', "sh", Quickshell.env("HOME") + "/.local/share/kryptonium/eggs.py"]) }
+                        ActionButton { label: I18n.tr("I WANT TO ACCESS TTY"); onClicked: Quickshell.execDetached(["sh", "-c", 'e="$1"; for t in kitty foot alacritty konsole xterm; do command -v $t >/dev/null && exec $t -e python3 "$e" tty; done', "sh", Quickshell.shellPath("eggs.py")]) }
                     }
                     Card {
                         SettingRow { label: I18n.tr("Tux Sleep Reminder"); description: I18n.tr("Stay idle for 15 seconds") }

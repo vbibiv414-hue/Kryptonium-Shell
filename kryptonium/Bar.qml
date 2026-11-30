@@ -549,6 +549,7 @@ PanelWindow {
     component IconButton: Rectangle {
         id: ib
         property string glyph: ""
+        property string glyphFont: ""
         property color glyphColor: '#d5d6d8'
         property int glyphSize: 16
         property bool hovered: false
@@ -571,6 +572,7 @@ PanelWindow {
             anchors.centerIn: parent
             text: ib.glyph
             color: ib.glyphColor
+            font.family: ib.glyphFont !== "" ? ib.glyphFont : Qt.application.font.family
             font.pixelSize: ib.glyphSize
         }
         MouseArea {
@@ -650,9 +652,10 @@ PanelWindow {
                 gap: 4
                 IconButton {
                     Layout.alignment: Qt.AlignCenter
-                    glyph: "\ue8f7"
+                    glyph: Distro.glyph
+                    glyphFont: "JetBrainsMono Nerd Font"
                     glyphColor: '#d1d1d3'
-                    glyphSize: 16
+                    glyphSize: 17
                     onClicked: AppLauncherState.toggle()
                 }
                 IconButton {

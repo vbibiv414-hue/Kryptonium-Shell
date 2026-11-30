@@ -171,7 +171,7 @@ Scope {
 
     Process {
         id: kgProc
-        command: ["sh", "-c", "exec python3 \"$HOME/.local/share/kryptonium/kugou.py\" \"$@\"", "sh", root.fArtist, root.fTitle, String(Math.round(root.fLen))]
+        command: ["python3", Quickshell.shellPath("kugou.py"), root.fArtist, root.fTitle, String(Math.round(root.fLen))]
         stdout: StdioCollector {
             onStreamFinished: {
                 if (root.fKey !== root.trackKey) return

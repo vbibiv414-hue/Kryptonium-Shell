@@ -139,7 +139,7 @@ Scope {
                         }
                         win.items = out
                         const ids = out.filter(o => o.text.indexOf("[[ binary data") === 0).slice(0, 12).map(o => o.id)
-                        if (ids.length > 0) imgProc.exec(["sh", "-c", 'd=/tmp/kryptonium-clip; mkdir -p "$d"; for i in "$@"; do [ -s "$d/$i.png" ] || cliphist decode "$i" > "$d/$i.png" 2>/dev/null; done', "sh"].concat(ids))
+                        if (ids.length > 0) imgProc.exec(["sh", "-c", 'umask 077; d="${XDG_RUNTIME_DIR:-/tmp}/kryptonium-clip"; mkdir -p "$d"; for i in "$@"; do [ -s "$d/$i.png" ] || cliphist decode "$i" > "$d/$i.png" 2>/dev/null; done', "sh"].concat(ids))
                     }
                 }
             }
@@ -233,7 +233,7 @@ Scope {
                                 fillMode: Image.PreserveAspectFit
                                 asynchronous: true
                                 cache: false
-                                source: isImg && win.imgReady ? "file:///tmp/kryptonium-clip/" + modelData.id + ".png" : ""
+                                source: isImg && win.imgReady ? "file://" + (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/kryptonium-clip/" + modelData.id + ".png" : ""
                             }
                             Rectangle {
                                 id: pin

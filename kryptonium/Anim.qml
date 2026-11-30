@@ -1,9 +1,5 @@
 import QtQuick
 
-// NumberAnimation dùng chung (kiểu Anim của caelestia). Chọn kind thay vì tự gõ curve + duration:
-//   spatial  vị trí/kích thước, nảy nhẹ      spring  nảy mạnh (hover, bấm)
-//   fast     chuyển nhanh                    effects màu/opacity, không nảy
-//   slow     panel lớn                       out / in  vào / ra không nảy
 NumberAnimation {
     property string kind: "spatial"
     readonly property var cfg: ({

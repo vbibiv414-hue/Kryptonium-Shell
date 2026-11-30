@@ -1,6 +1,5 @@
 import QtQuick
 
-// Thanh tiến trình dạng sóng (phẳng dần khi gần 0% và 100%). wavy=false thì là đường thẳng.
 Item {
     id: root
     property real value: 0.5

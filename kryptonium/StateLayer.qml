@@ -1,7 +1,5 @@
 import QtQuick
 
-// Lớp trạng thái kiểu M3 (caelestia StateLayer): hover sáng nhẹ, bấm sáng hơn + gợn lan từ điểm bấm.
-// Đặt làm con của một Rectangle có radius; không dùng layer/shader nên không tốn GPU.
 MouseArea {
     id: sl
     property real radius: parent && parent.radius !== undefined ? parent.radius : 0

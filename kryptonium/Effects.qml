@@ -59,7 +59,6 @@ Singleton {
         L.push("window-rule {")
         L.push("    geometry-corner-radius " + radius)
         L.push("    clip-to-geometry true")
-        L.push("    // viền focus không tô đặc phía sau cửa sổ trong suốt (nếu không, cửa sổ đang focus bị sáng lên, mất opacity/blur)")
         L.push("    draw-border-with-background false")
         L.push("}")
         L.push("")

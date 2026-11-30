@@ -1,7 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 
-// Thẻ tóm tắt ở trang Home của Settings
 Rectangle {
     DepthSheen {}
     id: hc

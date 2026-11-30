@@ -1,15 +1,12 @@
 import QtQuick
 import "ShapeLib.js" as Lib
 
-// Hình nền của widget desktop. Mặc định giữ kiểu cũ (cookie / penta / cloud / arch / pill).
-// Khi Settings > Shapes chọn một hình và bật "Apply to desktop widgets" thì mọi widget dùng hình đó, và đổi hình sẽ biến dạng mượt.
-// Có thể đổ đầy theo level (0..1) từ đáy.
 Canvas {
     id: c
-    property string kind: "cookie"        // cookie | penta | cloud | arch | pill
+    property string kind: "cookie"
     property color color: WTheme.surface
     property color fillColor: WTheme.fill
-    property real level: -1               // < 0: không đổ đầy
+    property real level: -1
     property int lobes: 12
     property real amp: 0.07
     property real rot: 0
@@ -17,7 +14,7 @@ Canvas {
     Behavior on shown { SpringAnim { token: "spatialSlow" } }
     antialiasing: true
 
-    property string slot: ""              // clock | cpu | ram | disk | media | weather — chọn riêng trong Settings > Shapes
+    property string slot: ""
     readonly property string chosen: slot !== "" ? Config.widgetShape(slot) : "default"
     readonly property bool over: chosen !== "default"
     readonly property var spec: over ? chosen : (kind === "arch" ? "arch" : (kind === "pill" ? "pill" : ({ t: "cookie", n: lobes, a: amp, rot: rot })))

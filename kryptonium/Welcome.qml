@@ -39,7 +39,7 @@ Scope {
         else later(() => Tools.toggleClip())
     }
 
-    Timer { interval: 2500; running: true; onTriggered: { root.booted = true; if (!Config.welcomeDone) root.live = true } }
+    Timer { interval: 2500; running: true; onTriggered: { root.booted = true; if (!Config.welcomeDone) { root.live = true; Config.setWelcomeDone(true) } } }
 
     PanelWindow {
         id: win

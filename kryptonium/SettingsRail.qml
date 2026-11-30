@@ -1,8 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
 
-// Thanh rail của Settings: một "viên chọn" duy nhất trượt giữa các mục bằng lò xo (không tô từng hàng),
-// rail thu 72px / mở 220px cũng bằng lò xo. Mục gom theo nhóm Style · Shell · System.
 Item {
     id: rail
     property var win
@@ -44,7 +42,6 @@ Item {
 
     Spring { id: indY; target: rail.selIdx >= 0 ? rail.entryY(rail.selIdx) : 0; token: "spatialFast"; eps: 0.05 }
 
-    // đầu rail
     Item {
         id: head
         width: parent.width
@@ -152,7 +149,6 @@ Item {
         }
     }
 
-    // chân rail: ghim mở rộng + đổi layout
     Item {
         id: foot
         anchors.bottom: parent.bottom

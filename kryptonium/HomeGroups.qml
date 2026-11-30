@@ -2,8 +2,6 @@ import QtQuick
 import Quickshell
 import QtQuick.Layouts
 
-// Trang Home của Settings: các mục chia theo nhóm Style · Shell · System, mỗi thẻ có một dòng tóm tắt giá trị hiện tại.
-// Thẻ Style to hơn (hay chỉnh nhất). Rê chuột vào thì hình huy hiệu biến dạng (circle -> cookie).
 ColumnLayout {
     id: hg
     property var win

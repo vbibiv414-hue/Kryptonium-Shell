@@ -42,7 +42,7 @@ Scope {
                     Tools.recordRegion(g)
                     return
                 }
-                const tmp = "/tmp/kryptonium-crop-" + Date.now() + ".png"
+                const tmp = (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/kryptonium-crop-" + Date.now() + ".png"
                 crop.grabToImage(function (r) {
                     r.saveToFile(tmp)
                     Tools.finishShot(tmp, action)

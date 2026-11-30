@@ -217,7 +217,7 @@ Scope {
         onIsIdleChanged: {
             if (!isIdle || root.up) return
             root.spawn()
-            if (!Eggs.has("sleep")) Quickshell.execDetached([Quickshell.env("HOME") + "/.local/share/kryptonium/eggs.py", "sleep"])
+            if (!Eggs.has("sleep")) Quickshell.execDetached(["python3", Quickshell.shellPath("eggs.py"), "sleep"])
         }
     }
 

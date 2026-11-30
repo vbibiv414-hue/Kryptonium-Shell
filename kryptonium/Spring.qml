@@ -1,7 +1,5 @@
 import QtQuick
 
-// Giá trị chạy theo lò xo (khối lượng 1): F = -k(x - target) - c·v, c = 2ζ√k. Dùng khi cần đọc value/velocity hoặc snap().
-//   Spring { id: w; target: open ? 236 : 96; token: "spatialDefault" }   rồi dùng w.value
 Item {
     id: sp
     visible: false

@@ -1,7 +1,6 @@
 import QtQuick
 import "ShapeLib.js" as Lib
 
-// Hình huy hiệu: đổi shape thì biến dạng mượt (morph) sang hình mới. shape = "default" thì vẽ hình tròn.
 Item {
     id: root
     property string shape: "circle"

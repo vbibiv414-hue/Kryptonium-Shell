@@ -1,11 +1,8 @@
-# Kryptonium themegen - sinh palette kiểu Material You từ wallpaper (hoặc 1 màu hex) rồi render template ra file cho từng app.
-# Không cần matugen. Cú pháp template tương thích matugen: {{colors.primary.default.hex}}
 import sys, os, re, json, math, zlib, struct, subprocess, tempfile, shutil, warnings, glob
 warnings.simplefilter('ignore')
 
 NL = chr(10)
 
-# ============================== ảnh -> màu nguồn ==============================
 
 def png_rows(path):
     d = open(path, 'rb').read()
@@ -109,7 +106,6 @@ def samples_pil(path):
     return out, len(raw) // 4
 
 def samples_any(path):
-    # 1) Pillow nếu có (đọc được mọi định dạng)  2) tự đọc PNG  3) nhờ ImageMagick / ffmpeg đổi sang PNG rồi đọc
     try:
         return samples_pil(path)
     except Exception:
@@ -138,7 +134,6 @@ def samples_any(path):
         shutil.rmtree(tmp, ignore_errors=True)
     return None
 
-# ============================== màu: sRGB <-> CIE Lab (tone = L*) ==============================
 
 WHITE = (0.95047, 1.0, 1.08883)
 
@@ -174,7 +169,6 @@ def lab_to_lin(L, a, b):
     return r, g, bl
 
 def lch_to_rgb(L, C, h):
-    # giảm chroma dần cho tới khi màu nằm trong gamut sRGB (giữ nguyên tone và hue)
     if L <= 0.5:
         return (0, 0, 0)
     if L >= 99.5:
@@ -200,7 +194,6 @@ def hexs(rgb):
     return '#%02x%02x%02x' % rgb
 
 def pick_source(samples):
-    # chia ô 4 bit/kênh, điểm = số pixel x (0.25 + độ rực) -> ưu tiên màu chiếm nhiều nhưng không bỏ qua màu rực
     buckets = {}
     for R, G, B in samples:
         acc = buckets.setdefault((R >> 4, G >> 4, B >> 4), [0, 0, 0, 0])
@@ -220,10 +213,8 @@ def pick_source(samples):
             best, best_score = (R, G, B), score
     return best
 
-# ============================== palette Material You (xấp xỉ, dựng trên CIE LCh) ==============================
 
 def scheme_params(name, hue, chroma):
-    # (hue, chroma) cho 5 palette: primary, secondary, tertiary, neutral, neutral variant
     n = name.replace('scheme-', '').replace('_', '-')
     if n == 'content':
         return ((hue, chroma), (hue, max(chroma - 32, chroma * 0.5)), (hue + 60, max(chroma - 16, chroma * 0.6)),
@@ -243,9 +234,8 @@ def scheme_params(name, hue, chroma):
         return ((hue, 48), (hue, 16), (hue + 60, 24), (hue, 0), (hue, 0))
     if n == 'fruit-salad':
         return ((hue - 50, 48), (hue - 50, 36), (hue, 36), (hue, 10), (hue, 16))
-    return ((hue, 36), (hue, 16), (hue + 60, 24), (hue, 6), (hue, 8))   # tonal-spot (mặc định)
+    return ((hue, 36), (hue, 16), (hue + 60, 24), (hue, 6), (hue, 8))
 
-# role -> (palette, tone khi dark, tone khi light)
 ROLES = {
     'primary': ('p', 80, 40), 'on_primary': ('p', 20, 100), 'primary_container': ('p', 30, 90), 'on_primary_container': ('p', 90, 10),
     'primary_fixed': ('p', 90, 90), 'primary_fixed_dim': ('p', 80, 80), 'on_primary_fixed': ('p', 10, 10), 'on_primary_fixed_variant': ('p', 30, 30),
@@ -268,7 +258,7 @@ def build_colors(src_rgb, scheme, mode):
     L, a, b = rgb_to_lab(*src_rgb)
     chroma = math.hypot(a, b)
     hue = math.degrees(math.atan2(b, a)) % 360
-    if chroma < 6:                      # ảnh gần như xám: không có hue -> lấy xanh dương làm gốc
+    if chroma < 6:
         hue, chroma = 265.0, 6.0
     (ph, pc), (sh, sc), (th, tc), (nh, nc), (vh, vc) = scheme_params(scheme, hue, chroma)
     pal = {'p': (ph, pc), 's': (sh, sc), 't': (th, tc), 'e': (25.0, 84.0), 'n': (nh, nc), 'v': (vh, vc)}
@@ -280,7 +270,6 @@ def build_colors(src_rgb, scheme, mode):
         colors[role] = {'dark': dark, 'light': light, 'default': dark if mode == 'dark' else light}
     return colors
 
-# ============================== render template ==============================
 
 def fmt_color(hexcol, f):
     r, g, b = int(hexcol[1:3], 16), int(hexcol[3:5], 16), int(hexcol[5:7], 16)
@@ -325,12 +314,10 @@ def render(text, colors, warn):
         i = k + 2
     return ''.join(out)
 
-# ============================== catalog app (tự phát hiện app đã cài) ==============================
 APPS = []
 
 FIXED = {'black': '#45475a', 'red': '#f38ba8', 'green': '#a6e3a1', 'yellow': '#f9e2af', 'orange': '#fab387',
          'white': '#bac2de', 'bblack': '#585b70', 'bwhite': '#a6adc8'}
-# 16 màu ANSI: red/green/yellow cố định cho dễ đọc, blue/magenta/cyan lấy theo theme
 ANSI = ['#45475a', '#f38ba8', '#a6e3a1', '#f9e2af', 'primary', 'tertiary', 'secondary', '#bac2de',
         '#585b70', '#f38ba8', '#a6e3a1', '#f9e2af', 'primary', 'tertiary', 'secondary', '#a6adc8']
 ANSI_NAMES = ['black', 'red', 'green', 'yellow', 'blue', 'magenta', 'cyan', 'white']
@@ -339,7 +326,6 @@ def tok(role, f='hex'):
     return '{{colors.%s.default.%s}}' % (role, f)
 
 def hx(spec, stripped=False):
-    # spec: tên role Material ('primary') hoặc màu cố định ('#f38ba8')
     if spec.startswith('#'):
         return spec[1:] if stripped else spec
     return tok(spec, 'hex_stripped' if stripped else 'hex')
@@ -358,13 +344,10 @@ def add(id, name, cat, out, tpl, hook='', hint='', bins=(), dirs=(), globs=(), i
 
 HEAD = '# Kryptonium - generated by themegen, do not edit'
 
-# Màu sống cho MỌI terminal đang mở (kiểu pywal / Noctalia): ghi chuỗi OSC 4/10/11/12 vào các pty của mình,
-# terminal nào hiểu thì đổi màu ngay, kể cả chữ đã in ra bằng màu ANSI (vd fastfetch). Không cần đóng mở lại.
 add('livepty', 'All open terminals (live)', 'terminal', '', '',
     hint='Recolors every terminal you already have open, instantly (no restart). Works with kitty, foot, alacritty, ghostty, wezterm...',
     bins=['sh'])
 
-# ---------------- terminals ----------------
 add('kitty', 'Kitty', 'terminal', '.config/kitty/kryptonium-colors.conf', T(
     HEAD,
     'foreground              ' + hx('on_surface'), 'background              ' + hx('surface'),
@@ -431,7 +414,6 @@ def konsole():
 add('konsole', 'Konsole', 'terminal', '.local/share/konsole/Kryptonium.colorscheme', konsole(),
     hint='Konsole > Settings > Edit Current Profile > Appearance > pick "Kryptonium"', bins=['konsole'])
 
-# ---------------- editors / cli ----------------
 add('btop', 'Btop', 'misc', '.config/btop/themes/kryptonium.theme', T(
     HEAD,
     *['theme[%s]="%s"' % (k, tok(r)) for k, r in [
@@ -527,7 +509,6 @@ add('zathura', 'Zathura', 'misc', '.config/zathura/kryptonium', T(
         ('recolor-lightcolor', 'surface'), ('recolor-darkcolor', 'on_surface')]]),
     hint='" ~/.config/zathura/zathurarc' + NL + 'include kryptonium', bins=['zathura'], dirs=['.config/zathura'])
 
-# ---------------- launcher / notifications / bar ----------------
 add('rofi', 'Rofi', 'launcher', '.config/rofi/kryptonium.rasi', T(
     '/* Kryptonium - generated by themegen, do not edit */', '* {',
     *['    %s: %s;' % (k, hx(r)) for k, r in [
@@ -582,7 +563,6 @@ add('sway', 'Sway', 'compositor', '.config/sway/kryptonium-colors', T(
     hook='swaymsg reload >/dev/null 2>&1 || true',
     hint='# ~/.config/sway/config' + NL + 'include ~/.config/sway/kryptonium-colors', bins=['sway'], dirs=['.config/sway'])
 
-# ---------------- toolkits ----------------
 GTK_LINES = [('accent_color', 'primary'), ('accent_bg_color', 'primary'), ('accent_fg_color', 'on_primary'),
              ('destructive_color', 'error'), ('destructive_bg_color', 'error'), ('destructive_fg_color', 'on_error'),
              ('error_color', 'error'), ('error_bg_color', 'error'), ('error_fg_color', 'on_error'),
@@ -604,8 +584,6 @@ add('gtk4', 'GTK 4', 'system', '.config/gtk-4.0/kryptonium-colors.css', GTK,
     dirs=['.config/gtk-4.0'], globs=['/usr/lib/libgtk-4.so*', '/usr/lib64/libgtk-4.so*', '/usr/lib/*/libgtk-4.so*'])
 
 def qtct():
-    # 21 vai trò QPalette theo thứ tự: WindowText Button Light Midlight Dark Mid Text BrightText ButtonText Base Window Shadow
-    # Highlight HighlightedText Link LinkVisited AlternateBase NoRole ToolTipBase ToolTipText PlaceholderText
     roles = ['on_surface', 'surface_container', 'surface_container_highest', 'surface_container_high', 'surface_container_lowest',
              'outline_variant', 'on_surface', 'on_surface', 'on_surface', 'surface_container_low', 'surface', 'shadow',
              'primary', 'on_primary', 'primary', 'tertiary', 'surface_container', 'surface', 'surface_container_high',
@@ -613,7 +591,7 @@ def qtct():
     def row(rs):
         return ', '.join('#ff' + tok(r, 'hex_stripped') for r in rs)
     disabled = list(roles)
-    for i in (0, 6, 8, 13):          # chữ ở trạng thái disabled mờ đi
+    for i in (0, 6, 8, 13):
         disabled[i] = 'outline'
     return T('[ColorScheme]', 'active_colors=' + row(roles), 'disabled_colors=' + row(disabled), 'inactive_colors=' + row(roles))
 for q, nm in (('qt6ct', 'Qt 6 (qt6ct)'), ('qt5ct', 'Qt 5 (qt5ct)')):
@@ -650,9 +628,7 @@ add('kde', 'KDE colors', 'system', '.local/share/color-schemes/Kryptonium.colors
     hint='System Settings > Colors > Kryptonium (the hook also runs plasma-apply-colorscheme)',
     bins=['plasma-apply-colorscheme', 'systemsettings'])
 
-# ---------------- compositors ----------------
 def argb0x(role):
-    # định dạng màu của mangowc: 0xRRGGBBAA
     return '0x' + tok(role, 'hex_stripped') + 'ff'
 
 add('niri', 'Niri', 'compositor', '.config/niri/kryptonium-colors.kdl', T(
@@ -739,8 +715,6 @@ add('lazygit', 'lazygit', 'misc', '.config/lazygit/kryptonium.yml', T(
         '    LG_CONFIG_FILE=$f command lazygit $argv', 'end'))])
 
 
-# ============================== phát hiện app + user templates + main ==============================
-
 def home_path(p):
     p = os.path.expanduser(p)
     return p if os.path.isabs(p) else os.path.join(os.path.expanduser('~'), p)
@@ -761,7 +735,6 @@ def is_installed(app):
     return False
 
 def user_apps():
-    # template tự thêm: ~/.config/kryptonium/user-templates/*.json  (1 object hoặc 1 mảng object)
     d = os.path.expanduser('~/.config/kryptonium/user-templates')
     res = []
     if not os.path.isdir(d):
@@ -787,7 +760,6 @@ def user_apps():
             sys.stderr.write('user template %s skipped: %s' % (fn, e) + NL)
     return res
 
-# app nào tự nối được dòng cấu hình: id -> (file, line, comment, create, mode, regex)
 AUTO_INC = {
     'foot':    ('.config/foot/foot.ini', 'include=~/.config/foot/kryptonium-colors.ini', '#', True, 'prepend'),
     'ghostty': ('.config/ghostty/config', 'config-file = kryptonium-colors', '#', True, 'append'),
@@ -811,7 +783,6 @@ AUTO_INC = {
                 {'custom_palette': 'true', 'color_scheme_path': '~/.config/qt5ct/colors/kryptonium.conf', 'style': 'Fusion'}),
 }
 
-# lệnh reload để app ĐANG MỞ nhận màu mới ngay (không cần đóng mở lại). Cùng 1 lệnh chỉ chạy 1 lần mỗi đợt.
 GTK_RELOAD = ("c=$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null) && [ -n \"$c\" ] && "
               "{ gsettings set org.gnome.desktop.interface color-scheme default; sleep 0.2; "
               "eval gsettings set org.gnome.desktop.interface color-scheme $c; } || true")
@@ -859,7 +830,6 @@ MANGO_OLD = [('root_color', 'rootcolor'), ('border_color', 'bordercolor'), ('foc
              ('scratchpad_color', 'scratchpadcolor'), ('global_color', 'globalcolor'), ('overlay_color', 'overlaycolor')]
 
 def mango_fix(text):
-    # mango moi dung snake_case, mango cu dung ten dinh lien: do bang `mango -p`
     if not shutil.which('mango'):
         return text
     t = tempfile.NamedTemporaryFile('w', suffix='.conf', delete=False)
@@ -880,7 +850,7 @@ def mango_fix(text):
 def all_apps():
     byid = {}
     for a in APPS + user_apps():
-        byid[a['id']] = a            # user template trùng id thì ghi đè bản có sẵn
+        byid[a['id']] = a
     return list(byid.values())
 
 def cmd_list():
@@ -966,14 +936,12 @@ def live_sequences(colors):
     out = []
     for i in range(16):
         out.append(ESC + ']4;%d;%s' % (i, col(ANSI[i])) + BEL)
-    out.append(ESC + ']10;' + col('on_surface') + BEL)    # chữ mặc định
-    out.append(ESC + ']11;' + col('surface') + BEL)       # nền
-    out.append(ESC + ']12;' + col('primary') + BEL)       # con trỏ
+    out.append(ESC + ']10;' + col('on_surface') + BEL)
+    out.append(ESC + ']11;' + col('surface') + BEL)
+    out.append(ESC + ']12;' + col('primary') + BEL)
     return ''.join(out)
 
 def fastfetch_ansi():
-    # fastfetch chỉ đổi màu theo palette khi dùng tên ANSI (blue, magenta...), màu hex/38;2 thì cứng.
-    # Đổi 1 lần, có backup .kryptonium.bak. Màu thứ 1 -> blue(primary), 2 -> magenta, 3 -> cyan, còn lại -> blue.
     cfg = os.path.expanduser('~/.config/fastfetch/config.jsonc')
     if not os.path.isfile(cfg) or os.path.exists(cfg + '.kryptonium.bak'):
         return
@@ -1010,8 +978,6 @@ def push_terminals(colors):
     return n
 
 def ensure_include(a):
-    # nối / thay dòng cấu hình vào config chính của app (1 lần, có backup), để màu sinh ra thật sự được app đọc
-    # inc = (file, line, comment, create[, mode[, regex]]), mode: append (mặc định) | prepend | key (thay dòng khớp regex)
     inc = a.get('inc')
     if not inc:
         return
@@ -1079,7 +1045,6 @@ def ensure_include(a):
                 body = NL.join(lines[idx + 1:end])
                 m = re.search(r'^([ \t]*import[ \t]*=[ \t]*\[)(.*?)(\])', body, re.S | re.M)
                 if m:
-                    # đã có danh sách import: nhét file của mình vào cuối danh sách
                     inner = m.group(2).rstrip()
                     sep = '' if (not inner.strip() or inner.endswith(',')) else ','
                     entry = ' "~/.config/alacritty/kryptonium-colors.toml"' if '\n' not in m.group(2) else '    "~/.config/alacritty/kryptonium-colors.toml",' + NL

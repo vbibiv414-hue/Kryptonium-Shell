@@ -55,6 +55,7 @@ ShellRoot {
     LockWarn {}
     LockKeys {}
     PrivacyDot {}
+    NotifToasts {}
     PolkitPrompt {}
     Welcome {
         id: welcome
