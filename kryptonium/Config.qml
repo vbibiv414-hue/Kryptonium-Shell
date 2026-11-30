@@ -132,7 +132,7 @@ Singleton {
             onRead: line => console.warn("[matugen stderr]", line)
         }
         onExited: (code, status) => {
-            if (code !== 0) console.warn("matugen chạy lỗi — kiểm tra đã cài matugen và ~/.config/matugen/config.toml chưa")
+            if (code !== 0) console.warn("matugen failed: check that matugen is installed and ~/.config/matugen/config.toml exists")
 
             if (root.currentWallpaper !== runningFor) {
                 root.runMatugenFor(root.currentWallpaper)
