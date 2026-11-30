@@ -19,8 +19,8 @@ for a in "$@"; do
     fi
 done
 
-required="quickshell qt6-5compat qt6-svg python curl pipewire wireplumber libpulse networkmanager bluez util-linux brightnessctl power-profiles-daemon grim slurp wl-clipboard wf-recorder wlr-randr fastfetch cava ttf-jetbrains-mono-nerd"
-optional="matugen wlopm wtype noto-fonts-cjk python-pillow"
+required="quickshell qt6-5compat qt6-svg python curl pipewire wireplumber libpulse networkmanager bluez util-linux brightnessctl power-profiles-daemon grim slurp wl-clipboard wf-recorder wlr-randr fastfetch cava ttf-jetbrains-mono-nerd cliphist satty libnotify"
+optional="matugen wlopm wtype noto-fonts-cjk python-pillow tesseract tesseract-data-eng xdg-utils"
 
 run() {
     if [ "$dry" -eq 1 ]; then echo "+ $*"; else "$@"; fi
