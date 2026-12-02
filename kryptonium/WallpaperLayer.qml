@@ -320,7 +320,7 @@ Variants {
                 current = path
                 out.z = 1
                 inc.z = 2
-                inc.kind = Wallpaper.quick ? "fade" : Wallpaper.transition
+                inc.kind = Wallpaper.quick ? "fade" : Wallpaper.pickTransition()
                 inc.animate = !first
                 inc.p = 0
                 inc.pending = true

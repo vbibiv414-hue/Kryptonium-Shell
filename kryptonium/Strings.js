@@ -2,6 +2,9 @@
 
 var table = {
  "vi": {
+  "Wallpapers are read from this folder. Empty = ~/wallpaper": "Ảnh nền được đọc từ thư mục này. Để trống = ~/wallpaper",
+  "Slideshow": "Trình chiếu",
+  "Pick a random wallpaper every few minutes. 0 = off": "Tự đổi ảnh nền ngẫu nhiên sau mỗi vài phút. 0 = tắt",
   "No": "Không",
   "Yes": "Có",
   "Fine. I'll starve.": "Thôi được. Mình nhịn đói vậy.",
@@ -843,6 +846,9 @@ var table = {
   "Put me down!": "Thả tao xuống!"
  },
  "zh": {
+  "Wallpapers are read from this folder. Empty = ~/wallpaper": "从此文件夹读取壁纸。留空 = ~/wallpaper",
+  "Slideshow": "幻灯片",
+  "Pick a random wallpaper every few minutes. 0 = off": "每隔几分钟随机更换壁纸。0 = 关闭",
   "No": "不",
   "Yes": "好",
   "Fine. I'll starve.": "好吧，我饿着就是了。",
@@ -1684,6 +1690,9 @@ var table = {
   "Put me down!": "放我下来！"
  },
  "ru": {
+  "Wallpapers are read from this folder. Empty = ~/wallpaper": "Обои берутся из этой папки. Пусто = ~/wallpaper",
+  "Slideshow": "Слайд-шоу",
+  "Pick a random wallpaper every few minutes. 0 = off": "Менять обои случайно каждые несколько минут. 0 = выкл",
   "No": "Нет",
   "Yes": "Да",
   "Fine. I'll starve.": "Ладно. Буду голодать.",
@@ -2525,6 +2534,9 @@ var table = {
   "Put me down!": "Отпусти меня!"
  },
  "es": {
+  "Wallpapers are read from this folder. Empty = ~/wallpaper": "Los fondos se leen de esta carpeta. Vacío = ~/wallpaper",
+  "Slideshow": "Presentación",
+  "Pick a random wallpaper every few minutes. 0 = off": "Cambiar el fondo al azar cada pocos minutos. 0 = apagado",
   "No": "No",
   "Yes": "Sí",
   "Fine. I'll starve.": "Vale. Me quedaré con hambre.",
@@ -3366,6 +3378,9 @@ var table = {
   "Put me down!": "¡Bájame!"
  },
  "ja": {
+  "Wallpapers are read from this folder. Empty = ~/wallpaper": "壁紙はこのフォルダーから読み込みます。空 = ~/wallpaper",
+  "Slideshow": "スライドショー",
+  "Pick a random wallpaper every few minutes. 0 = off": "数分ごとに壁紙をランダムに変更します。0 = オフ",
   "No": "いいえ",
   "Yes": "はい",
   "Fine. I'll starve.": "いいよ。我慢するよ。",

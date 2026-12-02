@@ -59,7 +59,7 @@ PanelWindow {
     readonly property bool wpMode: AppLauncherState.searchText.trim().startsWith("#")
     Process {
         running: root.showWindow
-        command: ["bash", "-c", "ls -1 '" + root.wpDir + "' 2>/dev/null | grep -Ei '\\.(jpg|jpeg|png|webp)$'"]
+        command: ["sh", "-c", "ls -1 \"$1\" 2>/dev/null | grep -Ei '\\.(jpg|jpeg|png|webp)$'", "sh", root.wpDir]
         stdout: StdioCollector {
             onStreamFinished: root.wpFiles = text.split("\n").filter(f => f.trim() !== "")
         }

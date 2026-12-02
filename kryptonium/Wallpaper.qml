@@ -6,7 +6,10 @@ import QtQuick
 Singleton {
     id: root
 
-    readonly property string dir: Quickshell.env("HOME") + "/wallpaper"
+    readonly property string defaultDir: Quickshell.env("HOME") + "/wallpaper"
+    property string dir: defaultDir
+    property int slideMin: 0
+    property int stepMode: 0
     readonly property string stateFile: Quickshell.env("HOME") + "/.config/kryptonium/wallpaper.conf"
 
     property string path: ""
@@ -39,24 +42,73 @@ Singleton {
         save()
     }
 
+    function pickTransition() {
+        return transition === "random" ? transitions[Math.floor(Math.random() * transitions.length)] : transition
+    }
+
+    function setDir(p) {
+        p = String(p).trim().replace(/^~(?=\/|$)/, Quickshell.env("HOME")).replace(/\/+$/, "")
+        if (p === "") p = defaultDir
+        if (p[0] !== "/" || p === dir) return
+        dir = p
+        Quickshell.execDetached(["mkdir", "-p", dir])
+        save()
+        imported()
+    }
+
+    function setSlide(m) {
+        slideMin = m
+        save()
+    }
+
+    function step(mode) {
+        stepMode = mode
+        listProc.running = true
+    }
+
+    function stepTo(l) {
+        if (l.length === 0) return
+        const i = l.indexOf(path.slice(path.lastIndexOf("/") + 1))
+        const n = stepMode === 2 ? (i + 1 + Math.floor(Math.random() * Math.max(1, l.length - 1))) % l.length
+                                 : (i + (stepMode === 0 ? 1 : -1) + l.length) % l.length
+        apply(dir + "/" + l[n])
+    }
+
+    Process {
+        id: listProc
+        command: ["sh", "-c", "ls -1 \"$1\" 2>/dev/null | grep -Ei '\\.(jpg|jpeg|png|webp)$'", "sh", root.dir]
+        stdout: StdioCollector { onStreamFinished: root.stepTo(text.split("\n").filter(s => s !== "")) }
+    }
+
+    Timer {
+        interval: root.slideMin * 60000
+        running: root.slideMin > 0
+        repeat: true
+        onTriggered: root.step(2)
+    }
+
     function save() {
         saveProc.command = ["sh", "-c",
-            "mkdir -p \"${1%/*}\"; printf '%s\\n%s\\n' \"$2\" \"$3\" > \"$1\"",
-            "sh", stateFile, (path === defaultPath ? "" : path), transition]
+            "mkdir -p \"${1%/*}\"; printf '%s\\n%s\\n%s\\n%s\\n' \"$2\" \"$3\" \"$4\" \"$5\" > \"$1\"",
+            "sh", stateFile, (path === defaultPath ? "" : path), transition, dir, slideMin]
         saveProc.running = true
     }
     Process { id: saveProc }
 
     Process {
         running: true
-        command: ["sh", "-c", "mkdir -p \"$1\"; cat \"$2\" 2>/dev/null", "sh", root.dir, root.stateFile]
+        command: ["cat", root.stateFile]
         stdout: StdioCollector {
             onStreamFinished: {
                 const l = text.split("\n")
                 if (l[0] && l[0].length > 0) root.path = l[0]
                 else if (Config.currentWallpaper) root.path = Config.currentWallpaper
                 else root.path = root.defaultPath
-                if (l[1] && root.transitions.indexOf(l[1]) >= 0) root.transition = l[1]
+                if (l[1] === "random" || root.transitions.indexOf(l[1]) >= 0) root.transition = l[1]
+                if (l[2] && l[2][0] === "/") root.dir = l[2]
+                const m = parseInt(l[3])
+                if (m > 0) root.slideMin = m
+                Quickshell.execDetached(["mkdir", "-p", root.dir])
             }
         }
     }

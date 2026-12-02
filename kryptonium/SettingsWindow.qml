@@ -2517,7 +2517,7 @@ FloatingWindow {
                         SettingRow { label: I18n.tr("Change effect") }
                         ChipGrid {
                             Layout.fillWidth: true
-                            options: Wallpaper.transitions
+                            options: Wallpaper.transitions.concat(["random"])
                             optionsAreObjects: false
                             value: Wallpaper.transition
                             onEdited: v => Wallpaper.setTransition(v)
@@ -2531,8 +2531,22 @@ FloatingWindow {
                     }
 
                     Card {
-                        SettingRow { label: I18n.tr("Wallpaper folder"); description: I18n.tr("Put images in ~/wallpaper, or import from the wallpaper panel") }
+                        SettingRow { label: I18n.tr("Wallpaper folder"); description: I18n.tr("Wallpapers are read from this folder. Empty = ~/wallpaper") }
+                        TextField {
+                            Layout.fillWidth: true
+                            placeholderText: "~/wallpaper"
+                            text: Wallpaper.dir
+                            color: "white"; font.family: Config.fontFamily
+                            background: Rectangle { radius: 8; color: Qt.rgba(1, 1, 1, 0.06) }
+                            onEditingFinished: Wallpaper.setDir(text)
+                        }
                         ActionButton { label: I18n.tr("Open folder"); onClicked: Wallpaper.openFolder() }
+                        Divider {}
+                        SettingRow { label: I18n.tr("Slideshow"); description: I18n.tr("Pick a random wallpaper every few minutes. 0 = off") }
+                        SliderControl {
+                            value: Wallpaper.slideMin; from: 0; to: 120; unit: " min"
+                            onEdited: v => Wallpaper.setSlide(Math.round(v))
+                        }
                     }
                 }
 

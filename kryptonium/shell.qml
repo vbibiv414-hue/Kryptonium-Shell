@@ -126,6 +126,9 @@ ShellRoot {
     IpcHandler {
         target: "wallpaper"
         function toggle(): void { wallpaperPanelOpen = !wallpaperPanelOpen }
+        function next(): void { Wallpaper.step(0) }
+        function prev(): void { Wallpaper.step(1) }
+        function random(): void { Wallpaper.step(2) }
     }
     IpcHandler {
         target: "welcome"

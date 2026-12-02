@@ -62,7 +62,7 @@ PanelWindow {
 
     Process {
         id: listProc
-        command: ["bash", "-c", "ls -1 '" + root.wallpaperDir + "' 2>/dev/null | grep -Ei '\\.(jpg|jpeg|png|webp)$'"]
+        command: ["sh", "-c", "ls -1 \"$1\" 2>/dev/null | grep -Ei '\\.(jpg|jpeg|png|webp)$'", "sh", root.wallpaperDir]
         stdout: StdioCollector {
             onStreamFinished: {
                 root.wallpapers = text.split("\n").filter(s => s.trim() !== "")
