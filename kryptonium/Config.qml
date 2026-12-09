@@ -42,6 +42,13 @@ Singleton {
     property alias dockEnabled: adapter.dockEnabled
     property alias dockPosition: adapter.dockPosition
     property alias dockIconSize: adapter.dockIconSize
+    property alias clock24: adapter.clock24
+    property alias clipMax: adapter.clipMax
+    property alias launcherScale: adapter.launcherScale
+    readonly property string hourFmt: clock24 ? "HH" : "hh"
+    readonly property string timeFmt: clock24 ? "HH:mm" : "hh:mm"
+    readonly property string timeFmtAP: clock24 ? "HH:mm" : "hh:mm AP"
+    readonly property string timeFmtS: clock24 ? "HH:mm:ss" : "hh:mm:ss AP"
 
     property bool desktopEditMode: false
     property string desktopPresetName: ""
@@ -92,6 +99,9 @@ Singleton {
             property bool dockEnabled: true
             property string dockPosition: "bottom"
             property int dockIconSize: 48
+            property bool clock24: false
+            property int clipMax: 750
+            property int launcherScale: 100
 
             property var desktopWidgets: ({})
         }
@@ -337,7 +347,7 @@ Singleton {
     readonly property var curIn: [0.4, 0, 0.2, 1, 1, 1]
     readonly property real spSpeed: Math.max(0.5, Math.min(2, styleCfg.speed / 100))
     readonly property real spBounce: Math.max(0, Math.min(2, styleCfg.bounce / 100))
-    readonly property var springTok: ({ lnSize: [150, 0.7], lnItem: [260, 0.68], ctlReveal: [55, 0.9], ctlPanel: [110, 0.78], ctlTab: [230, 0.72], ctlTile: [300, 0.62], spatialFast: [800, 0.6], spatialDefault: [380, 0.8], spatialSlow: [200, 0.8], effectsFast: [3800, 1], effectsDefault: [1600, 1], effectsSlow: [800, 1] })
+    readonly property var springTok: ({ lnSize: [150, 0.7], lnItem: [260, 0.68], ctlReveal: [55, 0.9], ctlPanel: [110, 0.78], ctlTab: [230, 0.72], ctlTile: [300, 0.62], spatialFast: [800, 0.6], spatialDefault: [380, 0.8], spatialSlow: [200, 0.8], pillLead: [900, 0.85], pillTrail: [240, 0.9], effectsFast: [3800, 1], effectsDefault: [1600, 1], effectsSlow: [800, 1] })
     function springK(t) { return (springTok[t] || springTok.spatialDefault)[0] * spSpeed * spSpeed }
     function springZ(t) { const z = (springTok[t] || springTok.spatialDefault)[1]; return Math.max(0.25, Math.min(1, 1 - (1 - z) * spBounce)) }
     function springQs(t) { return springK(t) / 79.4 }
@@ -366,6 +376,14 @@ Singleton {
         saveTimer.restart()
     }
     function setControlLayout(v) { controlLayout = v; saveTimer.restart() }
+    function applyEmber() {
+        setBarVariant("frame")
+        controlLayout = "tabs"
+        useWallpaperColors = true
+        radius = 16
+        fontFamily = "JetBrainsMono Nerd Font"
+        saveTimer.restart()
+    }
     function setWallpaperLayout(v) { wallpaperLayout = v; saveTimer.restart() }
     property bool wallpaperRealBlur: false
     function setWallpaperRealBlur(v) { wallpaperRealBlur = v; saveTimer.restart() }

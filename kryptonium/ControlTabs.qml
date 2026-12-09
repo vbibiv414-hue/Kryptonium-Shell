@@ -138,12 +138,18 @@ Item {
                     color: Qt.alpha(Config.accent, 0.28)
                     border.width: 1
                     border.color: Qt.alpha(Config.accent, 0.55)
-                    x: 4 + hlX
-                    width: hlW
-                    property real hlX: 0
-                    property real hlW: 80
-                    Behavior on hlX { SpringAnim { token: "ctlTab" } }
-                    Behavior on hlW { SpringAnim { token: "ctlTab" } }
+                    x: 4 + hlL
+                    width: hlR - hlL
+                    property real hlL: 0
+                    property real hlR: 80
+                    property bool goRight: true
+                    function go(nx, nw) {
+                        goRight = nx + nw / 2 >= (hlL + hlR) / 2
+                        hlL = nx
+                        hlR = nx + nw
+                    }
+                    Behavior on hlL { SpringAnim { token: hl.goRight ? "pillTrail" : "pillLead" } }
+                    Behavior on hlR { SpringAnim { token: hl.goRight ? "pillLead" : "pillTrail" } }
                 }
 
                 Row {
@@ -162,10 +168,10 @@ Item {
                             height: tabRow.height
                             width: tl.implicitWidth + 30
                             readonly property bool sel: ct.tab === index
-                            onSelChanged: if (sel) { hl.hlX = x; hl.hlW = width }
-                            onWidthChanged: if (sel) { hl.hlX = x; hl.hlW = width }
-                            onXChanged: if (sel) { hl.hlX = x; hl.hlW = width }
-                            Component.onCompleted: if (sel) { hl.hlX = x; hl.hlW = width }
+                            onSelChanged: if (sel) hl.go(x, width)
+                            onWidthChanged: if (sel) hl.go(x, width)
+                            onXChanged: if (sel) hl.go(x, width)
+                            Component.onCompleted: if (sel) hl.go(x, width)
                             Row {
                                 id: tl
                                 anchors.centerIn: parent
@@ -269,7 +275,7 @@ Item {
                             anchors.margins: 16
                             spacing: 4
                             Text {
-                                text: Qt.formatTime(clockTick.now, "hh:mm")
+                                text: Qt.formatTime(clockTick.now, Config.timeFmt)
                                 color: "white"
                                 font.family: Config.fontFamily
                                 font.pixelSize: 40

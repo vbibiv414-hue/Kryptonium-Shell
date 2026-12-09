@@ -1026,11 +1026,11 @@ PanelWindow {
                             return (Config.showDate
                                     ? Qt.formatDateTime(now, "ddd") + "\n" + Qt.formatDateTime(now, "d") + "\n" + Qt.formatDateTime(now, "MMM") + "\n"
                                     : "")
-                                + Qt.formatDateTime(now, "hh") + "\n" + Qt.formatDateTime(now, "mm") + "\n" + Qt.formatDateTime(now, "AP")
+                                + Qt.formatDateTime(now, Config.hourFmt) + "\n" + Qt.formatDateTime(now, "mm") + (Config.clock24 ? "" : "\n" + Qt.formatDateTime(now, "AP"))
                         }
                         return Config.showDate
-                            ? Qt.formatDateTime(now, "ddd d MMM  hh:mm AP")
-                            : Qt.formatTime(now, "hh:mm AP")
+                            ? Qt.formatDateTime(now, "ddd d MMM  " + Config.timeFmtAP)
+                            : Qt.formatTime(now, Config.timeFmtAP)
                     }
                     color: '#9c9d9f'
                     font.family: Config.fontFamily

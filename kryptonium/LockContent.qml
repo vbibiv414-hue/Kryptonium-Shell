@@ -358,7 +358,7 @@ Item {
                 spacing: 4
                 Text {
                     anchors.horizontalCenter: parent.horizontalCenter
-                    text: Qt.formatTime(lc.now, "hh:mm:ss AP")
+                    text: Qt.formatTime(lc.now, Config.timeFmtS)
                     color: "white"; font.family: Config.fontFamily; font.pixelSize: 34; font.bold: true
                 }
                 Text {

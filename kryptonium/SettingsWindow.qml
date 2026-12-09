@@ -16,8 +16,33 @@ FloatingWindow {
 
     property string activePage: "home"
     property bool railCompact: false
-    readonly property var pageGroup: ({ appearance: "Personalization", motion: "Personalization", components: "Personalization", bar: "Personalization", widgets: "Personalization", dock: "Personalization", layout: "Personalization", templates: "Personalization", wallpaper: "Personalization", lock: "Personalization", effects: "Personalization", terminal: "Personalization", cursor: "Personalization", display: "System", compositor: "System", notifs: "System", tools: "System", fastfetch: "System", eggs: "System" })
-    readonly property string pageLabel: { const f = navList.find(n => n.page === activePage); return f ? f.label : "" }
+    readonly property var groups: ({
+        g_style: ["appearance", "motion", "components", "templates"],
+        g_wall: ["wallpaper", "lock"],
+        g_bar: ["bar", "widgets"],
+        g_dock: ["dock", "layout", "corners"],
+        g_display: ["display", "compositor", "effects"],
+        g_tools: ["tools", "keybinds", "cursor", "terminal", "fastfetch"]
+    })
+    property string openGroup: ""
+    function navGo(p) {
+        if (!groups[p]) { activePage = p; return }
+        if (openGroup === p) { openGroup = ""; return }
+        openGroup = p
+        if (topOf(activePage) !== p) activePage = groups[p][0]
+    }
+    function navOn(n) { return n.sub ? activePage === n.page : topOf(activePage) === n.page && openGroup !== n.page }
+    readonly property var navRows: {
+        const out = []
+        const base = navQuery.trim() === "" ? navList : navShown
+        for (const n of base) {
+            out.push(n)
+            if (navQuery.trim() === "" && openGroup === n.page) for (const k of groups[n.page]) { const x = subList.find(y => y.page === k); out.push({ icon: x.icon, label: x.label, page: x.page, sub: true }) }
+        }
+        return out
+    }
+    function topOf(p) { for (const k in groups) if (groups[k].includes(p)) return k; return p }
+    readonly property string pageLabel: { const f = navList.find(n => n.page === activePage) || subList.find(n => n.page === activePage); return f ? f.label : "" }
     property string shapeTarget: "badge"
     function curShape() { return shapeTarget === "badge" ? Config.styleCfg.shape : Config.widgetShape(shapeTarget) }
     function setShape(v) { if (shapeTarget === "badge") Config.setStyle("shape", v); else Config.setWidgetShape(shapeTarget, v) }
@@ -31,7 +56,7 @@ FloatingWindow {
         home: "home overview summary style welcome",
         motion: "motion spring bounce speed expressive standard curves easing animation overshoot",
         components: "components sliders switches icons wavy progress thickness",
-        appearance: "theme color accent font palette radius dark light animations lite off performance",
+        appearance: "theme color accent font palette radius dark light animations lite off performance clock 24 hour 12 time",
         bar: "bar position height opacity pill transparency island solid float surround layout popouts right click widgets workspace",
         widgets: "shapes shape corners radius round icon badge cookie squircle flower heart accent widgets clock battery volume cpu ram network temperature calendar tray cava media",
         dock: "dock icons size position autohide pill magnify running attach frame expand reveal slide",
@@ -47,38 +72,46 @@ FloatingWindow {
         fastfetch: "fastfetch neofetch logo ascii modules terminal info config",
         cursor: "cursor pointer mouse theme size bibata",
         terminal: "terminal kitty foot opacity transparency padding font size cursor trail beam block prompt starship",
-        eggs: "easter egg eggs secret tux matrix cat pong troll hidden",
         corners: "hot corners alt tab window switcher shortcut",
+        keybinds: "keybinds keys shortcuts hotkeys bind super launcher",
         about: "about system info version kernel"
     })
     function pageMatch(q, n) {
         const t = q.trim().toLowerCase()
         if (t === "") return true
-        return n.label.toLowerCase().includes(t) || (navKeys[n.page] || "").includes(t)
+        return n.label.toLowerCase().includes(t) || (groups[n.page] || [n.page]).some(k => (navKeys[k] || "").includes(t))
     }
     readonly property var navShown: navList.filter(n => pageMatch(navQuery, n))
-    readonly property var navList: [
-        { icon: "\u2302", label: I18n.tr("Home"), page: "home" },
+    readonly property var subList: [
         { icon: "\u2699", label: I18n.tr("Appearance"), page: "appearance" },
         { icon: "\u223F", label: I18n.tr("Motion"), page: "motion" },
         { icon: "\u2630", label: I18n.tr("Components"), page: "components" },
+        { icon: "\u25D0", label: I18n.tr("Templates"), page: "templates" },
+        { icon: "\u25A8", label: I18n.tr("Wallpaper"), page: "wallpaper" },
+        { icon: "\u26BF", label: I18n.tr("Lock screen"), page: "lock" },
         { icon: "\u25AC", label: I18n.tr("Bar"), page: "bar" },
         { icon: "\u25A3", label: I18n.tr("Widgets"), page: "widgets" },
         { icon: "\u25A1", label: I18n.tr("Dock"), page: "dock" },
         { icon: "\u25A4", label: I18n.tr("Layout"), page: "layout" },
+        { icon: "\u25F0", label: I18n.tr("Hot corners"), page: "corners" },
         { icon: "\u25AD", label: I18n.tr("Display"), page: "display" },
-        { icon: "\u25D0", label: I18n.tr("Templates"), page: "templates" },
-        { icon: "\u25A8", label: I18n.tr("Wallpaper"), page: "wallpaper" },
-        { icon: "\u26BF", label: I18n.tr("Lock screen"), page: "lock" },
+        { icon: "\u2638", label: I18n.tr("Compositor"), page: "compositor" },
+        { icon: "\u2726", label: I18n.tr("Effects"), page: "effects" },
+        { icon: "\u2692", label: I18n.tr("Tools"), page: "tools" },
+        { icon: "\u2318", label: I18n.tr("Keybinds"), page: "keybinds" },
         { icon: "\u2196", label: I18n.tr("Cursor"), page: "cursor" },
         { icon: "\u25B8", label: I18n.tr("Terminal"), page: "terminal" },
-        { icon: "\u2726", label: I18n.tr("Effects"), page: "effects" },
-        { icon: "\u2638", label: I18n.tr("Compositor"), page: "compositor" },
+        { icon: "\u2328", label: I18n.tr("Fastfetch"), page: "fastfetch" }
+    ]
+    readonly property var navList: [
+        { icon: "\u2302", label: I18n.tr("Home"), page: "home" },
+        { icon: "\u2699", label: I18n.tr("Style"), page: "g_style" },
+        { icon: "\u25A8", label: I18n.tr("Wallpaper"), page: "g_wall" },
+        { icon: "\u25AC", label: I18n.tr("Bar"), page: "g_bar" },
+        { icon: "\u25A1", label: I18n.tr("Dock"), page: "g_dock" },
+        { icon: "\u25AD", label: I18n.tr("Display"), page: "g_display" },
         { icon: "\u2709", label: I18n.tr("Notifications"), page: "notifs" },
-        { icon: "\u2692", label: I18n.tr("Tools"), page: "tools" },
-        { icon: "\u2328", label: I18n.tr("Fastfetch"), page: "fastfetch" },
-        { icon: "\u2740", label: I18n.tr("Easter eggs"), page: "eggs" },
-        { icon: "\u25F0", label: I18n.tr("Hot corners"), page: "corners" },
+        { icon: "\u2692", label: I18n.tr("Tools"), page: "g_tools" },
         { icon: "\u24D8", label: I18n.tr("About"), page: "about" }
     ]
     readonly property string host: hostFile.text().trim()
@@ -95,7 +128,7 @@ FloatingWindow {
             required property var modelData
             required property int index
             sequence: index < 10 ? "Alt+" + ((index + 1) % 10) : ""
-            onActivated: root.activePage = modelData.page
+            onActivated: root.navGo(modelData.page)
         }
     }
     Process { id: testNotif; command: ["sh", "-c", 'notify-send -a Kryptonium -A "ok=Got it" -A "later=Later" "Test notification" "Swipe me sideways, hover to expand, right-click to dismiss." || notify-send -a Kryptonium "Test notification" "Swipe me sideways, hover to expand, right-click to dismiss."'] }
@@ -106,7 +139,7 @@ FloatingWindow {
         active: lockPreviewOpen
         LockPreviewWindow { onVisibleChanged: if (!visible) lockPreviewOpen = false }
     }
-    onActivePageChanged: { if (activePage === "templates") Config.rescanTemplates(); pgSpring.snap(40); pgSpring.target = 0 }
+    onActivePageChanged: { if (topOf(activePage) !== activePage) openGroup = topOf(activePage); if (activePage === "templates") Config.rescanTemplates(); pgSpring.snap(40); pgSpring.target = 0 }
 
     readonly property string osReleaseText: osReleaseFile.text()
     readonly property string distroName: {
@@ -180,81 +213,104 @@ FloatingWindow {
         { label: I18n.tr("Fruit Salad"), value: "scheme-fruit-salad" }
     ]
 
-    component SegmentedButton: RowLayout {
+    component SegmentedButton: Item {
         id: seg
         property var options: []
         property string value: ""
         signal edited(string v)
-        spacing: 4
+        implicitWidth: segRow.implicitWidth
+        implicitHeight: segRow.implicitHeight
 
-        Repeater {
-            model: seg.options
-            Rectangle {
-                required property string modelData
-                implicitHeight: 30
-                implicitWidth: label.implicitWidth + 22
-                radius: root.term ? 0 : 8
-                color: seg.value === modelData ? Config.accent : (ma.containsMouse ? Config.s4 : Config.s2)
-                Behavior on color { ColorAnimation { duration: Config.ms(120) } }
-                Text {
-                    font.family: Config.fontFamily
-                    id: label
-                    anchors.centerIn: parent
-                    text: modelData
-                    color: seg.value === modelData ? Config.s2 : "#c8c8d0"
-                    font.pixelSize: 13
-                }
-                MouseArea {
-                    id: ma
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    onClicked: seg.edited(parent.modelData)
+        SlidePill { id: segPill }
+
+        RowLayout {
+            id: segRow
+            spacing: 4
+            Repeater {
+                model: seg.options
+                Rectangle {
+                    id: sb
+                    required property string modelData
+                    readonly property bool sel: seg.value === modelData
+                    onSelChanged: if (sel) segPill.moveTo(sb)
+                    Component.onCompleted: if (sel) segPill.moveTo(sb)
+                    implicitHeight: 30
+                    implicitWidth: label.implicitWidth + 22
+                    radius: root.term ? 0 : 8
+                    color: sel ? "transparent" : (ma.containsMouse ? Config.s4 : Config.s2)
+                    Behavior on color { ColorAnimation { duration: Config.ms(120) } }
+                    Text {
+                        font.family: Config.fontFamily
+                        id: label
+                        anchors.centerIn: parent
+                        text: modelData
+                        color: sb.sel ? Config.s2 : "#c8c8d0"
+                        Behavior on color { ColorAnimation { duration: Config.ms(160) } }
+                        font.pixelSize: 13
+                    }
+                    MouseArea {
+                        id: ma
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: seg.edited(parent.modelData)
+                    }
                 }
             }
         }
     }
 
-    component ChipGrid: Flow {
+    component ChipGrid: Item {
         id: grid
         property var options: []
         property bool optionsAreObjects: true
         property string value: ""
         property bool useFontPreview: false
         signal edited(var v)
-        spacing: 6
+        implicitWidth: chipFlow.childrenRect.width
+        implicitHeight: chipFlow.childrenRect.height
 
-        Repeater {
-            model: grid.options
-            Rectangle {
-                id: chip
-                required property var modelData
-                property string optLabel: grid.optionsAreObjects ? modelData.label : modelData
-                property var optValue: grid.optionsAreObjects ? modelData.value : modelData
-                property bool selected: grid.value === optValue
-                implicitWidth: chipLabel.implicitWidth + 22
-                implicitHeight: 32
-                radius: root.term ? 0 : 8
-                color: selected ? Config.accent : (chipMa.containsMouse ? Config.s4 : Config.s2)
-                border.width: selected ? 0 : 1
-                border.color: Config.s3
-                Behavior on color { ColorAnimation { duration: Config.ms(120) } }
-                scale: chipMa.pressed ? 0.92 : 1.0
-                Behavior on scale { SpringAnim { token: "spatialFast" } }
+        SlidePill { id: chipPill }
 
-                Text {
-                    id: chipLabel
-                    anchors.centerIn: parent
-                    text: chip.optLabel
-                    color: chip.selected ? Config.s2 : "#c8c8d0"
-                    font.pixelSize: 13
-                    font.family: grid.useFontPreview ? chip.optLabel : Config.fontFamily
-                }
+        Flow {
+            id: chipFlow
+            width: grid.width
+            spacing: 6
+            Repeater {
+                model: grid.options
+                Rectangle {
+                    id: chip
+                    required property var modelData
+                    property string optLabel: grid.optionsAreObjects ? modelData.label : modelData
+                    property var optValue: grid.optionsAreObjects ? modelData.value : modelData
+                    property bool selected: grid.value === optValue
+                    onSelectedChanged: if (selected) chipPill.moveTo(chip)
+                    Component.onCompleted: if (selected) chipPill.moveTo(chip)
+                    implicitWidth: chipLabel.implicitWidth + 22
+                    implicitHeight: 32
+                    radius: root.term ? 0 : 8
+                    color: selected ? "transparent" : (chipMa.containsMouse ? Config.s4 : Config.s2)
+                    border.width: selected ? 0 : 1
+                    border.color: Config.s3
+                    Behavior on color { ColorAnimation { duration: Config.ms(120) } }
+                    scale: chipMa.pressed ? 0.97 : 1.0
+                    Behavior on scale { SpringAnim { token: "spatialFast" } }
 
-                MouseArea {
-                    id: chipMa
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    onClicked: grid.edited(chip.optValue)
+                    Text {
+                        id: chipLabel
+                        anchors.centerIn: parent
+                        text: chip.optLabel
+                        color: chip.selected ? Config.s2 : "#c8c8d0"
+                        Behavior on color { ColorAnimation { duration: Config.ms(160) } }
+                        font.pixelSize: 13
+                        font.family: grid.useFontPreview ? chip.optLabel : Config.fontFamily
+                    }
+
+                    MouseArea {
+                        id: chipMa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: grid.edited(chip.optValue)
+                    }
                 }
             }
         }
@@ -766,10 +822,11 @@ FloatingWindow {
         property string icon
         property string label
         property string page
-        readonly property bool on: activePage === page
+        property bool sub: false
+        readonly property bool on: root.navOn({ page: page, sub: sub })
         readonly property bool compact: root.railCompact && root.sl === "sidebar"
         Layout.fillWidth: true
-        implicitHeight: 38
+        implicitHeight: sub ? 32 : 38
         radius: 10
         color: on ? Qt.alpha(Config.accent, 0.16) : (navMa.containsMouse ? Config.s3 : "transparent")
         Behavior on color { ColorAnimation { duration: Config.ms(140) } }
@@ -778,7 +835,7 @@ FloatingWindow {
 
         Rectangle {
             width: 3
-            height: nav.on ? 18 : 0
+            height: nav.on && !nav.sub ? 18 : 0
             radius: 2
             x: 0
             anchors.verticalCenter: parent.verticalCenter
@@ -787,20 +844,21 @@ FloatingWindow {
         }
         RowLayout {
             anchors.fill: parent
-            anchors.leftMargin: nav.compact ? 0 : 14
+            anchors.leftMargin: nav.compact ? 0 : (nav.sub ? 30 : 14)
             anchors.rightMargin: nav.compact ? 0 : 10
             spacing: nav.compact ? 0 : 12
             Text {
                 text: nav.icon
                 color: nav.on ? Config.accent : "#8a8a95"
-                font.pixelSize: 15
+                font.pixelSize: nav.sub ? 13 : 15
                 Layout.preferredWidth: 18
                 Layout.fillWidth: nav.compact
                 horizontalAlignment: Text.AlignHCenter
             }
-            Text { visible: !nav.compact; font.family: Config.fontFamily; text: nav.label; color: nav.on ? "white" : "#b8b8c2"; font.pixelSize: 13; font.bold: nav.on }
+            Text { visible: !nav.compact; font.family: Config.fontFamily; text: nav.label; elide: Text.ElideRight; color: nav.on ? "white" : (nav.sub ? "#9a9aa6" : "#b8b8c2"); font.pixelSize: nav.sub ? 12 : 13; font.bold: nav.on && !nav.sub; Layout.fillWidth: true }
+            Text { visible: !nav.compact && !nav.sub && root.groups[nav.page] !== undefined; text: root.openGroup === nav.page ? "\u25BE" : "\u25B8"; color: "#8a8a95"; font.pixelSize: 12 }
         }
-        StateLayer { id: navMa; tint: "white"; onClicked: activePage = nav.page }
+        StateLayer { id: navMa; tint: "white"; onClicked: root.navGo(nav.page) }
     }
 
     ColumnLayout {
@@ -841,25 +899,25 @@ FloatingWindow {
                 width: parent.width - 20
                 spacing: 2
                 Repeater {
-                    model: root.navList
+                    model: root.navRows
                     Rectangle {
                         id: tt
                         required property var modelData
                         required property int index
-                        readonly property bool on: root.activePage === modelData.page
+                        readonly property bool on: root.navOn(modelData)
                         implicitHeight: 24
                         implicitWidth: ttText.implicitWidth + 16
                         color: on ? Config.accent : (ttMa.containsMouse ? Config.s3 : "transparent")
                         Text {
                             id: ttText
                             anchors.centerIn: parent
-                            text: ((tt.index + 1) % 10) + ":" + tt.modelData.label.toLowerCase().replace(" ", "-")
+                            text: (tt.modelData.sub ? "  " : ((root.navList.indexOf(tt.modelData) + 1) % 10) + ":") + tt.modelData.label.toLowerCase().replace(" ", "-")
                             color: tt.on ? Config.s0 : "#9a9aa5"
                             font.family: Config.fontFamily
                             font.pixelSize: 12
                             font.bold: tt.on
                         }
-                        MouseArea { id: ttMa; anchors.fill: parent; hoverEnabled: true; onClicked: root.activePage = tt.modelData.page }
+                        MouseArea { id: ttMa; anchors.fill: parent; hoverEnabled: true; onClicked: root.navGo(tt.modelData.page) }
                     }
                 }
             }
@@ -914,12 +972,12 @@ FloatingWindow {
                     Layout.fillWidth: true
                     spacing: 6
                     Repeater {
-                        model: root.navList
+                        model: root.navRows
                         Rectangle {
                             DepthSheen {}
                             id: tp
                             required property var modelData
-                            readonly property bool on: root.activePage === modelData.page
+                            readonly property bool on: root.navOn(modelData)
                             implicitHeight: 32
                             implicitWidth: tpRow.implicitWidth + 24
                             radius: 16
@@ -934,7 +992,7 @@ FloatingWindow {
                                 Text { text: tp.modelData.icon; color: tp.on ? Config.s2 : "#8a8a95"; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
                                 Text { text: tp.modelData.label; color: tp.on ? Config.s2 : "#c8c8d0"; font.family: Config.fontFamily; font.pixelSize: 12; font.bold: tp.on; anchors.verticalCenter: parent.verticalCenter }
                             }
-                            MouseArea { id: tpMa; anchors.fill: parent; hoverEnabled: true; onClicked: root.activePage = tp.modelData.page }
+                            MouseArea { id: tpMa; anchors.fill: parent; hoverEnabled: true; onClicked: root.navGo(tp.modelData.page) }
                         }
                     }
                 }
@@ -997,12 +1055,13 @@ FloatingWindow {
                             width: navScroll.width
                             spacing: 4
                             Repeater {
-                                model: root.navList
+                                model: root.navRows
                                 NavItem {
                             required property var modelData
                             icon: modelData.icon
                             label: modelData.label
                             page: modelData.page
+                            sub: modelData.sub === true
                                 }
                             }
                         }
@@ -1102,7 +1161,7 @@ FloatingWindow {
                             text: root.navQuery
                             onTextChanged: root.navQuery = text
                             Keys.onEscapePressed: { text = ""; focus = false }
-                            Keys.onReturnPressed: if (root.navShown.length > 0) root.activePage = root.navShown[0].page
+                            Keys.onReturnPressed: if (root.navShown.length > 0) { const g = root.groups[root.navShown[0].page]; if (g) root.activePage = g[0]; else root.activePage = root.navShown[0].page }
                         }
                     }
 
@@ -1120,12 +1179,13 @@ FloatingWindow {
                             width: serpNav.width
                             spacing: 4
                             Repeater {
-                                model: root.navShown
+                                model: root.navRows
                                 NavItem {
                                     required property var modelData
                                     icon: modelData.icon
                                     label: modelData.label
                                     page: modelData.page
+                                    sub: modelData.sub === true
                                 }
                             }
                         }
@@ -1219,8 +1279,13 @@ FloatingWindow {
                     Layout.leftMargin: root.pm
                     spacing: 8
                     visible: root.pageLabel !== "" && root.activePage !== "home"
-                    Text { visible: (root.pageGroup[root.activePage] || "") !== ""; text: I18n.tr(root.pageGroup[root.activePage] || ""); color: "#8a8a95"; font.family: Config.fontFamily; font.pixelSize: 11 }
-                    Text { visible: (root.pageGroup[root.activePage] || "") !== ""; text: "\u203A"; color: "#5a5a64"; font.family: Config.fontFamily; font.pixelSize: 11 }
+                    Text {
+                        visible: root.topOf(root.activePage) !== root.activePage
+                        text: { const f = root.navList.find(n => n.page === root.topOf(root.activePage)); return f ? f.label : "" }
+                        color: bcMa.containsMouse ? "white" : "#8a8a95"; font.family: Config.fontFamily; font.pixelSize: 11
+                        MouseArea { id: bcMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.navGo(root.topOf(root.activePage)) }
+                    }
+                    Text { visible: root.topOf(root.activePage) !== root.activePage; text: "\u203A"; color: "#5a5a64"; font.family: Config.fontFamily; font.pixelSize: 11 }
                     Text { text: root.pageLabel; color: Config.accent; font.family: Config.fontFamily; font.pixelSize: 11; font.bold: true }
                 }
                 Item { Layout.preferredHeight: 6 }
@@ -1236,6 +1301,16 @@ FloatingWindow {
                     spacing: 14
 
                     Text { font.family: Config.fontFamily; text: I18n.tr("Appearance"); color: "white"; font.pixelSize: 20; font.bold: true }
+
+                    Card {
+                        SettingRow { label: I18n.tr("Ember preset"); description: I18n.tr("Wallpaper colors, a frame around the screen and the tabs control panel") }
+                        ActionButton { label: I18n.tr("Apply"); bg: Config.accent; fg: Config.s1; onClicked: Config.applyEmber() }
+                    }
+
+                    Card {
+                        SettingRow { label: I18n.tr("24-hour clock"); description: I18n.tr("Bar, lock screen, control panel and desktop clocks. Off: 12-hour with AM/PM") }
+                        SettingSwitch { checked: Config.clock24; onToggled: Config.clock24 = checked }
+                    }
 
                     Card {
                         SettingRow { label: I18n.tr("Settings layout") }
@@ -2383,6 +2458,14 @@ FloatingWindow {
                     Text { font.family: Config.fontFamily; text: I18n.tr("Layout"); color: "white"; font.pixelSize: 20; font.bold: true }
 
                     Card {
+                        SettingRow { label: I18n.tr("Launcher size"); description: I18n.tr("Scales the launcher width") }
+                        SliderControl {
+                            value: Config.launcherScale; from: 80; to: 140; unit: " %"
+                            onEdited: v => Config.launcherScale = Math.round(v / 5) * 5
+                        }
+                    }
+
+                    Card {
                         SettingRow { label: I18n.tr("Control panel style") }
                         StylePicker {
                             Layout.fillWidth: true
@@ -3189,10 +3272,20 @@ FloatingWindow {
                         Divider {}
                         SettingRow { label: I18n.tr("Record clipboard"); description: I18n.tr("Runs wl-paste --watch cliphist store in the background") }
                         SettingSwitch { checked: Tools.clipWatch; onToggled: Tools.setClipWatch(checked) }
+                        Divider {}
+                        SettingRow { label: I18n.tr("Clipboard history limit"); description: I18n.tr("Entries kept. Applies after the shell restarts") }
+                        SliderControl {
+                            value: Config.clipMax; from: 50; to: 5000; unit: ""
+                            onEdited: v => Config.clipMax = Math.round(v / 50) * 50
+                        }
                     }
 
                     Card {
                         SettingRow { label: I18n.tr("Keybinds"); description: I18n.tr("qs ipc call tools clipboard | screenshot | screenshotFull | ocr | record | recordFull | night | awake  (add -c kryptonium if needed)") }
+                    }
+                    Card {
+                        SettingRow { label: I18n.tr("Tux Sleep Reminder"); description: I18n.tr("Stay idle for 15 seconds") }
+                        SettingSwitch { checked: Config.styleCfg.tuxsleep !== false; onToggled: Config.setStyle("tuxsleep", checked) }
                     }
                 }
 
@@ -3420,41 +3513,55 @@ FloatingWindow {
                 }
 
                 ColumnLayout {
-                    visible: activePage === "eggs"
-                    id: pg_eggs
-                    onVisibleChanged: if (visible) pgIn_eggs.restart()
-                    NumberAnimation { id: pgIn_eggs; target: pg_eggs; property: "opacity"; from: 0; to: 1; duration: Config.ms(260); easing.type: Easing.BezierSpline; easing.bezierCurve: Config.curEffects }
+                    visible: activePage === "keybinds"
+                    id: pg_keybinds
+                    onVisibleChanged: if (visible) pgIn_keybinds.restart()
+                    NumberAnimation { id: pgIn_keybinds; target: pg_keybinds; property: "opacity"; from: 0; to: 1; duration: Config.ms(260); easing.type: Easing.BezierSpline; easing.bezierCurve: Config.curEffects }
                     Layout.fillWidth: true
                     Layout.leftMargin: root.pm
                     Layout.rightMargin: root.pm
                     spacing: 14
 
-                    Text { font.family: Config.fontFamily; text: I18n.tr("Easter eggs"); color: "white"; font.pixelSize: 20; font.bold: true }
+                    Text { font.family: Config.fontFamily; text: I18n.tr("Keybinds"); color: "white"; font.pixelSize: 20; font.bold: true }
                     Text {
                         Layout.fillWidth: true
                         wrapMode: Text.WordWrap
                         color: "#8a8a95"
                         font.pixelSize: 12
                         font.family: Config.fontFamily
-                        text: Eggs.count + " / " + Eggs.list.length + " " + I18n.tr("found") + ". " + I18n.tr("Eggs can be replayed any time, never touch your system and run nothing in the background. Go hunt for the commands.")
+                        text: I18n.tr("Type a combo like Super+D. Leave empty to skip. Remove the same bind from your compositor config first, or it fires twice")
                     }
                     Card {
                         Repeater {
-                            model: Eggs.list
-                            delegate: SettingRow {
+                            model: Keybinds.actions
+                            delegate: RowLayout {
+                                id: kbRow
+                                required property var modelData
                                 Layout.fillWidth: true
-                                label: Eggs.has(modelData.id) ? "\u2713  " + I18n.tr(modelData.title) : "?  ???"
-                                description: Eggs.has(modelData.id) ? (modelData.hint !== "" ? modelData.hint : I18n.tr("Stay idle for 15 seconds")) : ""
+                                spacing: 12
+                                Text { text: I18n.tr(kbRow.modelData.label); color: "white"; font.family: Config.fontFamily; font.pixelSize: 13; Layout.fillWidth: true; elide: Text.ElideRight }
+                                TextField {
+                                    Layout.preferredWidth: 200
+                                    placeholderText: "Super+D"
+                                    text: Keybinds.keys[kbRow.modelData.id] || ""
+                                    color: "white"; font.family: Config.fontFamily
+                                    background: Rectangle { radius: 8; color: Qt.rgba(1, 1, 1, 0.06) }
+                                    onTextEdited: Keybinds.setKey(kbRow.modelData.id, text)
+                                }
                             }
                         }
                     }
-                    Card {
-                                            SettingRow { label: I18n.tr("TTY access") }
-                        ActionButton { label: I18n.tr("I WANT TO ACCESS TTY"); onClicked: Quickshell.execDetached(["sh", "-c", 'e="$1"; for t in kitty foot alacritty konsole xterm; do command -v $t >/dev/null && exec $t -e python3 "$e" tty; done', "sh", Quickshell.shellPath("eggs.py")]) }
-                    }
-                    Card {
-                        SettingRow { label: I18n.tr("Tux Sleep Reminder"); description: I18n.tr("Stay idle for 15 seconds") }
-                        SettingSwitch { checked: Config.styleCfg.tuxsleep !== false; onToggled: Config.setStyle("tuxsleep", checked) }
+                    RowLayout {
+                        spacing: 12
+                        ActionButton { label: I18n.tr("Apply"); onClicked: Keybinds.apply() }
+                        Text {
+                            font.family: Config.fontFamily
+                            Layout.fillWidth: true
+                            wrapMode: Text.WordWrap
+                            text: Keybinds.status
+                            color: "#8a8a95"
+                            font.pixelSize: 12
+                        }
                     }
                 }
 

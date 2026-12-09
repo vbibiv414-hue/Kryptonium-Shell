@@ -420,7 +420,7 @@ PanelWindow {
         readonly property string va: Config.vAlign(pos)
         readonly property bool flare: Config.frameOn && Config.panelFlare && (va === "top" || va === "bottom")
         y: Config.posY(pos, parent.height, height, flare ? 0 : (va === "top" ? 4 : 12))
-        width: root.expanded ? (root.lay === "list" ? 580 : (root.lay === "grid" ? 760 : 460)) : 130
+        width: root.expanded ? Math.round((root.lay === "list" ? 580 : (root.lay === "grid" ? 760 : 460)) * Config.launcherScale / 100) : 130
         height: root.expanded ? (root.lay === "list" ? Math.min(parent.height - 100, 110 + Math.min(8, Math.max(1, root.extras.length + root.filteredApps.length)) * 56) : (root.lay === "grid" ? Math.min(parent.height - 120, 560) : 480)) : 36
         radius: root.lay === "island" ? Config.rMd : Config.rXl
         topLeftRadius: flare && va === "top" ? 0 : radius

@@ -42,7 +42,7 @@ Item {
         spacing: -root.height * 0.04
         Text {
             anchors.horizontalCenter: parent.horizontalCenter
-            text: Qt.formatTime(root.now, "hh")
+            text: Qt.formatTime(root.now, Config.hourFmt)
             color: root.acc
             font.family: Config.fontFamily
             font.bold: true

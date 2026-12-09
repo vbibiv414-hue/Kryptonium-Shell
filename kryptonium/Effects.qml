@@ -106,7 +106,7 @@ Singleton {
     }
 
     function mangoText() {
-        if (!enabled) return "# Kryptonium effects: off\n"
+        if (!enabled) return "# Kryptonium effects: off\nwindowrule=focused_opacity:1.0,unfocused_opacity:1.0,appid:.*\n"
         const k = 100 / Math.max(10, speed)
         const ms = function (base) { return Math.round(base * k) }
         const y1 = (1 + 0.56 * bounce / 100).toFixed(2)
@@ -147,7 +147,9 @@ Singleton {
         }
         L.push("focused_opacity=" + (all ? f2(opacity / 100) : "1.0"))
         L.push("unfocused_opacity=" + (all ? un : "1.0"))
-        if (!all) L.push("window_rule=app_id:^(" + terms + ")$,focused_opacity:" + f2(opacity / 100) + ",unfocused_opacity:" + un)
+        const rule = function (match) { return "windowrule=focused_opacity:" + f2(opacity / 100) + ",unfocused_opacity:" + un + ",appid:" + match }
+        L.push("windowrule=focused_opacity:1.0,unfocused_opacity:1.0,appid:.*")
+        L.push(all ? rule(".*") : rule("^(" + terms + ")$"))
         return L.join("\n") + "\n"
     }
 
@@ -225,9 +227,9 @@ Singleton {
         onExited: (code, st) => {
             const t = Qt.formatTime(new Date(), "hh:mm:ss")
             if (code === 0) root.status = (root.comp === "mango")
-                ? "Written at " + t + " (reload mango config if nothing changed)"
+                ? I18n.tr("Saved. MangoWC keeps the old opacity on open windows until they are reopened") + " (" + t + ")"
                 : "Applied at " + t
-            else if (code === 6) root.status = I18n.tr("This MangoWC build has no blur, shadows or rounded corners. Install the mangowm package (with scenefx)")
+            else if (code === 6) root.status = I18n.tr("Applied. Blur, shadows and rounded corners are skipped: this MangoWC build lacks scenefx (install the mangowm package)")
             else if (code === 5) root.status = (root.comp === "mango" ? "MangoWC" : "Niri") + " rejected the generated config, effects were turned off. Run 'mango -p' or 'niri validate' and send me the error"
             else root.status = "Failed (exit code " + code + ")"
         }

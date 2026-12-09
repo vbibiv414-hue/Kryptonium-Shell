@@ -21,7 +21,7 @@ Item {
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: 0
-            Text { text: Qt.formatTime(clk.date, "hh"); color: "white"; font.family: Config.fontFamily; font.bold: true; font.pixelSize: Math.round(w.height * 0.52) }
+            Text { text: Qt.formatTime(clk.date, Config.hourFmt); color: "white"; font.family: Config.fontFamily; font.bold: true; font.pixelSize: Math.round(w.height * 0.52) }
             Text {
                 text: ":"
                 color: Config.accent

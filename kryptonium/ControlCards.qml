@@ -80,7 +80,7 @@ Item {
                     Layout.fillWidth: true
                     spacing: 0
                     Text { text: Quickshell.env("USER") || "user"; color: "white"; font.family: Config.fontFamily; font.pixelSize: 14; font.bold: true }
-                    Text { text: "up " + cc.uptime + "  ·  " + Qt.formatTime(new Date(), "hh:mm"); color: "#8f8f8f"; font.family: Config.fontFamily; font.pixelSize: 11 }
+                    Text { text: "up " + cc.uptime + "  ·  " + Qt.formatTime(new Date(), Config.timeFmt); color: "#8f8f8f"; font.family: Config.fontFamily; font.pixelSize: 11 }
                 }
                 Repeater {
                     model: [

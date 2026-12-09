@@ -469,7 +469,7 @@ PanelWindow {
 
                 Text {
                     font.family: Config.fontFamily
-                    text: Qt.formatTime(new Date(), "hh:mm")
+                    text: Qt.formatTime(new Date(), Config.timeFmt)
                     color: "#ffffff"
                     font.pixelSize: 17
                     font.bold: true

@@ -15,6 +15,7 @@ ShellRoot {
     LazyLoader { active: Compositor.name === "niri"; NiriBackend {} }
     LazyLoader { active: Compositor.name === "mango"; MangoBackend {} }
 
+    EggIdle {}
     WallpaperLayer {}
     BackdropLayer {}
 
@@ -51,7 +52,6 @@ ShellRoot {
     BatteryWatch {}
     HotCorners {}
     SwitcherLayer {}
-    EggIdle {}
     LockWarn {}
     LockKeys {}
     PrivacyDot {}

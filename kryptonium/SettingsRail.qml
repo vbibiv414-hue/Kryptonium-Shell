@@ -13,9 +13,9 @@ Item {
     readonly property real e: Math.max(0, Math.min(1, (wSp.value - 72) / 148))
 
     readonly property var groups: [
-        { t: I18n.tr("Style"), pages: ["home", "appearance", "motion", "components", "wallpaper", "templates"] },
-        { t: I18n.tr("Shell"), pages: ["bar", "widgets", "dock", "layout", "display", "lock", "effects", "notifs"] },
-        { t: I18n.tr("System"), pages: ["compositor", "tools", "fastfetch", "about"] }
+        { t: I18n.tr("Style"), pages: ["home", "g_style", "g_wall"] },
+        { t: I18n.tr("Shell"), pages: ["g_bar", "g_dock", "g_display", "notifs"] },
+        { t: I18n.tr("System"), pages: ["g_tools", "about"] }
     ]
     readonly property var entries: {
         const out = []
@@ -24,18 +24,21 @@ Item {
             out.push({ head: groups[g].t })
             for (let p = 0; p < groups[g].pages.length; p++) {
                 const nav = win.navList.find(n => n.page === groups[g].pages[p])
-                if (nav) out.push({ page: nav.page, icon: nav.icon, label: nav.label })
+                if (!nav) continue
+                out.push({ page: nav.page, icon: nav.icon, label: nav.label })
+                if (win.openGroup === nav.page) for (const k of win.groups[nav.page]) { const x = win.subList.find(y => y.page === k); out.push({ page: x.page, icon: x.icon, label: x.label, sub: true }) }
             }
         }
         return out
     }
+    function on(e) { return e.head === undefined && win && (e.sub ? win.activePage === e.page : (win.topOf(win.activePage) === e.page && win.openGroup !== e.page)) }
     readonly property real headH: 16 + 16 * e
     readonly property real rowH: 40
     function entryH(i) { return entries[i].head !== undefined ? headH : rowH + 2 }
     function entryY(i) { let y = 0; for (let k = 0; k < i; k++) y += entryH(k); return y }
     readonly property int selIdx: {
         if (!win) return -1
-        for (let i = 0; i < entries.length; i++) if (entries[i].page === win.activePage) return i
+        for (let i = 0; i < entries.length; i++) if (rail.on(entries[i])) return i
         return -1
     }
     readonly property real listH: entryY(entries.length)
@@ -90,7 +93,7 @@ Item {
                     required property var modelData
                     required property int index
                     readonly property bool isHead: modelData.head !== undefined
-                    readonly property bool sel: !isHead && rail.win && rail.win.activePage === modelData.page
+                    readonly property bool sel: rail.on(modelData)
                     width: rail.width
                     height: isHead ? rail.headH : rail.rowH + 2
 
@@ -118,7 +121,7 @@ Item {
                     }
                     Text {
                         visible: !ent.isHead
-                        x: 20; width: 32; height: rail.rowH
+                        x: ent.modelData.sub ? 28 : 20; width: 32; height: rail.rowH
                         horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
                         text: ent.isHead ? "" : ent.modelData.icon
                         color: ent.sel ? Config.accent : "#9a9aa6"
@@ -128,7 +131,7 @@ Item {
                     Text {
                         visible: !ent.isHead && rail.e > 0.02
                         opacity: rail.e
-                        x: 60; width: rail.width - 70; height: rail.rowH
+                        x: ent.modelData.sub ? 68 : 60; width: rail.width - 78; height: rail.rowH
                         verticalAlignment: Text.AlignVCenter
                         elide: Text.ElideRight
                         text: ent.isHead ? "" : ent.modelData.label
@@ -142,7 +145,7 @@ Item {
                         hoverEnabled: true
                         preventStealing: true
                         cursorShape: Qt.PointingHandCursor
-                        onClicked: if (rail.win) rail.win.activePage = ent.modelData.page
+                        onClicked: if (rail.win) rail.win.navGo(ent.modelData.page)
                     }
                 }
             }

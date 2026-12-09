@@ -217,7 +217,6 @@ Scope {
         onIsIdleChanged: {
             if (!isIdle || root.up) return
             root.spawn()
-            if (!Eggs.has("sleep")) Quickshell.execDetached(["python3", Quickshell.shellPath("eggs.py"), "sleep"])
         }
     }
 

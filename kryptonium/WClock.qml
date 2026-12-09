@@ -9,7 +9,7 @@ Item {
     Column {
         anchors.centerIn: parent
         spacing: -w.s * 0.06
-        Text { anchors.horizontalCenter: parent.horizontalCenter; font.family: Config.fontFamily; text: Qt.formatTime(clk.date, "hh"); color: WTheme.text; font.pixelSize: w.s * 0.34; font.bold: true }
+        Text { anchors.horizontalCenter: parent.horizontalCenter; font.family: Config.fontFamily; text: Qt.formatTime(clk.date, Config.hourFmt); color: WTheme.text; font.pixelSize: w.s * 0.34; font.bold: true }
         Text { anchors.horizontalCenter: parent.horizontalCenter; font.family: Config.fontFamily; text: Qt.formatTime(clk.date, "mm"); color: WTheme.fill; font.pixelSize: w.s * 0.34; font.bold: true }
     }
     Rectangle {

@@ -10,7 +10,7 @@ ColumnLayout {
     function summary(p) {
         switch (p) {
         case "home": return I18n.tr("Style overview")
-        case "appearance": return Config.fontFamily + "  ·  " + (Config.useWallpaperColors ? I18n.tr("wallpaper colors") : I18n.tr("manual accent"))
+        case "appearance": return Config.fontFamily + "  ·  " + (Config.useWallpaperColors ? I18n.tr("wallpaper colors") : I18n.tr("manual accent")) + "  ·  " + I18n.tr("motion") + " " + Config.styleCfg.speed + "%"
         case "motion": return (Config.styleCfg.motion === "standard" ? I18n.tr("Standard") : I18n.tr("Expressive")) + "  ·  " + I18n.tr("speed") + " " + Config.styleCfg.speed + "%  ·  " + I18n.tr("bounce") + " " + Config.styleCfg.bounce + "%"
         case "components": return (Config.styleCfg.wavy ? I18n.tr("Wavy progress") : I18n.tr("Flat progress")) + "  ·  " + I18n.tr("sliders") + " " + Config.styleCfg.sliderK + "%"
         case "wallpaper": return Wallpaper.path === "" ? I18n.tr("Default wallpaper") : Wallpaper.path.split("/").pop()
@@ -26,15 +26,17 @@ ColumnLayout {
         case "compositor": return I18n.tr("Gaps, borders and window animations")
         case "tools": return I18n.tr("Night light, capture, clipboard")
         case "fastfetch": return I18n.tr("Logo, modules, preview")
+        case "keybinds": return Object.values(Keybinds.keys).filter(v => v).length + " / " + Keybinds.actions.length
+        case "corners": return I18n.tr("Rest the pointer in a corner to run an action")
         case "about": return I18n.tr("Version and system info")
         }
         return ""
     }
 
     readonly property var groups: [
-        { t: I18n.tr("Style"), d: I18n.tr("How everything looks and moves"), big: true, pages: ["appearance", "motion", "components", "wallpaper", "templates"] },
-        { t: I18n.tr("Shell"), d: I18n.tr("What lives on your screen"), big: false, pages: ["bar", "widgets", "dock", "layout", "display", "lock", "effects", "notifs"] },
-        { t: I18n.tr("System"), d: I18n.tr("Behind the scenes"), big: false, pages: ["compositor", "tools", "fastfetch", "about"] }
+        { t: I18n.tr("Style"), d: I18n.tr("How everything looks and moves"), big: false, pages: ["appearance", "motion", "components", "templates", "wallpaper", "lock"] },
+        { t: I18n.tr("Shell"), d: I18n.tr("What lives on your screen"), big: false, pages: ["bar", "widgets", "dock", "layout", "corners", "display", "effects", "compositor", "notifs"] },
+        { t: I18n.tr("System"), d: I18n.tr("Behind the scenes"), big: false, pages: ["tools", "keybinds", "cursor", "terminal", "fastfetch", "about"] }
     ]
     readonly property var shapeFor: ({ appearance: "cookie9", shapes: "flower", motion: "clover4", components: "squircle", wallpaper: "sunny", templates: "cookie6" })
 
@@ -65,7 +67,7 @@ ColumnLayout {
                         id: card
                         required property string modelData
                         required property int index
-                        readonly property var nav: hg.win ? hg.win.navList.find(n => n.page === modelData) : null
+                        readonly property var nav: hg.win ? (hg.win.navList.find(n => n.page === modelData) || hg.win.subList.find(n => n.page === modelData)) : null
                         visible: nav !== null && nav !== undefined
                         Layout.fillWidth: true
                         Layout.preferredWidth: 10

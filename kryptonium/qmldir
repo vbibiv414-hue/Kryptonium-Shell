@@ -64,6 +64,7 @@ WaveBar 1.0 WaveBar.qml
 CurveCell 1.0 CurveCell.qml
 HomeCard 1.0 HomeCard.qml
 Anim 1.0 Anim.qml
+SlidePill 1.0 SlidePill.qml
 CAnim 1.0 CAnim.qml
 StateLayer 1.0 StateLayer.qml
 ListAdd 1.0 ListAdd.qml
@@ -88,9 +89,9 @@ WelcomeMock 1.0 WelcomeMock.qml
 BatteryWatch 1.0 BatteryWatch.qml
 PrivacyDot 1.0 PrivacyDot.qml
 singleton ScriptWidget 1.0 ScriptWidget.qml
-singleton Eggs 1.0 Eggs.qml
-EggIdle 1.0 EggIdle.qml
 HotCorners 1.0 HotCorners.qml
 SwitcherLayer 1.0 SwitcherLayer.qml
 LockWarn 1.0 LockWarn.qml
 LockKeys 1.0 LockKeys.qml
+EggIdle 1.0 EggIdle.qml
+singleton Keybinds 1.0 Keybinds.qml

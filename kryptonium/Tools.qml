@@ -232,7 +232,7 @@ Singleton {
     Timer { interval: 1000; running: recProc.running; repeat: true; onTriggered: root.recSeconds++ }
 
     Process {
-        command: ["wl-paste", "--watch", "cliphist", "store"]
+        command: ["wl-paste", "--watch", "cliphist", "-max-items", String(Config.clipMax), "store"]
         running: root.clipWatch && root.canClip
     }
 
