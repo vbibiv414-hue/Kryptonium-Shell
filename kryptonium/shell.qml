@@ -53,7 +53,6 @@ ShellRoot {
     HotCorners {}
     SwitcherLayer {}
     LockWarn {}
-    LockKeys {}
     PrivacyDot {}
     NotifToasts {}
     PolkitPrompt {}

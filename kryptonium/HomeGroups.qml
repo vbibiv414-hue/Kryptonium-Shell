@@ -26,6 +26,7 @@ ColumnLayout {
         case "compositor": return I18n.tr("Gaps, borders and window animations")
         case "tools": return I18n.tr("Night light, capture, clipboard")
         case "fastfetch": return I18n.tr("Logo, modules, preview")
+        case "presets": return Presets.items.length + " " + I18n.tr("saved")
         case "keybinds": return Object.values(Keybinds.keys).filter(v => v).length + " / " + Keybinds.actions.length
         case "corners": return I18n.tr("Rest the pointer in a corner to run an action")
         case "about": return I18n.tr("Version and system info")
@@ -34,7 +35,7 @@ ColumnLayout {
     }
 
     readonly property var groups: [
-        { t: I18n.tr("Style"), d: I18n.tr("How everything looks and moves"), big: false, pages: ["appearance", "motion", "components", "templates", "wallpaper", "lock"] },
+        { t: I18n.tr("Style"), d: I18n.tr("How everything looks and moves"), big: false, pages: ["appearance", "presets", "motion", "components", "templates", "wallpaper", "lock"] },
         { t: I18n.tr("Shell"), d: I18n.tr("What lives on your screen"), big: false, pages: ["bar", "widgets", "dock", "layout", "corners", "display", "effects", "compositor", "notifs"] },
         { t: I18n.tr("System"), d: I18n.tr("Behind the scenes"), big: false, pages: ["tools", "keybinds", "cursor", "terminal", "fastfetch", "about"] }
     ]

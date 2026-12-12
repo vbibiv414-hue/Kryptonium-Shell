@@ -195,6 +195,7 @@ Singleton {
     property bool welcomeDone: false
     property string lang: "en"
     function setLang(v) { lang = v; saveTimer.restart() }
+    function isSelf(id) { return /^(org\.)?quickshell$|^kryptonium/i.test(id || "") }
     function setWelcomeDone(v) { welcomeDone = v; saveTimer.restart() }
     function setPrimaryScreen(n) { primaryScreen = n; saveTimer.restart() }
     readonly property var primary: {
@@ -376,12 +377,19 @@ Singleton {
         saveTimer.restart()
     }
     function setControlLayout(v) { controlLayout = v; saveTimer.restart() }
-    function applyEmber() {
-        setBarVariant("frame")
-        controlLayout = "tabs"
-        useWallpaperColors = true
-        radius = 16
-        fontFamily = "JetBrainsMono Nerd Font"
+    readonly property var presetKeys: ["accent", "radius", "fontFamily", "fontSize", "barHeight", "barPosition", "barStyle", "barOpacity", "showWorkspaces", "showWeather", "showMedia", "showTray", "showCava", "showDate", "useWallpaperColors", "paletteScheme", "dockAutoHide", "dockEnabled", "dockPosition", "dockIconSize", "clock24", "desktopWidgets", "launcherPos", "launcherLayout", "controlPos", "wallpaperPos", "barVariant", "barLayout", "barRightClick", "solidCfg", "nocCfg", "barWidgets", "barMini", "frameCfg", "wsCfg", "introCfg", "fxCfg", "styleCfg", "dockCfg", "notifCfg", "controlLayout", "controlHover", "barPopouts", "wallpaperLayout", "wallpaperWheel", "wallpaperAnim", "wallpaperRealBlur", "lockCfg", "backdropCfg", "themeMode", "pillCfg", "animLevel", "settingsLayout"]
+    function capture() {
+        const o = {}
+        for (const k of presetKeys) { const v = root[k]; if (v !== undefined) o[k] = JSON.parse(JSON.stringify(v)) }
+        o.wall = currentWallpaper
+        return o
+    }
+    function applyPreset(o) {
+        for (const k of presetKeys) {
+            const v = o[k]
+            if (v === undefined) continue
+            root[k] = (v !== null && typeof v === "object" && !Array.isArray(v)) ? Object.assign({}, root[k], v) : v
+        }
         saveTimer.restart()
     }
     function setWallpaperLayout(v) { wallpaperLayout = v; saveTimer.restart() }

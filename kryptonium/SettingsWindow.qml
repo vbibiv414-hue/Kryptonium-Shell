@@ -73,6 +73,7 @@ FloatingWindow {
         cursor: "cursor pointer mouse theme size bibata",
         terminal: "terminal kitty foot opacity transparency padding font size cursor trail beam block prompt starship",
         corners: "hot corners alt tab window switcher shortcut",
+        presets: "presets preset layout look theme save import share",
         keybinds: "keybinds keys shortcuts hotkeys bind super launcher",
         about: "about system info version kernel"
     })
@@ -105,6 +106,7 @@ FloatingWindow {
     ]
     readonly property var navList: [
         { icon: "\u2302", label: I18n.tr("Home"), page: "home" },
+        { icon: "\u2736", label: I18n.tr("Presets"), page: "presets" },
         { icon: "\u2699", label: I18n.tr("Style"), page: "g_style" },
         { icon: "\u25A8", label: I18n.tr("Wallpaper"), page: "g_wall" },
         { icon: "\u25AC", label: I18n.tr("Bar"), page: "g_bar" },
@@ -1302,10 +1304,6 @@ FloatingWindow {
 
                     Text { font.family: Config.fontFamily; text: I18n.tr("Appearance"); color: "white"; font.pixelSize: 20; font.bold: true }
 
-                    Card {
-                        SettingRow { label: I18n.tr("Ember preset"); description: I18n.tr("Wallpaper colors, a frame around the screen and the tabs control panel") }
-                        ActionButton { label: I18n.tr("Apply"); bg: Config.accent; fg: Config.s1; onClicked: Config.applyEmber() }
-                    }
 
                     Card {
                         SettingRow { label: I18n.tr("24-hour clock"); description: I18n.tr("Bar, lock screen, control panel and desktop clocks. Off: 12-hour with AM/PM") }
@@ -3561,6 +3559,102 @@ FloatingWindow {
                             text: Keybinds.status
                             color: "#8a8a95"
                             font.pixelSize: 12
+                        }
+                    }
+                }
+
+                ColumnLayout {
+                    visible: activePage === "presets"
+                    id: pg_presets
+                    onVisibleChanged: if (visible) { pgIn_presets.restart(); Presets.reload() }
+                    NumberAnimation { id: pgIn_presets; target: pg_presets; property: "opacity"; from: 0; to: 1; duration: Config.ms(260); easing.type: Easing.BezierSpline; easing.bezierCurve: Config.curEffects }
+                    Layout.fillWidth: true
+                    Layout.leftMargin: root.pm
+                    Layout.rightMargin: root.pm
+                    spacing: 14
+
+                    Text { font.family: Config.fontFamily; text: I18n.tr("Presets"); color: "white"; font.pixelSize: 20; font.bold: true }
+                    Text {
+                        Layout.fillWidth: true
+                        wrapMode: Text.WordWrap
+                        color: "#8a8a95"
+                        font.pixelSize: 12
+                        font.family: Config.fontFamily
+                        text: I18n.tr("Click a preset to switch the whole look. Save your own from the current setup")
+                    }
+                    Flow {
+                        Layout.fillWidth: true
+                        spacing: 12
+                        Repeater {
+                            model: Presets.items
+                            delegate: Rectangle {
+                                id: pc
+                                required property var modelData
+                                width: 224
+                                height: 196
+                                radius: Config.rLg
+                                color: pcMa.containsMouse ? Config.s3 : Config.s2
+                                border.width: 1
+                                border.color: pcMa.containsMouse ? Qt.alpha(Config.accent, 0.5) : Config.s3
+                                Behavior on color { ColorAnimation { duration: Config.ms(140) } }
+                                scale: pcMa.pressed ? 0.98 : 1
+                                Behavior on scale { SpringAnim { token: "spatialFast" } }
+                                ColumnLayout {
+                                    anchors.fill: parent
+                                    anchors.margins: 10
+                                    spacing: 6
+                                    Rectangle {
+                                        Layout.fillWidth: true
+                                        Layout.preferredHeight: 108
+                                        radius: Config.rMd
+                                        color: Config.s1
+                                        clip: true
+                                        Image {
+                                            id: pcImg
+                                            anchors.fill: parent
+                                            source: "file://" + pc.modelData.thumb
+                                            fillMode: Image.PreserveAspectCrop
+                                            asynchronous: true
+                                            cache: false
+                                        }
+                                        Text { visible: pcImg.status !== Image.Ready; anchors.centerIn: parent; text: String(pc.modelData.name || "?")[0]; color: Config.accent; font.family: Config.fontFamily; font.pixelSize: 34; font.bold: true }
+                                    }
+                                    Text { text: I18n.tr(pc.modelData.name || ""); color: "white"; font.family: Config.fontFamily; font.pixelSize: 14; font.bold: true; Layout.fillWidth: true; elide: Text.ElideRight }
+                                    Text { text: I18n.tr(pc.modelData.note || ""); color: "#8a8a95"; font.family: Config.fontFamily; font.pixelSize: 11; Layout.fillWidth: true; wrapMode: Text.WordWrap; maximumLineCount: 2; elide: Text.ElideRight }
+                                }
+                                StateLayer { id: pcMa; tint: "white"; onClicked: Presets.apply(pc.modelData) }
+                                Rectangle {
+                                    visible: pc.modelData.user === true
+                                    anchors.top: parent.top; anchors.right: parent.right; anchors.margins: 14
+                                    width: 24; height: 24; radius: 12
+                                    color: delMa.containsMouse ? Qt.rgba(0.9, 0.3, 0.3, 0.9) : Qt.rgba(0, 0, 0, 0.55)
+                                    Text { anchors.centerIn: parent; text: "\u2715"; color: "white"; font.pixelSize: 11 }
+                                    MouseArea { id: delMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Presets.remove(pc.modelData) }
+                                }
+                            }
+                        }
+                    }
+                    ActionButton { label: I18n.tr("Import preset"); onClicked: Presets.importPreset() }
+                    Card {
+                        SettingRow { label: I18n.tr("Save current setup"); description: I18n.tr("Settings closes for a second to take the thumbnail") }
+                        TextField {
+                            id: presetName
+                            Layout.fillWidth: true
+                            placeholderText: I18n.tr("Preset name")
+                            color: "white"; font.family: Config.fontFamily
+                            background: Rectangle { radius: 8; color: Qt.rgba(1, 1, 1, 0.06) }
+                        }
+                        TextField {
+                            id: presetNote
+                            Layout.fillWidth: true
+                            placeholderText: I18n.tr("Note (optional)")
+                            color: "white"; font.family: Config.fontFamily
+                            background: Rectangle { radius: 8; color: Qt.rgba(1, 1, 1, 0.06) }
+                        }
+                        RowLayout {
+                            spacing: 12
+                            ActionButton { label: I18n.tr("Save"); bg: Config.accent; fg: Config.s1; onClicked: { Presets.save(presetName.text, presetNote.text); presetName.text = ""; presetNote.text = "" } }
+                            Text { text: Presets.status; color: "#8a8a95"; font.family: Config.fontFamily; font.pixelSize: 12 }
                         }
                     }
                 }

@@ -399,7 +399,7 @@ PanelWindow {
                                 IconImage {
                                     anchors.centerIn: parent
                                     implicitSize: 40
-                                    source: Quickshell.iconPath(card.modelData.appId.toLowerCase(), "application-x-executable")
+                                    source: Config.isSelf(card.modelData.appId) ? Qt.resolvedUrl("logo-icon.svg") : Quickshell.iconPath(card.modelData.appId.toLowerCase(), "application-x-executable")
                                 }
                             }
 

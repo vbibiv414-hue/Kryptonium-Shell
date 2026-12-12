@@ -92,6 +92,6 @@ singleton ScriptWidget 1.0 ScriptWidget.qml
 HotCorners 1.0 HotCorners.qml
 SwitcherLayer 1.0 SwitcherLayer.qml
 LockWarn 1.0 LockWarn.qml
-LockKeys 1.0 LockKeys.qml
 EggIdle 1.0 EggIdle.qml
 singleton Keybinds 1.0 Keybinds.qml
+singleton Presets 1.0 Presets.qml
