@@ -75,7 +75,7 @@ Singleton {
         }
     }
     Timer {
-        interval: 2000; repeat: true; triggeredOnStart: true
+        interval: root.users > 0 ? 2000 : 30000; repeat: true; triggeredOnStart: true
         running: true
         onTriggered: if (!proc.running) proc.running = true
     }
