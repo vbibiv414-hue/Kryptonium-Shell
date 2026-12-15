@@ -132,34 +132,27 @@ Singleton {
     }
 
     Process {
-        id: matugenProc
-        running: false
-
+        id: accentProc
         property string runningFor: ""
-
-        command: []
         stderr: SplitParser {
-            onRead: line => console.warn("[matugen stderr]", line)
+            onRead: line => console.warn("[wallpaper colors]", line)
         }
         onExited: (code, status) => {
-            if (code !== 0) console.warn("matugen failed: check that matugen is installed and ~/.config/matugen/config.toml exists")
-
-            if (root.currentWallpaper !== runningFor) {
-                root.runMatugenFor(root.currentWallpaper)
-            }
+            if (root.currentWallpaper !== runningFor) root.runAccentFor(root.currentWallpaper)
         }
     }
 
-    function runMatugenFor(wallpaper) {
-        matugenProc.runningFor = wallpaper
-        matugenProc.command = ["matugen", "image", wallpaper, "--type", paletteScheme]
-        matugenProc.running = true
+    function runAccentFor(wallpaper) {
+        accentProc.runningFor = wallpaper
+        accentProc.command = ["sh", "-c", 'mkdir -p "${2%/*}" && python3 "$1" accent value "$3" scheme "$4" mode "$5" > "$2.tmp" && mv "$2.tmp" "$2"',
+            "sh", genPath, wallpaperColorsFile.path, wallpaper, paletteScheme, themeMode]
+        accentProc.running = true
     }
 
     function syncWallpaperColors() {
         if (currentWallpaper.length === 0) return
-        if (matugenProc.running) return
-        runMatugenFor(currentWallpaper)
+        if (accentProc.running) return
+        runAccentFor(currentWallpaper)
     }
 
     onCurrentWallpaperChanged: {

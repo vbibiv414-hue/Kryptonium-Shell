@@ -1071,6 +1071,14 @@ def ensure_include(a):
     except Exception as e:
         sys.stderr.write('include failed: %s' % e + NL)
 
+def cmd_accent(o):
+    res = samples_any(o['value'])
+    if not res or not res[0]:
+        sys.stderr.write('could not read colors from the wallpaper' + NL)
+        sys.exit(3)
+    colors = build_colors(pick_source(res[0]), o.get('scheme', 'tonal-spot'), o.get('mode', 'dark'))
+    print('{"accent": "%s"}' % colors['primary']['default'])
+
 def main():
     args = sys.argv[1:]
     cmd = args[0] if args else 'list'
@@ -1079,6 +1087,8 @@ def main():
         o[args[i].lstrip('-')] = args[i + 1]
     if cmd == 'list':
         cmd_list()
+    elif cmd == 'accent':
+        cmd_accent(o)
     else:
         cmd_apply(o)
 
