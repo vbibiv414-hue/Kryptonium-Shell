@@ -112,7 +112,7 @@ Scope {
                                     width: 56
                                     height: 56
                                     sourceSize: Qt.size(56, 56)
-                                    source: Config.isSelf(modelData.appId) ? Qt.resolvedUrl("logo-icon.svg") : Quickshell.iconPath(modelData.appId, "application-x-executable")
+                                    source: Config.isSelf(modelData.appId) ? Qt.resolvedUrl("logo-icon.svg") : Config.iconSrc(modelData.appId)
                                 }
                                 Text {
                                     width: 116

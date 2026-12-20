@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Widgets
 import QtQuick.Shapes
+import Qt.labs.folderlistmodel
 
 FloatingWindow {
     id: root
@@ -16,6 +17,10 @@ FloatingWindow {
 
     property string activePage: "home"
     property bool railCompact: false
+    function islandBtns(k, on) {
+        const all = ["launcher", "wallpaper", "weather", "control", "settings", "lock"]
+        return all.filter(x => x === k ? on : Config.islandCfg.btns.indexOf(x) >= 0)
+    }
     readonly property var groups: ({
         g_style: ["appearance", "motion", "components", "templates"],
         g_wall: ["wallpaper", "lock"],
@@ -1721,12 +1726,92 @@ FloatingWindow {
                                 { value: "solid",    label: I18n.tr("Solid"),    kind: "bar-solid" },
                                 { value: "noctalia", label: I18n.tr("Float"), kind: "bar-noctalia" },
                                 { value: "frame",    label: I18n.tr("Surround"), kind: "bar-frame" },
-                                { value: "rail",     label: I18n.tr("Side rail"), kind: "bar-rail" }
+                                { value: "rail",     label: I18n.tr("Side rail"), kind: "bar-rail" },
+                                { value: "dynamic",  label: I18n.tr("Dynamic Island"), kind: "bar-dynamic" }
                             ]
                             onEdited: v => Config.setBarVariant(v)
                         }
                     }
                     Card {
+                        visible: Config.barVariant === "dynamic"
+                        SettingRow { label: I18n.tr("Expand on") }
+                        SegmentedButton {
+                            options: [I18n.tr("Hover"), I18n.tr("Click")]
+                            value: Config.islandCfg.openOn === "click" ? I18n.tr("Click") : I18n.tr("Hover")
+                            onEdited: v => Config.setIsland("openOn", v === I18n.tr("Click") ? "click" : "hover")
+                        }
+                        Divider { visible: Config.islandCfg.openOn === "hover" }
+                        SettingRow { visible: Config.islandCfg.openOn === "hover"; label: I18n.tr("Hover delay") }
+                        SliderControl {
+                            visible: Config.islandCfg.openOn === "hover"
+                            value: Config.islandCfg.delay; from: 0; to: 600; unit: " ms"
+                            onEdited: v => Config.setIsland("delay", Math.round(v))
+                        }
+                        Divider {}
+                        SettingRow { label: I18n.tr("Hover grow") }
+                        SettingSwitch { checked: Config.islandCfg.grow; onToggled: Config.setIsland("grow", checked) }
+                        Divider {}
+                        SettingRow { label: I18n.tr("Weather in the pill") }
+                        SettingSwitch { checked: Config.islandCfg.weatherCompact; onToggled: Config.setIsland("weatherCompact", checked) }
+                        Divider {}
+                        SettingRow { label: I18n.tr("Weather row") }
+                        SettingSwitch { checked: Config.islandCfg.weatherRow; onToggled: Config.setIsland("weatherRow", checked) }
+                    }
+                    Card {
+                        visible: Config.barVariant === "dynamic"
+                        SettingRow { label: I18n.tr("Pill color") }
+                        ChipGrid {
+                            Layout.fillWidth: true
+                            options: [ { label: I18n.tr("Black"), value: "black" }, { label: I18n.tr("Surface"), value: "surface" }, { label: I18n.tr("Accent"), value: "accent" } ]
+                            optionsAreObjects: true
+                            value: Config.islandCfg.style
+                            onEdited: v => Config.setIsland("style", v)
+                        }
+                        Divider {}
+                        SettingRow { label: I18n.tr("Opacity") }
+                        SliderControl {
+                            value: Config.islandCfg.opacity * 100; from: 30; to: 100; unit: "%"
+                            onEdited: v => Config.setIsland("opacity", Math.round(v) / 100)
+                        }
+                        Divider {}
+                        SettingRow { label: I18n.tr("Top gap") }
+                        SliderControl {
+                            value: Config.islandCfg.top; from: 0; to: 24; unit: " px"
+                            onEdited: v => Config.setIsland("top", Math.round(v))
+                        }
+                        Divider {}
+                        SettingRow { label: I18n.tr("Border") }
+                        SettingSwitch { checked: Config.islandCfg.border; onToggled: Config.setIsland("border", checked) }
+                        Divider {}
+                        SettingRow { label: I18n.tr("Workspace indicator") }
+                        SettingSwitch { checked: Config.islandCfg.flash; onToggled: Config.setIsland("flash", checked) }
+                        Divider {}
+                        SettingRow { label: I18n.tr("Music peek") }
+                        SettingSwitch { checked: Config.islandCfg.peek; onToggled: Config.setIsland("peek", checked) }
+                    }
+                    Card {
+                        visible: Config.barVariant === "dynamic"
+                        SettingRow { label: I18n.tr("Shortcut buttons") }
+                        SettingRow { label: I18n.tr("Launcher") }
+                        SettingSwitch { checked: Config.islandCfg.btns.indexOf("launcher") >= 0; onToggled: Config.setIsland("btns", root.islandBtns("launcher", checked)) }
+                        Divider {}
+                        SettingRow { label: I18n.tr("Wallpaper") }
+                        SettingSwitch { checked: Config.islandCfg.btns.indexOf("wallpaper") >= 0; onToggled: Config.setIsland("btns", root.islandBtns("wallpaper", checked)) }
+                        Divider {}
+                        SettingRow { label: I18n.tr("Weather") }
+                        SettingSwitch { checked: Config.islandCfg.btns.indexOf("weather") >= 0; onToggled: Config.setIsland("btns", root.islandBtns("weather", checked)) }
+                        Divider {}
+                        SettingRow { label: I18n.tr("Control panel") }
+                        SettingSwitch { checked: Config.islandCfg.btns.indexOf("control") >= 0; onToggled: Config.setIsland("btns", root.islandBtns("control", checked)) }
+                        Divider {}
+                        SettingRow { label: I18n.tr("Settings") }
+                        SettingSwitch { checked: Config.islandCfg.btns.indexOf("settings") >= 0; onToggled: Config.setIsland("btns", root.islandBtns("settings", checked)) }
+                        Divider {}
+                        SettingRow { label: I18n.tr("Lock") }
+                        SettingSwitch { checked: Config.islandCfg.btns.indexOf("lock") >= 0; onToggled: Config.setIsland("btns", root.islandBtns("lock", checked)) }
+                    }
+                    Card {
+                        visible: Config.barVariant !== "dynamic"
                         SettingRow { label: I18n.tr("Bar layout") }
                         ChipGrid {
                             Layout.fillWidth: true
@@ -1736,8 +1821,9 @@ FloatingWindow {
                             onEdited: v => Config.setBarLayout(v)
                         }
                     }
-                    Text { text: I18n.tr("POSITION AND SIZE"); color: Config.accent; font.family: Config.fontFamily; font.pixelSize: 11; font.bold: true; font.letterSpacing: 1.2; Layout.topMargin: 6 }
+                    Text { visible: Config.barVariant !== "dynamic"; text: I18n.tr("POSITION AND SIZE"); color: Config.accent; font.family: Config.fontFamily; font.pixelSize: 11; font.bold: true; font.letterSpacing: 1.2; Layout.topMargin: 6 }
                     Card {
+                        visible: Config.barVariant !== "dynamic"
                         SettingRow { label: I18n.tr("Position") }
                         SegmentedButton {
                             options: ["Top", "Bottom", "Left", "Right"]
@@ -2562,6 +2648,54 @@ FloatingWindow {
                     Text { font.family: Config.fontFamily; text: I18n.tr("Wallpaper"); color: "white"; font.pixelSize: 20; font.bold: true }
 
                     Card {
+                        SettingRow { label: I18n.tr("Live wallpaper"); description: I18n.tr("Play a video or GIF as the desktop wallpaper (video needs qt6-multimedia)") }
+                        SettingSwitch { checked: Config.liveCfg.on; onToggled: Config.setLive("on", checked) }
+                        Divider { visible: Config.liveCfg.on }
+                        SettingRow { visible: Config.liveCfg.on; label: I18n.tr("File"); description: I18n.tr("Pick from ~/Videos/Wallpapers or type a path") }
+                        FolderListModel {
+                            id: liveDir
+                            folder: "file://" + Quickshell.env("HOME") + "/Videos/Wallpapers"
+                            nameFilters: ["*.mp4", "*.webm", "*.mkv", "*.mov", "*.gif", "*.webp"]
+                            showDirs: false
+                        }
+                        ChipGrid {
+                            visible: Config.liveCfg.on && liveDir.count > 0
+                            Layout.fillWidth: true
+                            options: { const a = []; for (let i = 0; i < liveDir.count; i++) a.push({ label: liveDir.get(i, "fileName"), value: liveDir.get(i, "filePath") }); return a }
+                            optionsAreObjects: true
+                            value: Config.liveCfg.path
+                            onEdited: v => Config.setLive("path", v)
+                        }
+                        PathField {
+                            visible: Config.liveCfg.on
+                            Layout.fillWidth: true
+                            value: Config.liveCfg.path
+                            title: I18n.tr("Choose file")
+                            filter: I18n.tr("Videos and GIFs") + " | *.mp4 *.webm *.mkv *.mov *.gif *.webp *.apng"
+                            placeholder: "/path/to/video.mp4"
+                            onPicked: p => Config.setLive("path", p)
+                        }
+                        Divider { visible: Config.liveCfg.on }
+                        SettingRow { visible: Config.liveCfg.on; label: I18n.tr("Pause on battery") }
+                        SettingSwitch { visible: Config.liveCfg.on; checked: Config.liveCfg.pauseBat; onToggled: Config.setLive("pauseBat", checked) }
+                        SettingRow { visible: Config.liveCfg.on; label: I18n.tr("Speed") }
+                        SliderControl {
+                            visible: Config.liveCfg.on
+                            value: Config.liveCfg.speed * 100; from: 25; to: 200; unit: "%"
+                            onEdited: v => Config.setLive("speed", Math.round(v) / 100)
+                        }
+                        SettingRow { visible: Config.liveCfg.on; label: I18n.tr("Fit") }
+                        ChipGrid {
+                            visible: Config.liveCfg.on
+                            Layout.fillWidth: true
+                            options: [ { label: I18n.tr("Fill"), value: "fill" }, { label: I18n.tr("Fit"), value: "fit" } ]
+                            optionsAreObjects: true
+                            value: Config.liveCfg.fit
+                            onEdited: v => Config.setLive("fit", v)
+                        }
+                    }
+
+                    Card {
                         SettingRow { label: I18n.tr("Panel style") }
                         StylePicker {
                             Layout.fillWidth: true
@@ -2613,13 +2747,13 @@ FloatingWindow {
 
                     Card {
                         SettingRow { label: I18n.tr("Wallpaper folder"); description: I18n.tr("Wallpapers are read from this folder. Empty = ~/wallpaper") }
-                        TextField {
+                        PathField {
                             Layout.fillWidth: true
-                            placeholderText: "~/wallpaper"
-                            text: Wallpaper.dir
-                            color: "white"; font.family: Config.fontFamily
-                            background: Rectangle { radius: 8; color: Qt.rgba(1, 1, 1, 0.06) }
-                            onEditingFinished: Wallpaper.setDir(text)
+                            dir: true
+                            value: Wallpaper.dir
+                            title: I18n.tr("Choose folder")
+                            placeholder: "~/wallpaper"
+                            onPicked: p => Wallpaper.setDir(p)
                         }
                         ActionButton { label: I18n.tr("Open folder"); onClicked: Wallpaper.openFolder() }
                         Divider {}
@@ -2762,7 +2896,7 @@ FloatingWindow {
                         SettingRow { label: I18n.tr("Layout") }
                         ChipGrid {
                             Layout.fillWidth: true
-                            options: [ { label: I18n.tr("Full screen"), value: "full" }, { label: I18n.tr("Floating panel"), value: "floating" }, { label: I18n.tr("Stack"), value: "stack" } ]
+                            options: [ { label: I18n.tr("Liquid"), value: "iphone" }, { label: I18n.tr("Stack"), value: "stack" } ]
                             optionsAreObjects: true
                             value: Config.lockCfg.layout
                             onEdited: v => Config.setLock("layout", v)
@@ -2801,6 +2935,7 @@ FloatingWindow {
                             RowLayout {
                                 id: wr
                                 required property string modelData
+                                visible: Config.lockCfg.layout !== "iphone" || ["clock", "weather", "media"].indexOf(modelData) >= 0
                                 Layout.fillWidth: true
                                 spacing: 8
                                 Text {
@@ -2815,12 +2950,68 @@ FloatingWindow {
                                 }
                             }
                         }
+                        RowLayout {
+                            visible: Config.lockCfg.layout === "iphone"
+                            Layout.fillWidth: true
+                            spacing: 8
+                            Text { Layout.fillWidth: true; font.family: Config.fontFamily; color: "white"; font.pixelSize: 13; text: I18n.tr("Notifications") }
+                            SettingSwitch {
+                                checked: Config.lockCfg.sides.notifs !== "off"
+                                onToggled: Config.setLockSide("notifs", checked ? "on" : "off")
+                            }
+                        }
                         Divider {}
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 8
                             ActionButton { label: lockEditing ? I18n.tr("Done editing") : I18n.tr("Edit layout (drag)"); onClicked: lockEditing = !lockEditing }
                             ActionButton { label: I18n.tr("Reset layout"); bg: Config.s3; fg: "white"; onClicked: Config.resetLockLayout() }
+                        }
+                    }
+
+                    Card {
+                        visible: Config.lockCfg.layout === "iphone"
+                        SettingRow { label: I18n.tr("Liquid glass"); description: I18n.tr("Frosted, light-bending glass on cards and the password field") }
+                        SettingSwitch { checked: Config.lockCfg.glass; onToggled: Config.setLock("glass", checked) }
+                        Divider {}
+                        SettingRow { label: I18n.tr("Refraction") }
+                        SliderControl { value: Config.lockCfg.glassRefract; from: 0; to: 100; unit: "%"; onEdited: v => Config.setLock("glassRefract", Math.round(v)) }
+                        SettingRow { label: I18n.tr("Glass blur") }
+                        SliderControl { value: Config.lockCfg.glassBlur; from: 0; to: 100; unit: "%"; onEdited: v => Config.setLock("glassBlur", Math.round(v)) }
+                        SettingRow { label: I18n.tr("Glass tint") }
+                        SliderControl { value: Config.lockCfg.glassTint; from: 0; to: 60; unit: "%"; onEdited: v => Config.setLock("glassTint", Math.round(v)) }
+                        Divider {}
+                        SettingRow { label: I18n.tr("Clock font"); description: I18n.tr("Empty = the shell font") }
+                        TextField {
+                            Layout.fillWidth: true
+                            font.family: Config.fontFamily
+                            text: Config.lockCfg.pFont
+                            placeholderText: I18n.tr("font family")
+                            color: "#e4e4e8"
+                            font.pixelSize: 13
+                            leftPadding: 10
+                            background: Rectangle { radius: 8; color: Config.s3; border.width: 1; border.color: Config.s4 }
+                            onEditingFinished: Config.setLock("pFont", text.trim())
+                        }
+                        SettingRow { label: I18n.tr("Clock weight") }
+                        ChipGrid {
+                            Layout.fillWidth: true
+                            options: [ { label: I18n.tr("Light"), value: "light" }, { label: I18n.tr("Regular"), value: "regular" }, { label: I18n.tr("Bold"), value: "bold" } ]
+                            optionsAreObjects: true
+                            value: Config.lockCfg.pWeight
+                            onEdited: v => Config.setLock("pWeight", v)
+                        }
+                        SettingRow { label: I18n.tr("Clock size") }
+                        SliderControl { value: Config.lockCfg.pScale; from: 60; to: 140; unit: "%"; onEdited: v => Config.setLock("pScale", Math.round(v)) }
+                        Divider {}
+                        SettingRow { label: I18n.tr("Depth cutout"); description: I18n.tr("PNG of the wallpaper subject with a transparent background. The clock goes behind it") }
+                        PathField {
+                            Layout.fillWidth: true
+                            value: Config.lockCfg.depth
+                            title: I18n.tr("Choose file")
+                            filter: I18n.tr("Images") + " | *.png *.webp"
+                            placeholder: "/path/to/cutout.png"
+                            onPicked: p => Config.setLock("depth", p)
                         }
                     }
 

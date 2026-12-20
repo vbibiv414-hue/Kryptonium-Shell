@@ -308,6 +308,7 @@ Variants {
         Item {
             id: stage
             anchors.fill: parent
+            visible: !(Config.liveCfg.on && Config.liveCfg.path !== "")
 
             property int front: 0
             property string current: ""
@@ -342,6 +343,13 @@ Variants {
                 function onShownChanged() { stage.show(Wallpaper.shown) }
             }
             Component.onCompleted: stage.show(Wallpaper.shown)
+        }
+
+        Loader {
+            anchors.fill: parent
+            z: 1
+            active: Config.liveCfg.on && Config.liveCfg.path !== ""
+            source: "LiveWallpaper.qml"
         }
     }
 }

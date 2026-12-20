@@ -42,6 +42,11 @@ Singleton {
 
     function exec(cmd) { Quickshell.execDetached(cmd) }
 
+    function powerCmd(a) {
+        const alt = a === "suspend" ? "zzz" : a
+        return ["sh", "-c", 'a=$1; o=$(systemctl "$a" 2>&1) && exit; p=$(loginctl "$a" 2>&1) && exit; command -v "$2" >/dev/null 2>&1 && exec "$2"; notify-send -u critical -a Kryptonium "$a failed" "$o $p"', "sh", a, alt]
+    }
+
     function focusWorkspace(n, out) {
         if (name === "hyprland") {
             exec(["hyprctl", "dispatch", "hl.dsp.focus({ workspace = " + n + " })"])
@@ -116,6 +121,15 @@ Singleton {
         return res
     }
 
+    function persistHypr(output, confLine, luaLine) {
+        return 'CONF="$HOME/.config/hypr/quickshell-monitors.conf"; LUA="$HOME/.config/hypr/kryptonium-monitors.lua"; HCONF="$HOME/.config/hypr/hyprland.conf"; HLUA="$HOME/.config/hypr/hyprland.lua"; ' +
+            'mkdir -p "$HOME/.config/hypr"; ' +
+            'if [ -f "$HLUA" ]; then touch "$LUA"; grep -vF "output = \'' + output + '\'" "$LUA" > "$LUA.tmp" 2>/dev/null; echo "' + luaLine + '" >> "$LUA.tmp"; mv "$LUA.tmp" "$LUA"; ' +
+            'grep -qF kryptonium-monitors.lua "$HLUA" || printf \'\\n-- kryptonium monitors\\npcall(function() dofile(os.getenv("HOME") .. "/.config/hypr/kryptonium-monitors.lua") end)\\n\' >> "$HLUA"; ' +
+            'else touch "$CONF"; grep -vF "monitor = ' + output + ',"  "$CONF" > "$CONF.tmp" 2>/dev/null; echo "' + confLine + '" >> "$CONF.tmp"; mv "$CONF.tmp" "$CONF"; ' +
+            'grep -qF "source = $CONF" "$HCONF" 2>/dev/null || echo "source = $CONF" >> "$HCONF"; fi; '
+    }
+
     function setMode(output, modeStr) {
         const m = modeStr.replace(/Hz$/i, "")
         if (name === "niri") {
@@ -123,16 +137,8 @@ Singleton {
         } else if (name === "hyprland") {
             const luaCmd = "hl.monitor({ output = '" + output + "', mode = '" + modeStr + "', position = 'auto', scale = 'auto' })"
             const blurCmd = "hl.layer_rule({ match = { namespace = 'quickshell-controlpanel' }, blur = 0.2 })"
-            const script =
-                "CONF=\"$HOME/.config/hypr/quickshell-monitors.conf\"; " +
-                "HCONF=\"$HOME/.config/hypr/hyprland.conf\"; " +
-                "mkdir -p \"$HOME/.config/hypr\"; touch \"$CONF\"; " +
-                "grep -vF 'monitor = " + output + ",' \"$CONF\" > \"$CONF.tmp\" 2>/dev/null; " +
-                "echo 'monitor = " + output + ", " + m + ", auto, auto' >> \"$CONF.tmp\"; " +
-                "mv \"$CONF.tmp\" \"$CONF\"; " +
-                "grep -qF \"source = $CONF\" \"$HCONF\" 2>/dev/null || echo \"source = $CONF\" >> \"$HCONF\"; " +
-                "hyprctl eval \"" + luaCmd + "\"; " +
-                "hyprctl eval \"" + blurCmd + "\""
+            const script = persistHypr(output, "monitor = " + output + ", " + m + ", auto, auto", luaCmd) +
+                "hyprctl eval \"" + luaCmd + "\"; hyprctl eval \"" + blurCmd + "\""
             exec(["bash", "-c", script])
         } else if (name === "mango") {
             exec(["python3", mangoMon, "mode", output, m])
@@ -179,17 +185,12 @@ Singleton {
         if (name === "niri") {
             for (const m of list) exec(["niri", "msg", "output", m.name, "position", "set", String(m.x), String(m.y)])
         } else if (name === "hyprland") {
-            let script = 'CONF="$HOME/.config/hypr/quickshell-monitors.conf"; HCONF="$HOME/.config/hypr/hyprland.conf"; ' +
-                'mkdir -p "$HOME/.config/hypr"; touch "$CONF"; '
+            let script = ""
             for (const m of list) {
                 const pos = m.x + "x" + m.y
-                const line = "monitor = " + m.name + ", " + m.mode + ", " + pos + ", " + m.scale
                 const lua = "hl.monitor({ output = '" + m.name + "', mode = '" + m.mode + "Hz', position = '" + pos + "', scale = '" + m.scale + "' })"
-                script += 'grep -vF "monitor = ' + m.name + ',"  "$CONF" > "$CONF.tmp" 2>/dev/null; ' +
-                    'echo "' + line + '" >> "$CONF.tmp"; mv "$CONF.tmp" "$CONF"; ' +
-                    'hyprctl eval "' + lua + '"; '
+                script += persistHypr(m.name, "monitor = " + m.name + ", " + m.mode + ", " + pos + ", " + m.scale, lua) + 'hyprctl eval "' + lua + '"; '
             }
-            script += 'grep -qF "source = $CONF" "$HCONF" 2>/dev/null || echo "source = $CONF" >> "$HCONF"'
             exec(["bash", "-c", script])
         } else if (name === "mango") {
             const l = list.map(m => ({ name: m.name, x: m.x, y: m.y, scale: m.scale, pw: Math.round(m.w * m.scale), ph: Math.round(m.h * m.scale) }))

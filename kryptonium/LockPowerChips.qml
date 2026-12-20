@@ -19,9 +19,9 @@ Row {
             spacing: 4
             Repeater {
                 model: [
-                    { l: "Sleep", i: "", c: ["loginctl", "suspend"], r: false },
-                    { l: "Reboot", i: "", c: ["loginctl", "reboot"], r: true },
-                    { l: "Shutdown", i: "", c: ["loginctl", "poweroff"], r: true }
+                    { l: "Sleep", i: "", c: Compositor.powerCmd("suspend"), r: false },
+                    { l: "Reboot", i: "", c: Compositor.powerCmd("reboot"), r: true },
+                    { l: "Shutdown", i: "", c: Compositor.powerCmd("poweroff"), r: true }
                 ]
                 Rectangle {
                     id: chip

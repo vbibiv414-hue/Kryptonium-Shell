@@ -167,9 +167,9 @@ PanelWindow {
 
     readonly property var actionList: [
         { icon: "\uf023", title: I18n.tr("Lock screen"), sub: I18n.tr("Lock now"), run: () => Lock.lock(false) },
-        { icon: "\uf186", title: I18n.tr("Suspend"), sub: I18n.tr("Sleep the machine"), run: () => Quickshell.execDetached(["loginctl", "suspend"]) },
-        { icon: "\uf021", title: I18n.tr("Reboot"), sub: I18n.tr("Restart"), run: () => Quickshell.execDetached(["loginctl", "reboot"]) },
-        { icon: "\uf011", title: I18n.tr("Power off"), sub: I18n.tr("Shut down"), run: () => Quickshell.execDetached(["loginctl", "poweroff"]) },
+        { icon: "\uf186", title: I18n.tr("Suspend"), sub: I18n.tr("Sleep the machine"), run: () => Quickshell.execDetached(Compositor.powerCmd("suspend")) },
+        { icon: "\uf021", title: I18n.tr("Reboot"), sub: I18n.tr("Restart"), run: () => Quickshell.execDetached(Compositor.powerCmd("reboot")) },
+        { icon: "\uf011", title: I18n.tr("Power off"), sub: I18n.tr("Shut down"), run: () => Quickshell.execDetached(Compositor.powerCmd("poweroff")) },
         { icon: "\uf013", title: I18n.tr("Settings"), sub: I18n.tr("Open Kryptonium settings"), run: () => root.ipc("settings", "toggle") },
         { icon: "\uf1de", title: I18n.tr("Control panel"), sub: I18n.tr("Toggles, audio, notifications"), run: () => root.ipc("controlpanel", "toggle") },
         { icon: "\uf03e", title: I18n.tr("Wallpapers"), sub: I18n.tr("Pick a wallpaper"), run: () => root.ipc("wallpaper", "toggle") },
@@ -659,7 +659,7 @@ PanelWindow {
                         anchors.leftMargin: 12
                         anchors.verticalCenter: parent.verticalCenter
                         implicitSize: 34
-                        source: Quickshell.iconPath(row.modelData.icon, "application-x-executable")
+                        source: Config.iconSrc(row.modelData.icon)
                     }
                     Column {
                         anchors.left: rowIcon.right
@@ -797,7 +797,7 @@ PanelWindow {
                         IconImage {
                             anchors.horizontalCenter: parent.horizontalCenter
                             transform: Translate { y: -4 * cell.hv }
-                            source: cell.modelData.id === "kryptonium-settings" ? Qt.resolvedUrl("logo-icon.svg") : Quickshell.iconPath(cell.modelData.icon, "application-x-executable")
+                            source: cell.modelData.id === "kryptonium-settings" ? Qt.resolvedUrl("logo-icon.svg") : Config.iconSrc(cell.modelData.icon)
                             implicitSize: 40
                         }
 

@@ -27,7 +27,11 @@ Scope {
             const o = w.monitor.name
             if (!ww[o]) ww[o] = {}
             const tl = w.toplevels ? w.toplevels.values : []
-            ww[o][w.id] = tl.map(t => ({ appId: (t.lastIpcObject && t.lastIpcObject["class"]) || "", title: t.title || "", handle: t.wayland }))
+            ww[o][w.id] = tl.map(t => {
+                const io = t.lastIpcObject || {}
+                const m = w.monitor
+                return { appId: io["class"] || (t.wayland ? t.wayland.appId : "") || "", title: t.title || "", handle: t.wayland, rect: io.at && io.size ? Qt.rect(io.at[0] - m.x, io.at[1] - m.y, io.size[0], io.size[1]) : null }
+            })
         }
         Compositor.wsWins = ww
         Compositor.wsState = st

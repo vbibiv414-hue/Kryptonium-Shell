@@ -194,25 +194,23 @@ done
             readonly property string nf: "JetBrainsMono Nerd Font"
             anchors.horizontalCenter: parent.horizontalCenter
             anchors.bottom: parent.bottom
-            anchors.bottomMargin: root.shown ? 0 : -24
-            width: root.mode === "volume" ? 300 : root.mode === "lock" ? Math.min(340, Math.max(200, lockRow.implicitWidth + 40)) : Math.min(340, Math.max(200, imeRow.implicitWidth + 40))
-            height: 60
-            radius: 30
+            property real fullW: root.mode === "volume" ? 300 : root.mode === "lock" ? Math.min(340, Math.max(200, lockRow.implicitWidth + 40)) : Math.min(340, Math.max(200, imeRow.implicitWidth + 40))
+            property real rv: root.shown ? 1 : 0
+            readonly property real body: Math.max(0, Math.min(1, (rv - 0.6) * 2.5))
+            width: Math.max(1, 56 + (fullW - 56) * rv)
+            height: Math.max(1, 34 + 26 * rv)
+            radius: height / 2
             color: Qt.alpha(Config.s2, 0.941)
             border.width: 1
             border.color: Qt.rgba(1, 1, 1, 0.1)
-            opacity: root.shown ? 1 : 0
-            scale: root.shown ? 1 : 0.86
-            transformOrigin: Item.Bottom
+            opacity: Math.min(1, rv * 5)
 
-            Behavior on opacity { SpringAnim { token: "effectsFast" } }
-            Behavior on scale { SpringAnim { token: "spatialSlow" } }
-            Behavior on anchors.bottomMargin { SpringAnim { token: "spatialSlow" } }
-            Behavior on width { SpringAnim { token: "spatialDefault" } }
+            Behavior on rv { SpringAnim { token: "spatialFast" } }
+            Behavior on fullW { SpringAnim { token: "spatialDefault" } }
 
             Item {
-                anchors.fill: parent
-                opacity: root.mode === "volume" ? 1 : 0
+                width: card.fullW; height: 60; anchors.centerIn: parent
+                opacity: (root.mode === "volume" ? 1 : 0) * card.body
                 scale: root.mode === "volume" ? 1 : 0.92
                 Behavior on opacity { SpringAnim { token: "effectsFast" } }
                 Behavior on scale { SpringAnim { token: "spatialDefault" } }
@@ -303,8 +301,8 @@ done
             }
 
             Item {
-                anchors.fill: parent
-                opacity: root.mode === "ime" ? 1 : 0
+                width: card.fullW; height: 60; anchors.centerIn: parent
+                opacity: (root.mode === "ime" ? 1 : 0) * card.body
                 scale: root.mode === "ime" ? 1 : 0.92
                 Behavior on opacity { SpringAnim { token: "effectsFast" } }
                 Behavior on scale { SpringAnim { token: "spatialDefault" } }
@@ -381,8 +379,8 @@ done
             }
 
             Item {
-                anchors.fill: parent
-                opacity: root.mode === "lock" ? 1 : 0
+                width: card.fullW; height: 60; anchors.centerIn: parent
+                opacity: (root.mode === "lock" ? 1 : 0) * card.body
                 scale: root.mode === "lock" ? 1 : 0.92
                 Behavior on opacity { SpringAnim { token: "effectsFast" } }
                 Behavior on scale { SpringAnim { token: "spatialDefault" } }

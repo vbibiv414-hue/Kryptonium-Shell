@@ -20,7 +20,7 @@ ShellRoot {
     BackdropLayer {}
 
     Variants {
-        model: Quickshell.screens
+        model: Config.barVariant === "dynamic" ? [] : Quickshell.screens
         Bar {
             onWallpaperRequested: wallpaperPanelOpen = true
             onSettingsToggled: settingsOpen = !settingsOpen
@@ -28,6 +28,15 @@ ShellRoot {
                 controlPanelTab = ""
                 controlCenterOpen = true
             }
+        }
+    }
+    Variants {
+        model: Config.barVariant === "dynamic" ? Quickshell.screens : []
+        DynamicIsland {
+            onLauncherRequested: AppLauncherState.toggle()
+            onWallpaperRequested: wallpaperPanelOpen = true
+            onSettingsRequested: settingsOpen = !settingsOpen
+            onControlRequested: { controlPanelTab = ""; controlCenterOpen = true }
         }
     }
     AppLauncher {

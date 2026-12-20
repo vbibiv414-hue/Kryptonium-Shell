@@ -82,7 +82,7 @@ Singleton {
 
     Timer {
         interval: root.slideMin * 60000
-        running: root.slideMin > 0
+        running: root.slideMin > 0 && !Config.liveCfg.on
         repeat: true
         onTriggered: root.step(2)
     }

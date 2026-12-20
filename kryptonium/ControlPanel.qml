@@ -42,7 +42,7 @@ PanelWindow {
 
     property bool hoverOpened: false
     property bool seen: false
-    readonly property bool hoverClose: hoverOpened && Config.controlLayout !== "center"
+    readonly property bool hoverClose: hoverOpened && Config.ctlLayout !== "center"
     signal openRequested()
     function hoverOpen() {
         hoverOpened = true
@@ -85,8 +85,7 @@ PanelWindow {
     }
     Process { id: actionProc }
     function runAction(cmd) {
-        actionProc.command = cmd
-        actionProc.running = true
+        Quickshell.execDetached(cmd)
         root.closeRequested()
     }
 
@@ -364,13 +363,13 @@ PanelWindow {
         ox: safe.x + panel.x + panel.width / 2
         oy: safe.y + panel.y + panel.height / 2
         glow: Config.accent
-        dim: Config.controlLayout === "center" ? 0.55 : 0.28
+        dim: Config.ctlLayout === "center" ? 0.55 : 0.28
     }
 
     Rectangle {
         anchors.fill: parent
         color: "#000000"
-        opacity: !Config.fxCfg.bloom && Config.controlLayout === "center" && root.panelOpen ? 0.4 : 0
+        opacity: !Config.fxCfg.bloom && Config.ctlLayout === "center" && root.panelOpen ? 0.4 : 0
         visible: opacity > 0.01
         Behavior on opacity { SpringAnim { token: "effectsDefault" } }
     }
@@ -385,13 +384,13 @@ PanelWindow {
         DepthSheen {}
         DepthShadow { level: 4 }
         id: panel
-        readonly property string lay: Config.controlLayout
+        readonly property string lay: Config.ctlLayout
         readonly property bool tall: lay === "sidebar" || lay === "dash" || lay === "drawer"
         width: lay === "cards" ? 440 : lay === "drawer" ? 440 : lay === "tabs" ? 760 : (lay === "dash" ? 400 : (lay === "sidebar" ? 380 : (lay === "center" ? 480 : 360)))
         height: tall ? parent.height - 24 : lay === "tabs" ? Math.min(parent.height - 40, 440) : lay === "cards" ? Math.min(parent.height - 60, 700) : Math.min(parent.height - (lay === "center" ? 120 : 90), 740)
         radius: 24
         color: Qt.alpha(Config.s2, 0.902)
-        readonly property string pos: Config.controlPos
+        readonly property string pos: Config.ctlPos
         property real slide: root.panelOpen ? 0 : 1
         readonly property bool leftSide: Config.hAlign(pos) === "left"
         x: lay === "tabs" ? (parent.width - width) / 2
@@ -405,8 +404,17 @@ PanelWindow {
          : Config.posY(pos, parent.height, height, 50) + Config.slideY(pos) * slide * 32
         transformOrigin: (lay === "island" || lay === "cards") ? Config.origin(pos) : Item.Center
         opacity: root.panelOpen ? 1 : 0
-        scale: root.panelOpen ? 1 : 0.88
+        readonly property bool pill: lay === "island"
+        property real pop: root.panelOpen ? 1 : 0
+        scale: pill ? 1 : (root.panelOpen ? 1 : 0.88)
+        transform: Scale {
+            origin.x: panel.width * (Config.hAlign(panel.pos) === "left" ? 0 : Config.hAlign(panel.pos) === "right" ? 1 : 0.5)
+            origin.y: panel.height * (Config.vAlign(panel.pos) === "top" ? 0 : Config.vAlign(panel.pos) === "bottom" ? 1 : 0.5)
+            xScale: panel.pill ? 0.45 + 0.55 * panel.pop : 1
+            yScale: panel.pill ? 0.12 + 0.88 * panel.pop : 1
+        }
         Behavior on opacity { SpringAnim { token: "effectsDefault" } }
+        Behavior on pop { SpringAnim { token: "ctlPanel" } }
         Behavior on scale { SpringAnim { token: "ctlPanel" } }
         Behavior on slide { SpringAnim { token: "ctlPanel" } }
         MouseArea { anchors.fill: parent }
@@ -1641,9 +1649,9 @@ PanelWindow {
                                 model: [
                                     { label: I18n.tr("Lock"), icon: "\uf023", cmd: [], act: "lock" },
                                     { label: I18n.tr("Log Out"), icon: "\u23CF", cmd: [], act: "logout" },
-                                    { label: I18n.tr("Suspend"), icon: "\u23FE", cmd: ["loginctl", "suspend"] },
-                                    { label: I18n.tr("Reboot"), icon: "\u21BB", cmd: ["loginctl", "reboot"] },
-                                    { label: I18n.tr("Shut Down"), icon: "\u23FB", cmd: ["loginctl", "poweroff"] }
+                                    { label: I18n.tr("Suspend"), icon: "\u23FE", cmd: Compositor.powerCmd("suspend") },
+                                    { label: I18n.tr("Reboot"), icon: "\u21BB", cmd: Compositor.powerCmd("reboot") },
+                                    { label: I18n.tr("Shut Down"), icon: "\u23FB", cmd: Compositor.powerCmd("poweroff") }
                                 ]
                                 Rectangle {
                                     DepthSheen {}

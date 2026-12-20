@@ -50,6 +50,12 @@ Item {
     function rotOf(id) { return (cfg.rot && cfg.rot[id]) || 0 }
     readonly property bool floating: cfg.layout === "floating"
     readonly property bool stack: cfg.layout === "stack"
+    readonly property bool phone: cfg.layout === "iphone"
+    property bool unlockPhase: false
+    property alias bgTex: bgTexSrc
+    readonly property real upTarget: phone && !unlockPhase ? 0 : 1
+    property real upP: upTarget
+    Behavior on upP { NumberAnimation { duration: Config.ms(450); easing.type: Easing.BezierSpline; easing.bezierCurve: [0.32, 0.72, 0, 1, 1, 1] } }
     readonly property bool shapesOn: cfg.indicator === "shapes"
     readonly property bool typingNow: bufText.length > 0
     readonly property real stackH: 280 + 14 + 36 + 14 + 82 + 12 + (typingNow ? 40 : 100)
@@ -68,7 +74,9 @@ Item {
         if (on) { satClear.stop(); satActive = id }
         else if (satActive === id) satClear.restart()
     }
-    onBufTextChanged: { if (saturn && bufText.length > 0) { satClear.stop(); satActive = "password" } }
+    onBufTextChanged: {
+        if (phone && bufText.length > 0) unlockPhase = true
+        if (saturn && bufText.length > 0) { satClear.stop(); satActive = "password" } }
     function satPos(id, w, h) {
         const it = sat.item
         if (!it) return Qt.point(0, 0)
@@ -79,7 +87,7 @@ Item {
         const y = below + h > lc.height - 16 ? Math.max(16, c.y - rr - 8 - h) : below
         return Qt.point(x, y)
     }
-    readonly property real blurAmt: saturn ? Math.max(cfg.blur, 56) : cfg.blur
+    readonly property real blurAmt: saturn ? Math.max(cfg.blur, 56) : (phone ? cfg.blur * upP : cfg.blur)
     function defPos(id) {
         const w = Math.max(stage.width, 1)
         const L = 40 / w, R = 1 - (colW + 40) / w
@@ -196,7 +204,11 @@ Item {
     PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
 
     readonly property string bgSource: (lc.floating && !lc.preview && Lock.shot !== "" && lc.screenName !== "") ? "file://" + Lock.shot + lc.screenName + ".png"
-        : (Wallpaper.path !== "" ? "file://" + Wallpaper.path : "")
+        : (Config.liveCfg.on && Config.liveFrameReady ? "file://" + Config.liveFrame
+        : Wallpaper.path !== "" ? "file://" + Wallpaper.path : "")
+    Item {
+    id: bgStack
+    anchors.fill: parent
     Rectangle { anchors.fill: parent; color: Config.s1 }
     Item {
         id: blurBox
@@ -226,16 +238,18 @@ Item {
     }
     Image {
         anchors.fill: parent
-        visible: lc.blurAmt <= 0
-        opacity: lc.bgOp
-        source: lc.blurAmt <= 0 ? lc.bgSource : ""
+        visible: lc.blurAmt <= 0 || (lc.phone && lc.upP < 1)
+        opacity: lc.phone ? (1 - lc.upP) * lc.bgOp : lc.bgOp
+        source: visible ? lc.bgSource : ""
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         sourceSize.width: 1920
         sourceSize.height: 1080
     }
-    Rectangle { anchors.fill: parent; color: "black"; opacity: Math.max(lc.cfg.dim, lc.rings ? 100 : (lc.saturn ? 82 : 0)) / 100 * lc.bgOp }
-    Rectangle { anchors.fill: parent; color: "white"; opacity: (lc.saturn ? 0 : lc.cfg.frost / 100) * lc.bgOp }
+    Rectangle { anchors.fill: parent; color: "black"; opacity: Math.max(lc.cfg.dim * (lc.phone ? 0.3 + 0.7 * lc.upP : 1), lc.rings ? 100 : (lc.saturn ? 82 : 0)) / 100 * lc.bgOp }
+    Rectangle { anchors.fill: parent; color: "white"; opacity: (lc.saturn ? 0 : lc.cfg.frost / 100 * (lc.phone ? lc.upP : 1)) * lc.bgOp }
+    }
+    ShaderEffectSource { id: bgTexSrc; sourceItem: bgStack; live: true; visible: false; width: lc.width; height: lc.height }
     Loader {
         id: sat
         anchors.fill: parent
@@ -273,7 +287,7 @@ Item {
         if (Lock.busy || Lock.unlocking) { event.accepted = true; return }
         if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) Lock.submit()
         else if (event.key === Qt.Key_Backspace) Lock.buffer = Lock.buffer.slice(0, -1)
-        else if (event.key === Qt.Key_Escape) Lock.buffer = ""
+        else if (event.key === Qt.Key_Escape) { if (lc.phone && Lock.buffer === "") lc.unlockPhase = false; Lock.buffer = "" }
         else if (event.text.length === 1 && event.text.charCodeAt(0) >= 32
                  && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)))
             Lock.buffer += event.text
@@ -287,6 +301,8 @@ Item {
         text: I18n.tr("TEST MODE  ·  unlocking in ") + Lock.testLeft + "s"
         color: "#ffd166"; font.family: Config.fontFamily; font.pixelSize: 12; font.bold: true
     }
+
+    LockPhone { anchors.fill: parent; host: lc; visible: lc.phone }
 
     Item {
         id: stage
@@ -319,7 +335,7 @@ Item {
             readonly property bool shown: !lc.saturn || lc.satActive === modelData
             property real zoomK: shown ? 1 : 0
             Behavior on zoomK { enabled: lc.saturn; SpringAnim { token: "spatialFast" } }
-            visible: lc.cfg.sides[modelData] !== "off" && (!lc.stack || modelData === "clock" || modelData === "power" || modelData === "media") && (!lc.saturn || opacity > 0.01)
+            visible: !lc.phone && lc.cfg.sides[modelData] !== "off" && (!lc.stack || modelData === "clock" || modelData === "power" || modelData === "media") && (!lc.saturn || opacity > 0.01)
             width: ld.item ? ld.item.width : 0
             height: ld.item ? ld.item.height : 0
             x: lc.stack ? (stage.width - width) / 2 : lc.saturn ? lc.satPos(modelData, width, height).x : (lc.liveId === modelData ? lc.liveX : p.x * stage.width)
@@ -536,9 +552,9 @@ Item {
             spacing: 10
             Repeater {
                 model: [
-                    { l: "Suspend", i: "", c: ["loginctl", "suspend"] },
-                    { l: "Reboot", i: "", c: ["loginctl", "reboot"] },
-                    { l: "Shutdown", i: "", c: ["loginctl", "poweroff"] }
+                    { l: "Suspend", i: "", c: Compositor.powerCmd("suspend") },
+                    { l: "Reboot", i: "", c: Compositor.powerCmd("reboot") },
+                    { l: "Shutdown", i: "", c: Compositor.powerCmd("poweroff") }
                 ]
                 LockCard {
                     id: pb
@@ -579,7 +595,7 @@ Item {
         rotation: lc.liveRotId === "greeting" ? lc.liveRot : lc.rotOf("greeting")
         transformOrigin: Item.Center
         spacing: 0
-        visible: !lc.saturn && !lc.stack
+        visible: !lc.saturn && !lc.stack && !lc.phone
         opacity: lc.ent(0)
         scale: lc.cfg.anim === "zoom" ? 0.9 + 0.1 * lc.ent(0) : 1
         transform: Translate { y: lc.cfg.anim === "rise" ? (1 - lc.ent(0)) * 40 : 0 }
@@ -602,7 +618,7 @@ Item {
         readonly property var p: lc.posOf("password")
         width: lc.stack ? 360 : 380; height: lc.stack ? 82 : 78
         readonly property bool shown: !lc.saturn || lc.satActive === "password" || lc.bufText.length > 0 || lc.errText !== "" || lc.busyNow
-        visible: !lc.saturn || opacity > 0.01
+        visible: !lc.phone && (!lc.saturn || opacity > 0.01)
         x: lc.stack ? (stage.width - width) / 2 : lc.saturn ? lc.satPos("password", width, height).x : (lc.liveId === "password" ? lc.liveX : p.x * stage.width - width / 2)
         y: lc.stack ? lc.stackY("password") : lc.saturn ? lc.satPos("password", width, height).y : (lc.liveId === "password" ? lc.liveY : p.y * stage.height)
         rotation: lc.liveRotId === "password" ? lc.liveRot : lc.rotOf("password")
@@ -761,8 +777,8 @@ Item {
     MouseArea {
         parent: stage
         anchors.fill: parent
-        enabled: lc.editing
-        visible: lc.editing
+        enabled: lc.editing && !lc.phone
+        visible: lc.editing && !lc.phone
         z: 2000
         property Item cur: null
         property string curKey: ""

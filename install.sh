@@ -19,7 +19,7 @@ for a in "$@"; do
     fi
 done
 
-required="quickshell qt6-5compat qt6-svg python curl pipewire wireplumber libpulse networkmanager bluez util-linux brightnessctl power-profiles-daemon grim slurp wl-clipboard wf-recorder wlr-randr fastfetch cava ttf-jetbrains-mono-nerd python-pillow cliphist satty libnotify zenity"
+required="quickshell qt6-5compat qt6-svg python curl pipewire wireplumber libpulse networkmanager bluez util-linux brightnessctl power-profiles-daemon grim slurp wl-clipboard wf-recorder wlr-randr fastfetch cava ttf-jetbrains-mono-nerd python-pillow cliphist satty libnotify zenity qt6-multimedia"
 optional="wlopm wtype noto-fonts-cjk tesseract tesseract-data-eng xdg-utils"
 
 run() {

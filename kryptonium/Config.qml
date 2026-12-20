@@ -1,6 +1,7 @@
 pragma Singleton
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.UPower
 import QtQuick
 
 Singleton {
@@ -8,15 +9,16 @@ Singleton {
 
     property alias accent: adapter.accent
     readonly property bool depthFx: styleCfg.depth !== false
+    property var surf: []
     readonly property color tintC: Qt.color(String(accent))
     readonly property real tintH: tintC.hslHue < 0 ? 0 : tintC.hslHue
     readonly property real tintS: Math.min(0.16, tintC.hslSaturation * 0.22)
-    readonly property color s0: Qt.hsla(tintH, tintS, 0.040, 1)
-    readonly property color s1: Qt.hsla(tintH, tintS, 0.075, 1)
-    readonly property color s2: Qt.hsla(tintH, tintS, 0.110, 1)
-    readonly property color s3: Qt.hsla(tintH, tintS, 0.150, 1)
-    readonly property color s4: Qt.hsla(tintH, tintS, 0.200, 1)
-    readonly property color s5: Qt.hsla(tintH, tintS, 0.260, 1)
+    readonly property color s0: useWallpaperColors && surf.length === 6 ? surf[0] : Qt.hsla(tintH, tintS, 0.040, 1)
+    readonly property color s1: useWallpaperColors && surf.length === 6 ? surf[1] : Qt.hsla(tintH, tintS, 0.075, 1)
+    readonly property color s2: useWallpaperColors && surf.length === 6 ? surf[2] : Qt.hsla(tintH, tintS, 0.110, 1)
+    readonly property color s3: useWallpaperColors && surf.length === 6 ? surf[3] : Qt.hsla(tintH, tintS, 0.150, 1)
+    readonly property color s4: useWallpaperColors && surf.length === 6 ? surf[4] : Qt.hsla(tintH, tintS, 0.200, 1)
+    readonly property color s5: useWallpaperColors && surf.length === 6 ? surf[5] : Qt.hsla(tintH, tintS, 0.260, 1)
     property alias radius: adapter.radius
     property alias fontFamily: adapter.fontFamily
     property alias fontSize: adapter.fontSize
@@ -107,55 +109,35 @@ Singleton {
         }
     }
 
-    FileView {
-        id: wallpaperColorsFile
-        path: Quickshell.env("HOME") + "/.config/kryptonium/wallpaper-colors.json"
-        watchChanges: true
-        onFileChanged: reload()
-    }
-
-    readonly property var wallpaperColors: {
-        try {
-            return JSON.parse(wallpaperColorsFile.text())
-        } catch (e) {
-            return null
-        }
-    }
-
-    onWallpaperColorsChanged: applyWallpaperColorsIfEnabled()
-    onUseWallpaperColorsChanged: applyWallpaperColorsIfEnabled()
-
-    function applyWallpaperColorsIfEnabled() {
-        if (useWallpaperColors && wallpaperColors && wallpaperColors.accent) {
-            accent = wallpaperColors.accent
-        }
-    }
-
     Process {
         id: accentProc
         property string runningFor: ""
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try { if (root.useWallpaperColors) { const o = JSON.parse(text); root.accent = o.accent; root.surf = o.surf || [] } } catch (e) {}
+            }
+        }
         stderr: SplitParser {
             onRead: line => console.warn("[wallpaper colors]", line)
         }
         onExited: (code, status) => {
-            if (root.currentWallpaper !== runningFor) root.runAccentFor(root.currentWallpaper)
+            if (root.colorWall !== runningFor) root.runAccentFor(root.colorWall)
         }
     }
 
     function runAccentFor(wallpaper) {
         accentProc.runningFor = wallpaper
-        accentProc.command = ["sh", "-c", 'mkdir -p "${2%/*}" && python3 "$1" accent value "$3" scheme "$4" mode "$5" > "$2.tmp" && mv "$2.tmp" "$2"',
-            "sh", genPath, wallpaperColorsFile.path, wallpaper, paletteScheme, themeMode]
+        accentProc.command = ["python3", genPath, "accent", "value", wallpaper, "scheme", paletteScheme, "mode", themeMode]
         accentProc.running = true
     }
 
     function syncWallpaperColors() {
-        if (currentWallpaper.length === 0) return
+        if (colorWall.length === 0) return
         if (accentProc.running) return
-        runAccentFor(currentWallpaper)
+        runAccentFor(colorWall)
     }
 
-    onCurrentWallpaperChanged: {
+    onColorWallChanged: {
         if (useWallpaperColors) syncWallpaperColors()
     }
 
@@ -211,6 +193,35 @@ Singleton {
     readonly property bool barFlat: barVariant === "flat"
     readonly property bool barSolid: barVariant === "solid" || barVariant === "noctalia" || barVariant === "frame"
     property var notifCfg: ({ toasts: true, pos: "top-right", timeout: 6, max: 4, dnd: false, body: true, actions: true })
+    property var islandCfg: ({ openOn: "hover", delay: 120, grow: true, style: "black", opacity: 1, top: 6, border: true, flash: true, peek: true, weatherCompact: true, weatherRow: true, btns: ["launcher", "wallpaper", "weather", "control", "settings", "lock"] })
+    readonly property bool dyn: barVariant === "dynamic"
+    readonly property string ctlLayout: dyn ? "island" : controlLayout
+    readonly property string ctlPos: dyn ? "top-center" : controlPos
+    property var liveCfg: ({ on: false, path: "", speed: 1, fit: "fill", lock: true, pauseBat: true })
+    property bool liveFrameReady: false
+    readonly property string liveFrame: Quickshell.env("HOME") + "/.cache/kryptonium/live-" + (() => { let h = 5381; for (const c of liveCfg.path) h = ((h << 5) + h + c.charCodeAt(0)) >>> 0; return h.toString(16) })() + ".png"
+    readonly property string colorWall: liveCfg.on && liveFrameReady ? liveFrame : currentWallpaper
+    readonly property string livePath: liveCfg.on ? liveCfg.path : ""
+    onLivePathChanged: {
+        liveFrameReady = false
+        frameProc.running = false
+        if (livePath !== "") frameProc.running = true
+    }
+    Process {
+        id: frameProc
+        command: ["sh", "-c", "mkdir -p \"${2%/*}\"; [ -s \"$2\" ] && exit 0; if command -v ffmpeg >/dev/null; then ffmpeg -nostdin -y -loglevel error -ss 1 -i \"$1\" -frames:v 1 \"$2\" || ffmpeg -nostdin -y -loglevel error -i \"$1\" -frames:v 1 \"$2\"; elif command -v mpv >/dev/null; then d=$(mktemp -d) && mpv --no-audio --frames=1 --vo=image --vo-image-format=png --vo-image-outdir=\"$d\" \"$1\" >/dev/null 2>&1 && mv \"$d\"/*.png \"$2\"; else echo 'install ffmpeg or mpv' >&2; exit 127; fi", "sh", root.livePath, root.liveFrame]
+        stderr: SplitParser { onRead: line => console.warn("[live frame]", line) }
+        onExited: code => root.liveFrameReady = code === 0
+    }
+    readonly property bool liveBatPause: liveCfg.pauseBat && UPower.onBattery
+    function setLive(k, v) { const c = Object.assign({}, liveCfg); c[k] = v; liveCfg = c; saveTimer.restart() }
+    function setIsland(k, v) { const c = Object.assign({}, islandCfg); c[k] = v; islandCfg = c; saveTimer.restart() }
+    function iconSrc(n) {
+        const fb = Quickshell.iconPath("application-x-executable", true)
+        if (!n) return fb
+        if (n.charAt(0) === "/") return "file://" + n
+        return Quickshell.iconPath(n, true) || Quickshell.iconPath(n.toLowerCase(), true) || fb
+    }
     function setNotif(k, v) { const c = Object.assign({}, notifCfg); c[k] = v; notifCfg = c; saveTimer.restart() }
     property var fxCfg: ({ bloom: true, shimmer: true, cascade: true, lift: true, ripple: true, spot: true })
     property var dockCfg: ({ style: "pill", magnify: true, strength: 70, dots: true, attach: true, reveal: "expand" })
@@ -230,6 +241,7 @@ Singleton {
         return Math.max(k, Math.round(v / k) * k)
     }
     function edgeInset(side, name) {
+        if (barVariant === "dynamic") return 0
         const bt = frameOn ? (barThick[name + "#w"] !== undefined ? barThick[name + "#w"] : barHeight + 4) : (barThick[name] !== undefined ? barThick[name] : barHeight)
         if (barPosition === side) return bt + (barVariant === "frame" ? 0 : barGap)
         return frameOn ? frameCfg.thick : 0
@@ -341,7 +353,7 @@ Singleton {
     readonly property var curIn: [0.4, 0, 0.2, 1, 1, 1]
     readonly property real spSpeed: Math.max(0.5, Math.min(2, styleCfg.speed / 100))
     readonly property real spBounce: Math.max(0, Math.min(2, styleCfg.bounce / 100))
-    readonly property var springTok: ({ lnSize: [150, 0.7], lnItem: [260, 0.68], ctlReveal: [55, 0.9], ctlPanel: [110, 0.78], ctlTab: [230, 0.72], ctlTile: [300, 0.62], spatialFast: [800, 0.6], spatialDefault: [380, 0.8], spatialSlow: [200, 0.8], pillLead: [900, 0.85], pillTrail: [240, 0.9], effectsFast: [3800, 1], effectsDefault: [1600, 1], effectsSlow: [800, 1] })
+    readonly property var springTok: ({ lnSize: [150, 0.7], lnItem: [260, 0.68], ctlReveal: [55, 0.9], ctlPanel: [110, 0.78], ctlTab: [230, 0.72], ctlTile: [300, 0.62], spatialFast: [800, 0.6], spatialDefault: [380, 0.8], spatialSlow: [200, 0.8], islandOpen: [420, 0.58], islandClose: [360, 0.78], pillLead: [900, 0.85], pillTrail: [240, 0.9], effectsFast: [3800, 1], effectsDefault: [1600, 1], effectsSlow: [800, 1] })
     function springK(t) { return (springTok[t] || springTok.spatialDefault)[0] * spSpeed * spSpeed }
     function springZ(t) { const z = (springTok[t] || springTok.spatialDefault)[1]; return Math.max(0.25, Math.min(1, 1 - (1 - z) * spBounce)) }
     function springQs(t) { return springK(t) / 79.4 }
@@ -370,7 +382,7 @@ Singleton {
         saveTimer.restart()
     }
     function setControlLayout(v) { controlLayout = v; saveTimer.restart() }
-    readonly property var presetKeys: ["accent", "radius", "fontFamily", "fontSize", "barHeight", "barPosition", "barStyle", "barOpacity", "showWorkspaces", "showWeather", "showMedia", "showTray", "showCava", "showDate", "useWallpaperColors", "paletteScheme", "dockAutoHide", "dockEnabled", "dockPosition", "dockIconSize", "clock24", "desktopWidgets", "launcherPos", "launcherLayout", "controlPos", "wallpaperPos", "barVariant", "barLayout", "barRightClick", "solidCfg", "nocCfg", "barWidgets", "barMini", "frameCfg", "wsCfg", "introCfg", "fxCfg", "styleCfg", "dockCfg", "notifCfg", "controlLayout", "controlHover", "barPopouts", "wallpaperLayout", "wallpaperWheel", "wallpaperAnim", "wallpaperRealBlur", "lockCfg", "backdropCfg", "themeMode", "pillCfg", "animLevel", "settingsLayout"]
+    readonly property var presetKeys: ["accent", "radius", "fontFamily", "fontSize", "barHeight", "barPosition", "barStyle", "barOpacity", "showWorkspaces", "showWeather", "showMedia", "showTray", "showCava", "showDate", "useWallpaperColors", "paletteScheme", "dockAutoHide", "dockEnabled", "dockPosition", "dockIconSize", "clock24", "desktopWidgets", "launcherPos", "launcherLayout", "controlPos", "wallpaperPos", "barVariant", "barLayout", "barRightClick", "solidCfg", "nocCfg", "barWidgets", "barMini", "frameCfg", "wsCfg", "introCfg", "fxCfg", "styleCfg", "dockCfg", "notifCfg", "islandCfg", "liveCfg", "controlLayout", "controlHover", "barPopouts", "wallpaperLayout", "wallpaperWheel", "wallpaperAnim", "wallpaperRealBlur", "lockCfg", "backdropCfg", "themeMode", "pillCfg", "animLevel", "settingsLayout"]
     function capture() {
         const o = {}
         for (const k of presetKeys) { const v = root[k]; if (v !== undefined) o[k] = JSON.parse(JSON.stringify(v)) }
@@ -409,10 +421,11 @@ Singleton {
     signal lockFxDemo()
     property var lockCfg: ({
         custom: false, blur: 48, dim: 30, frost: 12, card: 55, sync: true, color: "#a8c7fa", anim: "rise", name: "",
-        sides: { clock: "on", weather: "on", system: "on", stats: "on", controls: "on", media: "on", power: "on" },
+        sides: { clock: "on", weather: "on", system: "on", stats: "on", controls: "on", media: "on", power: "on", notifs: "on" },
+        glass: true, glassRefract: 60, glassBlur: 40, glassTint: 10, pFont: "", pWeight: "bold", pScale: 100, depth: "",
         order: ["clock", "weather", "system", "stats", "controls", "media", "power"],
         pos: {}, posF: {},
-        layout: "full", shotBg: true, floatW: 78, floatH: 72, panelOp: 45,
+        layout: "iphone", shotBg: true, floatW: 78, floatH: 72, panelOp: 45,
         rot: {},
         indicator: "dots", typeFx: "pop", errorFx: "shake", unlockFx: "fade"
     })
@@ -565,7 +578,7 @@ Singleton {
             if (code === 127) root.tplError = "python3 not found, install it to use Templates"
         }
     }
-    Timer { interval: 1500; running: true; onTriggered: root.rescanTemplates() }
+    Timer { interval: 1500; running: true; onTriggered: { root.rescanTemplates(); if (root.useWallpaperColors) root.syncWallpaperColors() } }
 
     function applyThemes(force) {
         if (!tplMaster && !force) { tplStatus = "Sync is off"; return }
@@ -616,8 +629,14 @@ Singleton {
     Connections {
         target: root
         function onCurrentWallpaperChanged() { root.scheduleApply() }
-        function onPaletteSchemeChanged() { root.scheduleApply() }
-        function onUseWallpaperColorsChanged() { root.scheduleApply() }
+        function onPaletteSchemeChanged() { if (root.useWallpaperColors) root.syncWallpaperColors(); root.scheduleApply() }
+        function onUseWallpaperColorsChanged() {
+            if (root.useWallpaperColors) {
+                root.syncWallpaperColors()
+                if (!root.tplMaster) root.selectInstalled()
+            }
+            root.scheduleApply()
+        }
         function onAccentChanged() { root.scheduleApply() }
     }
 
@@ -648,6 +667,8 @@ Singleton {
             styleCfg: styleCfg,
             dockCfg: dockCfg,
             notifCfg: notifCfg,
+            islandCfg: islandCfg,
+            liveCfg: liveCfg,
             controlLayout: controlLayout,
             controlHover: controlHover,
             barPopouts: barPopouts,
@@ -707,6 +728,8 @@ Singleton {
             }
             if (d.frameCfg) frameCfg = Object.assign({}, frameCfg, d.frameCfg)
             if (d.notifCfg) notifCfg = Object.assign({}, notifCfg, d.notifCfg)
+            if (d.islandCfg) islandCfg = Object.assign({}, islandCfg, d.islandCfg)
+            if (d.liveCfg) liveCfg = Object.assign({}, liveCfg, d.liveCfg)
             if (d.fxCfg) fxCfg = Object.assign({}, fxCfg, d.fxCfg)
             if (d.styleCfg) styleCfg = Object.assign({}, styleCfg, d.styleCfg)
             if (d.dockCfg) dockCfg = Object.assign({}, dockCfg, d.dockCfg)
@@ -735,6 +758,7 @@ Singleton {
                 m.posF = Object.assign({}, d.lockCfg.posF || {})
                 m.rot = Object.assign({}, d.lockCfg.rot || {})
                 if (!Array.isArray(m.order) || m.order.length !== lockCfg.order.length) m.order = lockCfg.order
+                if (m.layout === "full" || m.layout === "floating") m.layout = "iphone"
                 lockCfg = m
             }
             if (d.tplMaster !== undefined) tplMaster = d.tplMaster

@@ -15,6 +15,30 @@ Singleton {
     property var daily: []
     readonly property string tempText: isNaN(tempC) ? "..." : Math.round(tempC) + "°C"
 
+    function text(c) {
+        if (c < 0) return I18n.tr("Unknown")
+        if (c === 0) return I18n.tr("Clear sky")
+        if (c <= 2) return I18n.tr("Partly cloudy")
+        if (c === 3) return I18n.tr("Overcast")
+        if (c <= 48) return I18n.tr("Fog")
+        if (c <= 57) return I18n.tr("Drizzle")
+        if (c <= 67) return I18n.tr("Rain")
+        if (c <= 77) return I18n.tr("Snow")
+        if (c <= 82) return I18n.tr("Rain showers")
+        if (c <= 86) return I18n.tr("Snow showers")
+        return I18n.tr("Thunderstorm")
+    }
+    function icon(c) {
+        if (c <= 0) return "\ue30d"
+        if (c <= 2) return "\ue302"
+        if (c === 3) return "\ue312"
+        if (c <= 48) return "\ue313"
+        if (c <= 57 || (c > 77 && c <= 82)) return "\ue319"
+        if (c <= 67) return "\ue318"
+        if (c <= 86) return "\ue31a"
+        return "\ue31d"
+    }
+
     function refresh() {
         const xhr = new XMLHttpRequest()
         const url = "https://api.open-meteo.com/v1/forecast?latitude=" + lat

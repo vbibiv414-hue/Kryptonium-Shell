@@ -6,8 +6,8 @@ Scope {
     id: root
     required property var panel
 
-    readonly property string lay: Config.controlLayout
-    readonly property string pos: Config.controlPos
+    readonly property string lay: Config.ctlLayout
+    readonly property string pos: Config.ctlPos
     readonly property string h: Config.hAlign(pos)
     readonly property string v: Config.vAlign(pos)
     readonly property bool wantHotspot: false

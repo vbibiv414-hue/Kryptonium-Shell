@@ -1077,7 +1077,8 @@ def cmd_accent(o):
         sys.stderr.write('could not read colors from the wallpaper' + NL)
         sys.exit(3)
     colors = build_colors(pick_source(res[0]), o.get('scheme', 'tonal-spot'), o.get('mode', 'dark'))
-    print('{"accent": "%s"}' % colors['primary']['default'])
+    surf = [colors[r]['dark'] for r in ('surface_container_lowest', 'surface', 'surface_container_low', 'surface_container', 'surface_container_high', 'surface_container_highest')]
+    print(json.dumps({'accent': colors['primary']['default'], 'surf': surf}))
 
 def main():
     args = sys.argv[1:]

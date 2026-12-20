@@ -76,15 +76,13 @@ Scope {
             add: Transition {
                 ParallelAnimation {
                     NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Config.ms(220); easing.type: Easing.BezierSpline; easing.bezierCurve: Config.curEffects }
-                    NumberAnimation { property: "x"; from: win.side === "center" ? 0 : win.dir * 360; to: 0; duration: Config.ms(520); easing.type: Easing.BezierSpline; easing.bezierCurve: Config.curSpring }
-                    NumberAnimation { property: "scale"; from: 0.92; to: 1; duration: Config.ms(420); easing.type: Easing.BezierSpline; easing.bezierCurve: Config.curSpring }
+                    NumberAnimation { property: "scale"; from: 0.35; to: 1; duration: Config.ms(520); easing.type: Easing.BezierSpline; easing.bezierCurve: Config.curSpring }
                 }
             }
             remove: Transition {
                 ParallelAnimation {
                     NumberAnimation { property: "opacity"; to: 0; duration: Config.ms(200); easing.type: Easing.BezierSpline; easing.bezierCurve: Config.curEffects }
-                    NumberAnimation { property: "x"; to: win.side === "center" ? 0 : win.dir * 300; duration: Config.ms(260); easing.type: Easing.BezierSpline; easing.bezierCurve: Config.curIn }
-                    NumberAnimation { property: "scale"; to: 0.94; duration: Config.ms(260); easing.type: Easing.BezierSpline; easing.bezierCurve: Config.curIn }
+                    NumberAnimation { property: "scale"; to: 0.35; duration: Config.ms(260); easing.type: Easing.BezierSpline; easing.bezierCurve: Config.curIn }
                 }
             }
             displaced: Transition {
@@ -109,6 +107,7 @@ Scope {
 
                 width: ListView.view.width
                 height: card.height
+                transformOrigin: win.atBottom ? Item.Bottom : Item.Top
 
                 readonly property color tone: urg === 2 ? "#ff6b6b" : (urg === 0 ? "#7d7d88" : Config.accent)
                 readonly property var actList: JSON.parse(acts)
@@ -209,10 +208,20 @@ Scope {
                                     asynchronous: true
                                 }
                                 IconImage {
+                                    id: appImg
                                     anchors.centerIn: parent
-                                    visible: row.image === ""
+                                    readonly property string path: Quickshell.iconPath(row.appIcon, true) || Quickshell.iconPath("dialog-information", true)
+                                    visible: row.image === "" && path !== ""
                                     implicitSize: 24
-                                    source: row.appIcon !== "" ? Quickshell.iconPath(row.appIcon, "dialog-information") : Quickshell.iconPath("dialog-information")
+                                    source: path
+                                }
+                                Text {
+                                    anchors.centerIn: parent
+                                    visible: row.image === "" && appImg.path === ""
+                                    text: "\uf0f3"
+                                    font.family: "JetBrainsMono Nerd Font"
+                                    font.pixelSize: 17
+                                    color: row.tone
                                 }
                             }
                             Shape {

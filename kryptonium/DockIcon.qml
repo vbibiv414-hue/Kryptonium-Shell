@@ -67,7 +67,7 @@ Rectangle {
     readonly property bool showRealIcon: Config.isSelf(appId) || (desktopEntry !== null && desktopEntry.icon.length > 0 && !iconFailed)
 
     readonly property string iconSource: Config.isSelf(appId) ? Qt.resolvedUrl("logo-icon.svg") : desktopEntry && desktopEntry.icon.length > 0
-        ? Quickshell.iconPath(desktopEntry.icon)
+        ? Config.iconSrc(desktopEntry.icon)
         : ""
 
     IconImage {

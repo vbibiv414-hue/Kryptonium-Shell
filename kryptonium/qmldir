@@ -80,6 +80,8 @@ DepthSheen 1.0 DepthSheen.qml
 DepthShadow 1.0 DepthShadow.qml
 LockCookie 1.0 LockCookie.qml
 LockPowerChips 1.0 LockPowerChips.qml
+LockPhone 1.0 LockPhone.qml
+LockGlass 1.0 LockGlass.qml
 WDigital 1.0 WDigital.qml
 WFetch 1.0 WFetch.qml
 CornerDock 1.0 CornerDock.qml
@@ -95,3 +97,8 @@ LockWarn 1.0 LockWarn.qml
 EggIdle 1.0 EggIdle.qml
 singleton Keybinds 1.0 Keybinds.qml
 singleton Presets 1.0 Presets.qml
+DynamicIsland 1.0 DynamicIsland.qml
+IslandBtn 1.0 IslandBtn.qml
+IslandSlider 1.0 IslandSlider.qml
+IslandGhost 1.0 IslandGhost.qml
+PathField 1.0 PathField.qml

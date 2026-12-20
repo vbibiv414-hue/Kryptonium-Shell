@@ -30,6 +30,13 @@ Flow {
                 Rectangle { visible: sc2.kind === "bar-island"; x: 6; y: 6; width: 30; height: 8; radius: 4; color: sc2.ink }
                 Rectangle { visible: sc2.kind === "bar-island"; x: parent.width - 36; y: 6; width: 30; height: 8; radius: 4; color: sc2.ink }
 
+                Rectangle { visible: sc2.kind === "bar-dynamic"; x: (parent.width - 44) / 2; y: 6; width: 44; height: 11; radius: 5.5; color: sc2.ink }
+                Rectangle { visible: sc2.kind === "bar-dynamic"; x: (parent.width - 76) / 2; y: 22; width: 76; height: 26; radius: 10; color: sc2.ink; opacity: 0.35 }
+                Repeater {
+                    model: sc2.kind === "bar-dynamic" ? 4 : 0
+                    Rectangle { required property int index; x: (parent.width - 76) / 2 + 12 + index * 17; y: 31; width: 8; height: 8; radius: 4; color: sc2.soft }
+                }
+
                 Rectangle { visible: sc2.kind === "bar-joined"; x: 6; y: 6; width: parent.width - 12; height: 8; radius: 4; color: sc2.ink }
 
                 Rectangle { visible: sc2.kind === "bar-flat"; x: 0; y: 0; width: parent.width; height: 9; color: sc2.ink }
