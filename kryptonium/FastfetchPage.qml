@@ -797,6 +797,40 @@ ColumnLayout {
     }
 
     FfCard {
+        Text { text: I18n.tr("Preview"); color: "white"; font.family: Config.fontFamily; font.pixelSize: 14; font.bold: true }
+        Text {
+            visible: !pg.hasFf
+            Layout.fillWidth: true
+            text: I18n.tr("Fastfetch is not installed. Install it with pacman -S fastfetch (Artix), then press Preview again. The config can still be saved.")
+            color: "#ff6b6b"; font.family: Config.fontFamily; font.pixelSize: 12; wrapMode: Text.WordWrap
+        }
+        Text {
+            visible: pg.hasFf && pg.previewHtml === ""
+            text: I18n.tr("Press Preview to try the current config (no need to save first).")
+            color: "#8a8a95"; font.family: Config.fontFamily; font.pixelSize: 12
+        }
+        Flickable {
+            visible: pg.previewHtml !== ""
+            Layout.fillWidth: true
+            Layout.preferredHeight: Math.min(pvText.implicitHeight + 24, 460)
+            contentWidth: pvText.implicitWidth + 24
+            contentHeight: pvText.implicitHeight + 24
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            Rectangle { anchors.fill: parent; color: Config.s1; radius: 8; z: -1 }
+            Text {
+                id: pvText
+                x: 12; y: 12
+                textFormat: Text.RichText
+                text: pg.previewHtml
+                color: "#d8d8e0"
+                font.family: "monospace"
+                font.pixelSize: 13
+            }
+        }
+    }
+
+    FfCard {
         Text { text: I18n.tr("Presets"); color: "white"; font.family: Config.fontFamily; font.pixelSize: 14; font.bold: true }
         Text {
             Layout.fillWidth: true
@@ -822,7 +856,7 @@ ColumnLayout {
             Layout.fillWidth: true
             spacing: 8
             Repeater {
-                model: ["left", "right", "top", "bottom"]
+                model: ["left", "right", "top"]
                 delegate: FfChip {
                     required property var modelData
                     label: I18n.tr(modelData.charAt(0).toUpperCase() + modelData.slice(1))
@@ -992,40 +1026,6 @@ ColumnLayout {
             FfChip { label: "+ separator"; onClicked: pg.addMod("separator") }
             FfChip { label: "+ command"; onClicked: pg.addMod("command") }
             FfChip { label: "+ custom"; onClicked: pg.addMod("custom") }
-        }
-    }
-
-    FfCard {
-        Text { text: I18n.tr("Preview"); color: "white"; font.family: Config.fontFamily; font.pixelSize: 14; font.bold: true }
-        Text {
-            visible: !pg.hasFf
-            Layout.fillWidth: true
-            text: I18n.tr("Fastfetch is not installed. Install it with pacman -S fastfetch (Artix), then press Preview again. The config can still be saved.")
-            color: "#ff6b6b"; font.family: Config.fontFamily; font.pixelSize: 12; wrapMode: Text.WordWrap
-        }
-        Text {
-            visible: pg.hasFf && pg.previewHtml === ""
-            text: I18n.tr("Press Preview to try the current config (no need to save first).")
-            color: "#8a8a95"; font.family: Config.fontFamily; font.pixelSize: 12
-        }
-        Flickable {
-            visible: pg.previewHtml !== ""
-            Layout.fillWidth: true
-            Layout.preferredHeight: Math.min(pvText.implicitHeight + 24, 460)
-            contentWidth: pvText.implicitWidth + 24
-            contentHeight: pvText.implicitHeight + 24
-            clip: true
-            boundsBehavior: Flickable.StopAtBounds
-            Rectangle { anchors.fill: parent; color: Config.s1; radius: 8; z: -1 }
-            Text {
-                id: pvText
-                x: 12; y: 12
-                textFormat: Text.RichText
-                text: pg.previewHtml
-                color: "#d8d8e0"
-                font.family: "monospace"
-                font.pixelSize: 13
-            }
         }
     }
 }

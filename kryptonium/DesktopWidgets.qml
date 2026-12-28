@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import QtQml
@@ -54,13 +55,17 @@ Item {
         w_cpu_cookie: [130, 130], w_ram_cloud: [130, 120], w_calendar: [150, 150],
         w_battery: [80, 170], w_volume: [80, 170], w_net: [220, 90], w_dclock: [230, 100], w_fetch: [330, 200]
     })
-    readonly property var galleryItems: [
-        { type: "w_clock", label: I18n.tr("Clock") }, { type: "w_cpu", label: I18n.tr("CPU") }, { type: "w_temp", label: "Temp" }, { type: "w_label", label: "Label" }, { type: "w_button", label: "Button" }, { type: "w_ram", label: I18n.tr("RAM") },
-        { type: "w_disk", label: I18n.tr("Disk") }, { type: "w_media", label: I18n.tr("Media") }, { type: "w_weather", label: I18n.tr("Weather") },
-        { type: "w_cava", label: I18n.tr("Visualizer") },
-        { type: "w_cpu_cookie", label: I18n.tr("CPU cookie") }, { type: "w_ram_cloud", label: I18n.tr("RAM cloud") },
-        { type: "w_calendar", label: I18n.tr("Calendar") }, { type: "w_battery", label: I18n.tr("Battery") },
-        { type: "w_volume", label: I18n.tr("Volume") }, { type: "w_net", label: I18n.tr("Network") }, { type: "w_dclock", label: "Digital clock" }, { type: "w_fetch", label: "System info" }
+    readonly property var groups: [
+        { name: I18n.tr("Time"), icon: "\uf017", items: [
+            { type: "w_clock", label: I18n.tr("Clock"), icon: "\uf017" }, { type: "w_dclock", label: I18n.tr("Digital clock"), icon: "\uf2a1" }, { type: "w_calendar", label: I18n.tr("Calendar"), icon: "\uf073" } ] },
+        { name: I18n.tr("System"), icon: "\uf2db", items: [
+            { type: "w_cpu", label: I18n.tr("CPU"), icon: "\uf2db" }, { type: "w_cpu_cookie", label: I18n.tr("CPU cookie"), icon: "\uf0e4" }, { type: "w_ram", label: I18n.tr("RAM"), icon: "\uf1c0" },
+            { type: "w_ram_cloud", label: I18n.tr("RAM cloud"), icon: "\uf0c2" }, { type: "w_temp", label: I18n.tr("Temp"), icon: "\uf2c9" }, { type: "w_disk", label: I18n.tr("Disk"), icon: "\uf0a0" },
+            { type: "w_battery", label: I18n.tr("Battery"), icon: "\uf240" }, { type: "w_net", label: I18n.tr("Network"), icon: "\uf1eb" }, { type: "w_fetch", label: I18n.tr("System info"), icon: "\uf129" } ] },
+        { name: I18n.tr("Media"), icon: "\uf001", items: [
+            { type: "w_media", label: I18n.tr("Media"), icon: "\uf001" }, { type: "w_cava", label: I18n.tr("Visualizer"), icon: "\uf080" }, { type: "w_volume", label: I18n.tr("Volume"), icon: "\uf028" } ] },
+        { name: I18n.tr("Other"), icon: "\uf005", items: [
+            { type: "w_weather", label: I18n.tr("Weather"), icon: "\uf185" }, { type: "w_label", label: I18n.tr("Label"), icon: "\uf031" }, { type: "w_button", label: I18n.tr("Button"), icon: "\uf0a6" } ] }
     ]
     function bentoLayout() {
         const mk = (type, x, y, w, h) => ({ id: Date.now() + Math.random(), type: type, x: x, y: y, width: w, height: h })
@@ -312,65 +317,102 @@ Item {
                 sourceComponent: Component { Item {
                 anchors.fill: parent
             Rectangle {
+                id: picker
                 DepthSheen {}
                 visible: Config.desktopEditMode
+                property int cat: -1
                 anchors.top: parent.top
                 anchors.horizontalCenter: parent.horizontalCenter
                 anchors.topMargin: 30
-                width: Math.min(parent.width - 80, 1100)
-                implicitHeight: galleryRow.implicitHeight + 18
-                radius: 16
+                width: Math.min(parent.width - 80, 640)
+                height: 12 + dock.implicitHeight + drawer.height + (drawer.height > 0 ? 10 : 0) + 12
+                radius: 18
                 color: Config.s2
                 border.width: 1
                 border.color: Config.s3
+                Behavior on height { NumberAnimation { duration: Config.ms(220); easing.type: Easing.OutCubic } }
 
-                Flow {
-                    id: galleryRow
-                    x: 12; y: 9
+                RowLayout {
+                    id: dock
+                    x: 12; y: 12
                     width: parent.width - 24
                     spacing: 8
 
                     Repeater {
-                        model: root.galleryItems
+                        model: root.groups
                         Rectangle {
+                            id: tab
                             required property var modelData
-                            implicitWidth: galleryLabel.implicitWidth + 20
-                            implicitHeight: 34
-                            radius: 10
-                            color: galleryMa.containsMouse ? Config.s4 : Config.s3
-                            Text {
-                                font.family: Config.fontFamily
-                                id: galleryLabel
+                            required property int index
+                            readonly property bool open: picker.cat === index
+                            Layout.preferredHeight: 38
+                            implicitWidth: tabRow.implicitWidth + 24
+                            radius: 12
+                            color: open ? Config.accent : (tabMa.containsMouse ? Config.s4 : Config.s3)
+                            Row {
+                                id: tabRow
                                 anchors.centerIn: parent
-                                text: "+ " + parent.modelData.label
-                                color: "#c8c8d0"
-                                font.pixelSize: 13
+                                spacing: 8
+                                Text { text: tab.modelData.icon; color: tab.open ? Config.s2 : "#c8c8d0"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 15; anchors.verticalCenter: parent.verticalCenter }
+                                Text { text: tab.modelData.name; color: tab.open ? Config.s2 : "#c8c8d0"; font.family: Config.fontFamily; font.pixelSize: 13; font.bold: tab.open; anchors.verticalCenter: parent.verticalCenter }
                             }
-                            MouseArea {
-                                id: galleryMa
-                                anchors.fill: parent
-                                hoverEnabled: true
-                                onClicked: canvasWin.addWidget(parent.modelData.type)
-                            }
+                            MouseArea { id: tabMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: picker.cat = tab.open ? -1 : tab.index }
                         }
                     }
 
+                    Item { Layout.fillWidth: true }
+
                     Rectangle {
-                        implicitWidth: resetLabel.implicitWidth + 20
-                        implicitHeight: 34
-                        radius: 10
-                        color: Config.s3
+                        Layout.preferredHeight: 38
+                        implicitWidth: resetLabel.implicitWidth + 24
+                        radius: 12
+                        color: resetMa.containsMouse ? Config.s4 : Config.s3
                         Text { font.family: Config.fontFamily; id: resetLabel; anchors.centerIn: parent; text: I18n.tr("Reset layout"); color: "#c8c8d0"; font.pixelSize: 13 }
-                        MouseArea { anchors.fill: parent; onClicked: canvasWin.resetLayout() }
+                        MouseArea { id: resetMa; anchors.fill: parent; hoverEnabled: true; onClicked: canvasWin.resetLayout() }
                     }
 
                     Rectangle {
-                        implicitWidth: doneLabel.implicitWidth + 20
-                        implicitHeight: 34
-                        radius: 10
+                        Layout.preferredHeight: 38
+                        implicitWidth: doneLabel.implicitWidth + 24
+                        radius: 12
                         color: Config.accent
                         Text { font.family: Config.fontFamily; id: doneLabel; anchors.centerIn: parent; text: I18n.tr("Done"); color: Config.s2; font.pixelSize: 13; font.bold: true }
                         MouseArea { anchors.fill: parent; onClicked: Config.desktopEditMode = false }
+                    }
+                }
+
+                Item {
+                    id: drawer
+                    x: 12
+                    y: 12 + dock.implicitHeight + 10
+                    width: parent.width - 24
+                    height: picker.cat >= 0 ? tiles.implicitHeight : 0
+                    clip: true
+                    Behavior on height { NumberAnimation { duration: Config.ms(220); easing.type: Easing.OutCubic } }
+
+                    Flow {
+                        id: tiles
+                        width: parent.width
+                        spacing: 8
+                        property var shown: root.groups[Math.max(0, picker.cat)].items
+                        Repeater {
+                            model: tiles.shown
+                            Rectangle {
+                                id: tile
+                                required property var modelData
+                                width: 92
+                                height: 72
+                                radius: 12
+                                color: tileMa.containsMouse ? Config.s4 : Config.s3
+                                Column {
+                                    anchors.centerIn: parent
+                                    spacing: 6
+                                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: tile.modelData.icon; color: Config.accent; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 20 }
+                                    Text { anchors.horizontalCenter: parent.horizontalCenter; width: tile.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: tile.modelData.label; color: "#c8c8d0"; font.family: Config.fontFamily; font.pixelSize: 12 }
+                                }
+                                MouseArea { id: tileMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: canvasWin.addWidget(tile.modelData.type) }
+                            }
+                        }
                     }
                 }
             }

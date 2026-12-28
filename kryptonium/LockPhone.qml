@@ -25,14 +25,125 @@ Item {
         return Qt.formatDate(host.now, "dddd, d MMMM") + (!showWeather || isNaN(Weather.tempC) ? "" : "   " + Weather.icon(Weather.code) + " " + Weather.tempText)
     }
 
+    function sizeOf(id) { const s = (cfg.size || {})[id]; return s || { x: 1, y: 1 } }
+
+    component ClockNum: Item {
+        id: cn
+        property string t: ""
+        property real px: 40
+        property color tone: "transparent"
+        readonly property bool tinted: tone.a > 0
+        property real ys: 1
+        implicitWidth: plain.implicitWidth
+        implicitHeight: plain.implicitHeight * ys
+        Item {
+            width: parent.width
+            height: plain.implicitHeight
+            transform: Scale { yScale: cn.ys }
+        GlassText {
+            anchors.fill: parent
+            visible: ph.cfg.clockLiquid && !cn.tinted
+            host: ph.host
+            text: cn.t
+            family: ph.fam
+            pixelSize: cn.px
+            weight: ph.fw
+        }
+        Text {
+            id: plain
+            visible: !ph.cfg.clockLiquid || cn.tinted
+            text: cn.t
+            color: cn.tinted ? cn.tone : Qt.rgba(1, 1, 1, 0.92)
+            font.family: ph.fam
+            font.pixelSize: cn.px
+            font.weight: ph.fw
+        }
+        }
+    }
+
+    component Grip: Rectangle {
+        id: gr
+        property int mode: 0
+        required property Item blk
+        visible: ph.host.editing
+        z: 20
+        width: mode === 2 ? 22 : (mode === 0 ? 8 : 40)
+        height: mode === 2 ? 22 : (mode === 0 ? 40 : 8)
+        radius: 11
+        color: ga.pressed ? "white" : Qt.rgba(1, 1, 1, 0.75)
+        border.width: 1
+        border.color: Qt.rgba(1, 1, 1, 0.9)
+        scale: ga.pressed ? 1.25 : (ga.containsMouse ? 1.12 : 1)
+        Behavior on scale { SpringAnim { token: "spatialFast" } }
+        x: mode === 1 ? (blk.width - width) / 2 : blk.width + 4
+        y: mode === 0 ? (blk.height - height) / 2 : blk.height + 4
+        MouseArea {
+            id: ga
+            anchors.fill: parent
+            anchors.margins: -8
+            hoverEnabled: true
+            cursorShape: gr.mode === 0 ? Qt.SizeHorCursor : (gr.mode === 1 ? Qt.SizeVerCursor : Qt.SizeFDiagCursor)
+            property real px: 0
+            property real py: 0
+            property real w0: 1
+            property real h0: 1
+            onPressed: m => { const p = mapToItem(ph, m.x, m.y); px = p.x; py = p.y; w0 = blk.sx; h0 = blk.sy; blk.gripping = true }
+            onReleased: blk.gripping = false
+            onCanceled: blk.gripping = false
+            onPositionChanged: m => {
+                if (!pressed) return
+                const p = mapToItem(ph, m.x, m.y)
+                const nx = gr.mode === 1 ? w0 : Math.max(0.4, Math.min(3, w0 + 2 * (p.x - px) / blk.nw))
+                const ny = gr.mode === 0 ? h0 : Math.max(0.4, Math.min(3, h0 + (p.y - py) / (blk.dragH * (blk.tall ? w0 : 1))))
+                Config.setLockSize(blk.bid, nx, ny)
+            }
+        }
+    }
+
     component Block: Item {
         id: blk
         required property string bid
+        default property alias content: holder.data
         property real dx: 0.5
         property real dy: 0.1
+        property real nw: 100
+        property real nh: 100
+        property bool stretch: true
+        property bool tall: false
+        property real dragH: nh
+        property bool glass: false
+        property bool gripping: false
         readonly property var bp: ph.bpos(bid, dx, dy)
+        readonly property var szv: ph.sizeOf(bid)
+        readonly property real sx: szv.x
+        readonly property real sy: szv.y
+        property real ax: sx
+        property real ay: sy
+        Behavior on ax { enabled: !blk.gripping; SpringAnim { token: "spatialDefault" } }
+        Behavior on ay { enabled: !blk.gripping; SpringAnim { token: "spatialDefault" } }
+        width: nw * ax
+        height: tall ? nh * ax : nh * (stretch ? ay : 1)
         x: bp.x * ph.width - width / 2
         y: bp.y * ph.height
+        LockGlass {
+            host: ph.host
+            visible: blk.glass
+            anchors.fill: parent
+            anchors.margins: -18
+            radius: Math.min(36, Math.min(width, height) / 2)
+        }
+        Item {
+            id: holder
+            width: blk.stretch ? blk.nw : blk.width
+            height: blk.stretch ? blk.nh : blk.height
+            anchors.centerIn: blk.stretch ? parent : undefined
+            transform: Scale {
+                origin.x: holder.width / 2
+                origin.y: holder.height / 2
+                xScale: blk.stretch ? (blk.tall ? blk.ax : Math.min(blk.ax, blk.ay)) : 1
+                yScale: blk.stretch ? (blk.tall ? blk.ax : Math.min(blk.ax, blk.ay)) : 1
+            }
+        }
         Rectangle {
             anchors.fill: parent
             anchors.margins: -8
@@ -58,6 +169,9 @@ Item {
                 Config.setLockPos(blk.bid, Math.max(0, Math.min(1, (p.x - ox + blk.width / 2) / ph.width)), Math.max(0, Math.min(1, (p.y - oy) / ph.height)))
             }
         }
+        Grip { blk: blk; mode: 0 }
+        Grip { blk: blk; mode: 1 }
+        Grip { blk: blk; mode: 2 }
     }
 
     MouseArea {
@@ -82,28 +196,40 @@ Item {
             id: clockBlk
             bid: "pclock"
             dy: 0.07
-            width: Math.max(dateT.implicitWidth, bigT.implicitWidth)
-            height: dateT.height + bigT.height
+            tall: true
+            nw: clockCol.implicitWidth
+            nh: clockCol.implicitHeight
+            dragH: ph.height * 0.215 * ph.sc
+            glass: cfg.clockGlass
             visible: ph.showClock
-            Text {
-                id: dateT
-                anchors.horizontalCenter: parent.horizontalCenter
-                text: ph.dateLine()
-                color: Qt.rgba(1, 1, 1, 0.82)
-                font.family: ph.nf
-                font.pixelSize: Math.max(14, ph.height * 0.026 * ph.sc)
-                font.weight: Font.Medium
-            }
-            Text {
-                id: bigT
-                anchors.horizontalCenter: parent.horizontalCenter
-                anchors.top: dateT.bottom
-                anchors.topMargin: -ph.height * 0.015 * ph.sc
-                text: Qt.formatTime(host.now, Config.clock24 ? "HH:mm" : "h:mm")
-                color: Qt.rgba(1, 1, 1, 0.92)
-                font.family: ph.fam
-                font.pixelSize: ph.height * 0.19 * ph.sc
-                font.weight: ph.fw
+            Column {
+                id: clockCol
+                readonly property real px: ph.height * 0.19 * ph.sc
+                readonly property bool stack: cfg.clockStyle === "stack"
+                spacing: stack ? -px * 0.14 : -ph.height * 0.015 * ph.sc
+                Text {
+                    id: dateT
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: ph.dateLine()
+                    color: Qt.rgba(1, 1, 1, 0.82)
+                    font.family: ph.nf
+                    font.pixelSize: Math.max(14, ph.height * 0.026 * ph.sc)
+                    font.weight: Font.Medium
+                }
+                Repeater {
+                    model: clockCol.stack
+                        ? [Qt.formatTime(host.now, Config.clock24 ? "HH" : "h"), Qt.formatTime(host.now, "mm")]
+                        : [Qt.formatTime(host.now, Config.clock24 ? "HH:mm" : "h:mm")]
+                    ClockNum {
+                        required property string modelData
+                        required property int index
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        t: modelData
+                        px: clockCol.px * (clockCol.stack ? 1.25 : 1)
+                        ys: clockBlk.ay
+                        tone: clockCol.stack ? (index === 0 ? host.acc : Qt.rgba(1, 1, 1, 0.92)) : "transparent"
+                    }
+                }
             }
         }
 
@@ -119,8 +245,9 @@ Item {
             id: stackBlk
             bid: "pstack"
             dy: 0.5
-            width: Math.min(400, ph.width - 48)
-            height: stackCol.height
+            nw: Math.min(400, ph.width - 48)
+            nh: stackCol.height
+            stretch: false
             Column {
                 id: stackCol
                 width: parent.width
@@ -129,7 +256,7 @@ Item {
                 Item {
                     visible: ph.showMedia
                     width: parent.width
-                    height: 68
+                    height: 68 * ph.sizeOf("pstack").y
                     LockGlass { anchors.fill: parent; host: ph.host; radius: 24 }
                     Rectangle {
                         x: 12; anchors.verticalCenter: parent.verticalCenter
@@ -164,11 +291,11 @@ Item {
                     Item {
                         required property var modelData
                         width: stackCol.width
-                        height: nc.implicitHeight + 24
+                        height: nc.implicitHeight + 24 * ph.sizeOf("pstack").y
                         LockGlass { anchors.fill: parent; host: ph.host; radius: 22 }
                         Column {
                             id: nc
-                            x: 16; y: 12
+                            x: 16; y: 12 * ph.sizeOf("pstack").y
                             width: parent.width - 32
                             spacing: 2
                             Text { width: parent.width; elide: Text.ElideRight; text: modelData.appName; color: Qt.rgba(1, 1, 1, 0.6); font.family: ph.fam; font.pixelSize: 11 }

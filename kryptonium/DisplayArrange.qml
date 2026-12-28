@@ -15,6 +15,12 @@ Item {
     property real oy: 0
     property bool dirty: false
     property string status: ""
+    property var ghost: null
+
+    function preview(idx, lx, ly) {
+        const c = snap(idx, lx, ly)
+        ghost = c ? { x: c.x, y: c.y, w: mons[idx].w, h: mons[idx].h } : null
+    }
 
     function reload() {
         loader.running = true
@@ -134,33 +140,45 @@ Item {
             clip: true
             onWidthChanged: if (da.mons.length > 0) da.frame(da.orig.length > 0 ? da.orig : da.mons)
 
+            Rectangle {
+                visible: da.ghost !== null
+                x: da.ghost ? da.ox + da.ghost.x * da.k : 0
+                y: da.ghost ? da.oy + da.ghost.y * da.k : 0
+                width: da.ghost ? da.ghost.w * da.k : 0
+                height: da.ghost ? da.ghost.h * da.k : 0
+                radius: 6
+                color: "transparent"
+                border.width: 2
+                border.color: Qt.alpha(Config.accent, 0.45)
+            }
+
             Repeater {
-                model: da.mons
+                model: da.mons.length
                 Rectangle {
                     id: mon
-                    required property var modelData
                     required property int index
+                    readonly property var md: da.mons[index]
                     property real dx: 0
                     property real dy: 0
-                    readonly property bool main: Config.primary && Config.primary.name === modelData.name
-                    x: da.ox + modelData.x * da.k + dx
-                    y: da.oy + modelData.y * da.k + dy
-                    width: modelData.w * da.k
-                    height: modelData.h * da.k
+                    readonly property bool main: Config.primary && Config.primary.name === md.name
+                    x: da.ox + md.x * da.k + dx
+                    y: da.oy + md.y * da.k + dy
+                    width: md.w * da.k
+                    height: md.h * da.k
                     radius: 6
-                    z: ma.pressed ? 10 : 1
-                    color: ma.pressed ? Qt.alpha(Config.accent, 0.5) : Qt.alpha(Config.accent, 0.28)
+                    z: dh.active ? 10 : 1
+                    color: dh.active ? Qt.alpha(Config.accent, 0.5) : Qt.alpha(Config.accent, 0.28)
                     border.width: 2
                     border.color: Config.accent
-                    Behavior on x { enabled: !ma.pressed; SpringAnim { token: "spatialFast" } }
-                    Behavior on y { enabled: !ma.pressed; SpringAnim { token: "spatialFast" } }
+                    Behavior on x { enabled: !dh.active; SpringAnim { token: "spatialFast" } }
+                    Behavior on y { enabled: !dh.active; SpringAnim { token: "spatialFast" } }
 
                     Column {
                         anchors.centerIn: parent
                         spacing: 2
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: mon.modelData.name + (mon.main ? "  ★" : "")
+                            text: mon.md.name + (mon.main ? "  \u2605" : "")
                             color: "white"
                             font.family: Config.fontFamily
                             font.pixelSize: 13
@@ -168,36 +186,29 @@ Item {
                         }
                         Text {
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: Math.round(mon.modelData.w * mon.modelData.scale) + " x " + Math.round(mon.modelData.h * mon.modelData.scale)
+                            text: Math.round(mon.md.w * mon.md.scale) + " x " + Math.round(mon.md.h * mon.md.scale)
                             color: "#c8c8d0"
                             font.family: Config.fontFamily
                             font.pixelSize: 11
                         }
                     }
 
-                    MouseArea {
-                        id: ma
-                        anchors.fill: parent
-                        cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor
-                        property real sx: 0
-                        property real sy: 0
-                        onPressed: mouse => {
-                            const p = mapToItem(canvas, mouse.x, mouse.y)
-                            sx = p.x
-                            sy = p.y
+                    HoverHandler { cursorShape: dh.active ? Qt.ClosedHandCursor : Qt.OpenHandCursor }
+                    DragHandler {
+                        id: dh
+                        target: null
+                        onTranslationChanged: {
+                            mon.dx = translation.x
+                            mon.dy = translation.y
+                            da.preview(mon.index, mon.md.x + mon.dx / da.k, mon.md.y + mon.dy / da.k)
                         }
-                        onPositionChanged: mouse => {
-                            if (!pressed) return
-                            const p = mapToItem(canvas, mouse.x, mouse.y)
-                            mon.dx = p.x - sx
-                            mon.dy = p.y - sy
-                        }
-                        onReleased: {
-                            const lx = mon.modelData.x + mon.dx / da.k
-                            const ly = mon.modelData.y + mon.dy / da.k
+                        onActiveChanged: if (!active) {
+                            const lx = mon.md.x + mon.dx / da.k
+                            const ly = mon.md.y + mon.dy / da.k
+                            da.ghost = null
+                            da.move(mon.index, lx, ly)
                             mon.dx = 0
                             mon.dy = 0
-                            da.move(mon.index, lx, ly)
                         }
                     }
                 }

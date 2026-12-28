@@ -13,6 +13,7 @@ FloatingWindow {
     title: I18n.tr("Kryptonium Settings")
     implicitWidth: 760
     implicitHeight: 520
+    minimumSize: Qt.size(520, 380)
     color: term ? Config.s0 : (sl === "serp" ? Config.s2 : Config.s1)
 
     property string activePage: "home"
@@ -225,13 +226,15 @@ FloatingWindow {
         property var options: []
         property string value: ""
         signal edited(string v)
-        implicitWidth: segRow.implicitWidth
-        implicitHeight: segRow.implicitHeight
+        implicitWidth: 0
+        implicitHeight: segRow.childrenRect.height
+        Layout.fillWidth: true
 
         SlidePill { id: segPill }
 
-        RowLayout {
+        Flow {
             id: segRow
+            width: seg.width
             spacing: 4
             Repeater {
                 model: seg.options
@@ -273,7 +276,7 @@ FloatingWindow {
         property string value: ""
         property bool useFontPreview: false
         signal edited(var v)
-        implicitWidth: chipFlow.childrenRect.width
+        implicitWidth: 0
         implicitHeight: chipFlow.childrenRect.height
 
         SlidePill { id: chipPill }
@@ -463,8 +466,10 @@ FloatingWindow {
         id: row
         property string label
         property string description: ""
+        property string illus: ""
+        default property alias trailing: trail.data
         Layout.fillWidth: true
-        spacing: 20
+        spacing: 16
 
         ColumnLayout {
             spacing: 2
@@ -477,9 +482,12 @@ FloatingWindow {
                 font.pixelSize: 12
                 visible: text.length > 0
                 wrapMode: Text.WordWrap
-                Layout.maximumWidth: 340
+                Layout.fillWidth: true
+                Layout.maximumWidth: 460
             }
         }
+        Illus { visible: row.illus !== ""; kind: row.illus; Layout.alignment: Qt.AlignVCenter }
+        Row { id: trail; Layout.alignment: Qt.AlignVCenter; spacing: 8 }
     }
 
     component ActionButton: Rectangle {
@@ -528,9 +536,11 @@ FloatingWindow {
                     x: slider.leftPadding
                     y: slider.topPadding + slider.availableHeight / 2 - height / 2
                     width: slider.availableWidth
-                    height: Math.round(6 * Config.sliderK)
+                    height: Math.round(10 * Config.sliderK)
                     radius: height / 2
-                    color: Config.s3
+                    color: Config.s1
+                    border.width: 1
+                    border.color: Config.s3
 
                     Rectangle {
                         width: slider.visualPosition * parent.width
@@ -543,10 +553,13 @@ FloatingWindow {
                 handle: Rectangle {
                     x: slider.leftPadding + slider.visualPosition * (slider.availableWidth - width)
                     y: slider.topPadding + slider.availableHeight / 2 - height / 2
-                    width: Math.round(22 * Math.max(0.9, Config.sliderK))
+                    width: Math.round((slider.pressed ? 28 : 24) * Math.max(0.9, Config.sliderK))
                     height: width
                     radius: width / 2
-                    color: Config.accent
+                    color: "white"
+                    border.width: 5
+                    border.color: Config.accent
+                    Behavior on width { SpringAnim { token: "spatialFast" } }
                 }
             }
 
@@ -567,16 +580,16 @@ FloatingWindow {
         Rectangle {
             implicitWidth: Math.max(48, valueText.implicitWidth + 20)
             implicitHeight: 30
-            radius: 8
-            color: Config.s2
-            border.width: 1
-            border.color: Config.s3
+            radius: 15
+            color: Qt.alpha(Config.accent, 0.16)
+            border.width: 0
             Text {
                 font.family: Config.fontFamily
                 id: valueText
                 anchors.centerIn: parent
                 text: Math.round(sc.value) + sc.unit
-                color: "#c8c8d0"
+                color: Config.accent
+                font.bold: true
                 font.pixelSize: 13
             }
         }
@@ -617,29 +630,37 @@ FloatingWindow {
 
     component SettingSwitch: Switch {
         id: sw
+        implicitWidth: 52
+        implicitHeight: 32
         indicator: Rectangle {
-            implicitWidth: 44
-            implicitHeight: 24
+            implicitWidth: 52
+            implicitHeight: 30
             x: sw.leftPadding
             y: sw.topPadding + (sw.availableHeight - height) / 2
-            radius: root.term ? 2 : height / 2
+            radius: root.term ? 3 : height / 2
             color: sw.checked ? Config.accent : Config.s3
-            Behavior on color { ColorAnimation { duration: Config.ms(120) } }
+            border.width: sw.checked ? 0 : 1
+            border.color: Qt.rgba(1, 1, 1, 0.12)
+            Behavior on color { ColorAnimation { duration: Config.ms(160) } }
 
             Rectangle {
-                width: Config.styleCfg.switchIcons ? 20 : 18
-                height: width
-                radius: root.term ? 1 : width / 2
+                id: thumb
+                width: sw.pressed ? 30 : (sw.checked ? 24 : 20)
+                height: sw.pressed ? 24 : (sw.checked ? 24 : 20)
+                radius: root.term ? 2 : height / 2
                 anchors.verticalCenter: parent.verticalCenter
-                x: sw.checked ? parent.width - width - 2 : 2
-                color: "white"
+                x: sw.checked ? parent.width - width - 3 : 4
+                color: sw.checked ? Config.s2 : "#d8d8e0"
                 Behavior on x { SpringAnim { token: "spatialFast" } }
+                Behavior on width { SpringAnim { token: "spatialFast" } }
+                Behavior on height { SpringAnim { token: "spatialFast" } }
+                Behavior on color { ColorAnimation { duration: Config.ms(160) } }
                 Text {
                     anchors.centerIn: parent
-                    visible: Config.styleCfg.switchIcons
-                    text: sw.checked ? "\u2713" : "\u2715"
-                    color: sw.checked ? Config.s2 : "#6a6a74"
-                    font.pixelSize: 11
+                    visible: sw.checked
+                    text: "\u2713"
+                    color: Config.accent
+                    font.pixelSize: 13
                     font.bold: true
                 }
             }
@@ -1311,8 +1332,7 @@ FloatingWindow {
 
 
                     Card {
-                        SettingRow { label: I18n.tr("24-hour clock"); description: I18n.tr("Bar, lock screen, control panel and desktop clocks. Off: 12-hour with AM/PM") }
-                        SettingSwitch { checked: Config.clock24; onToggled: Config.clock24 = checked }
+                        SettingRow { label: I18n.tr("24-hour clock"); description: I18n.tr("Bar, lock screen, control panel and desktop clocks. Off: 12-hour with AM/PM"); SettingSwitch { checked: Config.clock24; onToggled: Config.clock24 = checked } }
                     }
 
                     Card {
@@ -1373,7 +1393,7 @@ FloatingWindow {
                             }
                         }
                         Divider {}
-                        SettingRow { label: I18n.tr("Corner radius") }
+                        SettingRow { label: I18n.tr("Corner radius"); description: I18n.tr("How round the corners of windows and cards are"); illus: "radius" }
                         SliderControl {
                             value: Config.radius; from: 0; to: 24; unit: " px"
                             onEdited: v => Config.radius = v
@@ -1598,8 +1618,7 @@ FloatingWindow {
                         }
                         Divider {}
                         RowLayout {
-                            SettingRow { label: I18n.tr("Icons in switches") }
-                            SettingSwitch { checked: Config.styleCfg.switchIcons; onToggled: Config.setStyle("switchIcons", checked) }
+                            SettingRow { label: I18n.tr("Icons in switches"); SettingSwitch { checked: Config.styleCfg.switchIcons; onToggled: Config.setStyle("switchIcons", checked) } }
                         }
                         Divider {}
                         SettingRow { label: I18n.tr("Slider thickness") }
@@ -1628,23 +1647,19 @@ FloatingWindow {
                         }
                         Divider {}
                         RowLayout {
-                            SettingRow { label: I18n.tr("Wavy progress") }
-                            SettingSwitch { checked: Config.styleCfg.wavy; onToggled: Config.setStyle("wavy", checked) }
+                            SettingRow { label: I18n.tr("Wavy progress"); SettingSwitch { checked: Config.styleCfg.wavy; onToggled: Config.setStyle("wavy", checked) } }
                         }
                         Divider {}
                         RowLayout {
-                            SettingRow { label: I18n.tr("Depth effects") }
-                            SettingSwitch { checked: Config.depthFx; onToggled: Config.setStyle("depth", checked) }
+                            SettingRow { label: I18n.tr("Depth effects"); SettingSwitch { checked: Config.depthFx; onToggled: Config.setStyle("depth", checked) } }
                         }
                         Divider {}
                         RowLayout {
-                            SettingRow { label: I18n.tr("Music card") }
-                            SettingSwitch { checked: Config.styleCfg.cornerLyrics !== false; onToggled: Config.setStyle("cornerLyrics", checked) }
+                            SettingRow { label: I18n.tr("Music card"); SettingSwitch { checked: Config.styleCfg.cornerLyrics !== false; onToggled: Config.setStyle("cornerLyrics", checked) } }
                         }
                         Divider {}
                         RowLayout {
-                            SettingRow { label: I18n.tr("Status pill") }
-                            SettingSwitch { checked: Config.styleCfg.cornerStatus !== false; onToggled: Config.setStyle("cornerStatus", checked) }
+                            SettingRow { label: I18n.tr("Status pill"); SettingSwitch { checked: Config.styleCfg.cornerStatus !== false; onToggled: Config.setStyle("cornerStatus", checked) } }
                         }
                         Divider {}
                         RowLayout {
@@ -1748,14 +1763,11 @@ FloatingWindow {
                             onEdited: v => Config.setIsland("delay", Math.round(v))
                         }
                         Divider {}
-                        SettingRow { label: I18n.tr("Hover grow") }
-                        SettingSwitch { checked: Config.islandCfg.grow; onToggled: Config.setIsland("grow", checked) }
+                        SettingRow { label: I18n.tr("Hover grow"); SettingSwitch { checked: Config.islandCfg.grow; onToggled: Config.setIsland("grow", checked) } }
                         Divider {}
-                        SettingRow { label: I18n.tr("Weather in the pill") }
-                        SettingSwitch { checked: Config.islandCfg.weatherCompact; onToggled: Config.setIsland("weatherCompact", checked) }
+                        SettingRow { label: I18n.tr("Weather in the pill"); SettingSwitch { checked: Config.islandCfg.weatherCompact; onToggled: Config.setIsland("weatherCompact", checked) } }
                         Divider {}
-                        SettingRow { label: I18n.tr("Weather row") }
-                        SettingSwitch { checked: Config.islandCfg.weatherRow; onToggled: Config.setIsland("weatherRow", checked) }
+                        SettingRow { label: I18n.tr("Weather row"); SettingSwitch { checked: Config.islandCfg.weatherRow; onToggled: Config.setIsland("weatherRow", checked) } }
                     }
                     Card {
                         visible: Config.barVariant === "dynamic"
@@ -1780,35 +1792,26 @@ FloatingWindow {
                             onEdited: v => Config.setIsland("top", Math.round(v))
                         }
                         Divider {}
-                        SettingRow { label: I18n.tr("Border") }
-                        SettingSwitch { checked: Config.islandCfg.border; onToggled: Config.setIsland("border", checked) }
+                        SettingRow { label: I18n.tr("Border"); SettingSwitch { checked: Config.islandCfg.border; onToggled: Config.setIsland("border", checked) } }
                         Divider {}
-                        SettingRow { label: I18n.tr("Workspace indicator") }
-                        SettingSwitch { checked: Config.islandCfg.flash; onToggled: Config.setIsland("flash", checked) }
+                        SettingRow { label: I18n.tr("Workspace indicator"); SettingSwitch { checked: Config.islandCfg.flash; onToggled: Config.setIsland("flash", checked) } }
                         Divider {}
-                        SettingRow { label: I18n.tr("Music peek") }
-                        SettingSwitch { checked: Config.islandCfg.peek; onToggled: Config.setIsland("peek", checked) }
+                        SettingRow { label: I18n.tr("Music peek"); SettingSwitch { checked: Config.islandCfg.peek; onToggled: Config.setIsland("peek", checked) } }
                     }
                     Card {
                         visible: Config.barVariant === "dynamic"
                         SettingRow { label: I18n.tr("Shortcut buttons") }
-                        SettingRow { label: I18n.tr("Launcher") }
-                        SettingSwitch { checked: Config.islandCfg.btns.indexOf("launcher") >= 0; onToggled: Config.setIsland("btns", root.islandBtns("launcher", checked)) }
+                        SettingRow { label: I18n.tr("Launcher"); SettingSwitch { checked: Config.islandCfg.btns.indexOf("launcher") >= 0; onToggled: Config.setIsland("btns", root.islandBtns("launcher", checked)) } }
                         Divider {}
-                        SettingRow { label: I18n.tr("Wallpaper") }
-                        SettingSwitch { checked: Config.islandCfg.btns.indexOf("wallpaper") >= 0; onToggled: Config.setIsland("btns", root.islandBtns("wallpaper", checked)) }
+                        SettingRow { label: I18n.tr("Wallpaper"); SettingSwitch { checked: Config.islandCfg.btns.indexOf("wallpaper") >= 0; onToggled: Config.setIsland("btns", root.islandBtns("wallpaper", checked)) } }
                         Divider {}
-                        SettingRow { label: I18n.tr("Weather") }
-                        SettingSwitch { checked: Config.islandCfg.btns.indexOf("weather") >= 0; onToggled: Config.setIsland("btns", root.islandBtns("weather", checked)) }
+                        SettingRow { label: I18n.tr("Weather"); SettingSwitch { checked: Config.islandCfg.btns.indexOf("weather") >= 0; onToggled: Config.setIsland("btns", root.islandBtns("weather", checked)) } }
                         Divider {}
-                        SettingRow { label: I18n.tr("Control panel") }
-                        SettingSwitch { checked: Config.islandCfg.btns.indexOf("control") >= 0; onToggled: Config.setIsland("btns", root.islandBtns("control", checked)) }
+                        SettingRow { label: I18n.tr("Control panel"); SettingSwitch { checked: Config.islandCfg.btns.indexOf("control") >= 0; onToggled: Config.setIsland("btns", root.islandBtns("control", checked)) } }
                         Divider {}
-                        SettingRow { label: I18n.tr("Settings") }
-                        SettingSwitch { checked: Config.islandCfg.btns.indexOf("settings") >= 0; onToggled: Config.setIsland("btns", root.islandBtns("settings", checked)) }
+                        SettingRow { label: I18n.tr("Settings"); SettingSwitch { checked: Config.islandCfg.btns.indexOf("settings") >= 0; onToggled: Config.setIsland("btns", root.islandBtns("settings", checked)) } }
                         Divider {}
-                        SettingRow { label: I18n.tr("Lock") }
-                        SettingSwitch { checked: Config.islandCfg.btns.indexOf("lock") >= 0; onToggled: Config.setIsland("btns", root.islandBtns("lock", checked)) }
+                        SettingRow { label: I18n.tr("Lock"); SettingSwitch { checked: Config.islandCfg.btns.indexOf("lock") >= 0; onToggled: Config.setIsland("btns", root.islandBtns("lock", checked)) } }
                     }
                     Card {
                         visible: Config.barVariant !== "dynamic"
@@ -1824,7 +1827,7 @@ FloatingWindow {
                     Text { visible: Config.barVariant !== "dynamic"; text: I18n.tr("POSITION AND SIZE"); color: Config.accent; font.family: Config.fontFamily; font.pixelSize: 11; font.bold: true; font.letterSpacing: 1.2; Layout.topMargin: 6 }
                     Card {
                         visible: Config.barVariant !== "dynamic"
-                        SettingRow { label: I18n.tr("Position") }
+                        SettingRow { label: I18n.tr("Position"); illus: "barpos" }
                         SegmentedButton {
                             options: ["Top", "Bottom", "Left", "Right"]
                             value: Config.barPosition.charAt(0).toUpperCase() + Config.barPosition.slice(1)
@@ -1952,8 +1955,7 @@ FloatingWindow {
                     }
                     Text { text: I18n.tr("BEHAVIOUR"); color: Config.accent; font.family: Config.fontFamily; font.pixelSize: 11; font.bold: true; font.letterSpacing: 1.2; Layout.topMargin: 6 }
                     Card {
-                        SettingRow { label: I18n.tr("Bar popouts") }
-                        SettingSwitch { checked: Config.barPopouts; onToggled: Config.setBarPopouts(checked) }
+                        SettingRow { label: I18n.tr("Bar popouts"); SettingSwitch { checked: Config.barPopouts; onToggled: Config.setBarPopouts(checked) } }
                     }
                     Card {
                         SettingRow { label: I18n.tr("Right-click the bar") }
@@ -1985,31 +1987,32 @@ FloatingWindow {
                             onClicked: Config.barEdit = !Config.barEdit
                         }
                     }
-                    Text { text: I18n.tr("BAR BADGES"); color: Config.accent; font.family: Config.fontFamily; font.pixelSize: 11; font.bold: true; font.letterSpacing: 1.2; Layout.topMargin: 6 }
+                    Text { text: I18n.tr("ON THE BAR"); color: Config.accent; font.family: Config.fontFamily; font.pixelSize: 11; font.bold: true; font.letterSpacing: 1.2; Layout.topMargin: 6 }
                     Card {
-                        SettingRow { label: I18n.tr("Bar: CPU") }
-                        SettingSwitch { checked: Config.barWidgets.cpu; onToggled: Config.setBarWidget("cpu", checked) }
-                        Divider {}
-                        SettingRow { label: I18n.tr("Bar: RAM") }
-                        SettingSwitch { checked: Config.barWidgets.ram; onToggled: Config.setBarWidget("ram", checked) }
-                        Divider {}
-                        SettingRow { label: I18n.tr("Bar: Temperature") }
-                        SettingSwitch { checked: Config.barWidgets.temp; onToggled: Config.setBarWidget("temp", checked) }
-                        Divider {}
-                        SettingRow { label: I18n.tr("Bar: Network speed") }
-                        SettingSwitch { checked: Config.barWidgets.net; onToggled: Config.setBarWidget("net", checked) }
-                        Divider {}
-                        SettingRow { label: I18n.tr("Bar: Battery") }
-                        SettingSwitch { checked: Config.barWidgets.battery; onToggled: Config.setBarWidget("battery", checked) }
-                        Divider {}
-                        SettingRow { label: I18n.tr("Bar: Volume") }
-                        SettingSwitch { checked: Config.barWidgets.volume; onToggled: Config.setBarWidget("volume", checked) }
-                        Divider {}
-                        SettingRow { label: I18n.tr("Bar: Calendar") }
-                        SettingSwitch { checked: Config.barWidgets.calendar; onToggled: Config.setBarWidget("calendar", checked) }
-                        Divider {}
-                        SettingRow { label: I18n.tr("Bar: Script output"); description: I18n.tr("Shows the first line printed by your command") }
-                        SettingSwitch { checked: Config.barWidgets.script; onToggled: Config.setBarWidget("script", checked) }
+                        GridLayout {
+                            Layout.fillWidth: true
+                            columns: 4
+                            rowSpacing: 8
+                            columnSpacing: 8
+                            ToggleTile { icon: "\uf009"; label: I18n.tr("Workspaces"); on: Config.showWorkspaces; onToggled: v => Config.showWorkspaces = v }
+                            ToggleTile { icon: "\uf0c2"; label: I18n.tr("Weather"); on: Config.showWeather; onToggled: v => Config.showWeather = v }
+                            ToggleTile { icon: "\uf001"; label: I18n.tr("Media player"); on: Config.showMedia; onToggled: v => Config.showMedia = v }
+                            ToggleTile { icon: "\uf2d0"; label: I18n.tr("System tray"); on: Config.showTray; onToggled: v => Config.showTray = v }
+                            ToggleTile { icon: "\uf080"; label: I18n.tr("Visualizer"); on: Config.showCava; onToggled: v => Config.showCava = v }
+                            ToggleTile { icon: "\uf2db"; label: I18n.tr("CPU"); on: Config.barWidgets.cpu; onToggled: v => Config.setBarWidget("cpu", v) }
+                            ToggleTile { icon: "\uf1c0"; label: I18n.tr("RAM"); on: Config.barWidgets.ram; onToggled: v => Config.setBarWidget("ram", v) }
+                            ToggleTile { icon: "\uf2c9"; label: I18n.tr("Temp"); on: Config.barWidgets.temp; onToggled: v => Config.setBarWidget("temp", v) }
+                            ToggleTile { icon: "\uf1eb"; label: I18n.tr("Network"); on: Config.barWidgets.net; onToggled: v => Config.setBarWidget("net", v) }
+                            ToggleTile { icon: "\uf240"; label: I18n.tr("Battery"); on: Config.barWidgets.battery; onToggled: v => Config.setBarWidget("battery", v) }
+                            ToggleTile { icon: "\uf028"; label: I18n.tr("Volume"); on: Config.barWidgets.volume; onToggled: v => Config.setBarWidget("volume", v) }
+                            ToggleTile { icon: "\uf073"; label: I18n.tr("Calendar"); on: Config.barWidgets.calendar; onToggled: v => Config.setBarWidget("calendar", v) }
+                            ToggleTile { icon: "\uf120"; label: I18n.tr("Script"); on: Config.barWidgets.script; onToggled: v => Config.setBarWidget("script", v) }
+                            ToggleTile { icon: "\uf017"; label: I18n.tr("Date in clock"); on: Config.showDate; onToggled: v => Config.showDate = v }
+                        }
+                    }
+                    Card {
+                        visible: Config.barWidgets.script
+                        SettingRow { label: I18n.tr("Script output"); description: I18n.tr("Shows the first line printed by your command") }
                         TextField {
                             Layout.fillWidth: true
                             placeholderText: I18n.tr("Shell command")
@@ -2027,39 +2030,15 @@ FloatingWindow {
                             background: Rectangle { radius: 8; color: Qt.rgba(1, 1, 1, 0.06) }
                             onEditingFinished: ScriptWidget.setClick(text)
                         }
-                        SettingRow { label: I18n.tr("Desktop label text"); description: I18n.tr("Text shown by the Label desktop widget") }
-                        TextField {
-                            Layout.fillWidth: true
-                            placeholderText: I18n.tr("Label")
-                            text: Config.styleCfg.deskLabel || ""
-                            color: "white"; font.family: Config.fontFamily
-                            background: Rectangle { radius: 8; color: Qt.rgba(1, 1, 1, 0.06) }
-                            onEditingFinished: Config.setStyle("deskLabel", text)
-                        }
                         SettingRow { label: I18n.tr("Refresh every") }
                         SliderControl {
                             value: ScriptWidget.every; from: 1; to: 60; unit: " s"
                             onEdited: v => ScriptWidget.set(ScriptWidget.cmd, Math.round(v))
                         }
                     }
-                    Text { text: I18n.tr("BAR MODULES"); color: Config.accent; font.family: Config.fontFamily; font.pixelSize: 11; font.bold: true; font.letterSpacing: 1.2; Layout.topMargin: 6 }
+                    Text { text: I18n.tr("ON THE DESKTOP"); color: Config.accent; font.family: Config.fontFamily; font.pixelSize: 11; font.bold: true; font.letterSpacing: 1.2; Layout.topMargin: 6 }
                     Card {
-                        SettingRow { label: I18n.tr("Workspaces") }
-                        SettingSwitch { checked: Config.showWorkspaces; onToggled: Config.showWorkspaces = checked }
-                        Divider {}
-                        SettingRow { label: I18n.tr("Weather") }
-                        SettingSwitch { checked: Config.showWeather; onToggled: Config.showWeather = checked }
-                        Divider {}
-                        SettingRow { label: I18n.tr("Media player") }
-                        SettingSwitch { checked: Config.showMedia; onToggled: Config.showMedia = checked }
-                        Divider {}
-                        SettingRow { label: I18n.tr("System tray") }
-                        SettingSwitch { checked: Config.showTray; onToggled: Config.showTray = checked }
-                        Divider {}
-                        SettingRow { label: I18n.tr("Cava visualizer") }
-                        SettingSwitch { checked: Config.showCava; onToggled: Config.showCava = checked }
-                        Divider {}
-                        SettingRow { label: I18n.tr("Desktop widgets") }
+                        SettingRow { label: I18n.tr("Desktop widgets"); description: I18n.tr("Pick widgets from the bar that appears at the top of the desktop, then drag them where you want") }
                         ActionButton {
                             label: Config.desktopEditMode ? "Editing..." : "Edit Mode"
                             bg: Config.desktopEditMode ? "#a6e3a1" : Config.accent
@@ -2077,8 +2056,15 @@ FloatingWindow {
                             }
                         }
                         Divider {}
-                        SettingRow { label: I18n.tr("Date in clock") }
-                        SettingSwitch { checked: Config.showDate; onToggled: Config.showDate = checked }
+                        SettingRow { label: I18n.tr("Desktop label text"); description: I18n.tr("Text shown by the Label desktop widget") }
+                        TextField {
+                            Layout.fillWidth: true
+                            placeholderText: I18n.tr("Label")
+                            text: Config.styleCfg.deskLabel || ""
+                            color: "white"; font.family: Config.fontFamily
+                            background: Rectangle { radius: 8; color: Qt.rgba(1, 1, 1, 0.06) }
+                            onEditingFinished: Config.setStyle("deskLabel", text)
+                        }
                     }
 
                     Text { text: "SHAPES"; color: Config.accent; font.family: Config.fontFamily; font.pixelSize: 11; font.bold: true; font.letterSpacing: 1.2; Layout.topMargin: 6 }
@@ -2217,6 +2203,7 @@ FloatingWindow {
                         Divider {}
                         SettingRow {
                             label: I18n.tr("Position")
+                            illus: "dockpos"
                             description: I18n.tr("Can't be the same edge as the bar (") + Config.barPosition + ")"
                         }
                         SegmentedButton {
@@ -2611,26 +2598,6 @@ FloatingWindow {
                             value: (Config.controlLayout === "island" || Config.controlLayout === "cards") ? Config.controlPos : (Config.hAlign(Config.controlPos) === "left" ? "left" : "right")
                             onEdited: v => Config.setPanelPos("control", v)
                         }
-                        Divider {}
-                        SettingRow {
-                            label: I18n.tr("Wallpaper panel position")
-                            description: {
-                                const l = Config.wallpaperLayout
-                                if (l === "carousel") return "Where the wallpaper panel opens on screen"
-                                if (l === "strip") return "Top or bottom edge of the screen"
-                                if (l === "skew") return "Left or right edge of the screen"
-                                if (l === "grid") return "Fixed for this style: screen centre"
-                                return "Fixed for this style: full screen"
-                            }
-                        }
-                        PosPicker {
-                            visible: Config.wallpaperLayout === "carousel" || Config.wallpaperLayout === "strip" || Config.wallpaperLayout === "skew"
-                            allowed: Config.wallpaperLayout === "carousel" ? [] : (Config.wallpaperLayout === "strip" ? ["top", "bottom"] : ["left", "right"])
-                            value: Config.wallpaperLayout === "carousel" ? Config.wallpaperPos
-                                : (Config.wallpaperLayout === "strip" ? (Config.vAlign(Config.wallpaperPos) === "top" ? "top" : "bottom")
-                                : (Config.hAlign(Config.wallpaperPos) === "right" ? "right" : "left"))
-                            onEdited: v => Config.setPanelPos("wallpaper", v)
-                        }
                     }
 
                 }
@@ -2648,8 +2615,7 @@ FloatingWindow {
                     Text { font.family: Config.fontFamily; text: I18n.tr("Wallpaper"); color: "white"; font.pixelSize: 20; font.bold: true }
 
                     Card {
-                        SettingRow { label: I18n.tr("Live wallpaper"); description: I18n.tr("Play a video or GIF as the desktop wallpaper (video needs qt6-multimedia)") }
-                        SettingSwitch { checked: Config.liveCfg.on; onToggled: Config.setLive("on", checked) }
+                        SettingRow { label: I18n.tr("Live wallpaper"); description: I18n.tr("Play a video or GIF as the desktop wallpaper (video needs qt6-multimedia)"); SettingSwitch { checked: Config.liveCfg.on; onToggled: Config.setLive("on", checked) } }
                         Divider { visible: Config.liveCfg.on }
                         SettingRow { visible: Config.liveCfg.on; label: I18n.tr("File"); description: I18n.tr("Pick from ~/Videos/Wallpapers or type a path") }
                         FolderListModel {
@@ -2676,8 +2642,7 @@ FloatingWindow {
                             onPicked: p => Config.setLive("path", p)
                         }
                         Divider { visible: Config.liveCfg.on }
-                        SettingRow { visible: Config.liveCfg.on; label: I18n.tr("Pause on battery") }
-                        SettingSwitch { visible: Config.liveCfg.on; checked: Config.liveCfg.pauseBat; onToggled: Config.setLive("pauseBat", checked) }
+                        SettingRow { visible: Config.liveCfg.on; label: I18n.tr("Pause on battery"); SettingSwitch { visible: Config.liveCfg.on; checked: Config.liveCfg.pauseBat; onToggled: Config.setLive("pauseBat", checked) } }
                         SettingRow { visible: Config.liveCfg.on; label: I18n.tr("Speed") }
                         SliderControl {
                             visible: Config.liveCfg.on
@@ -2702,12 +2667,28 @@ FloatingWindow {
                             value: Config.wallpaperLayout
                             options: [
                                 { value: "carousel", label: I18n.tr("Carousel"), kind: "wp-carousel" },
-                                { value: "strip",    label: I18n.tr("Strip"),    kind: "wp-strip" },
                                 { value: "grid",     label: I18n.tr("Grid"),     kind: "wp-grid" },
                                 { value: "skew",     label: I18n.tr("Skew"),     kind: "wp-skew" },
                                 { value: "focus",    label: I18n.tr("Focus"),    kind: "wp-focus" }
                             ]
                             onEdited: v => Config.setWallpaperLayout(v)
+                        }
+                        Divider {}
+                        SettingRow {
+                            label: I18n.tr("Wallpaper panel position")
+                            description: {
+                                const l = Config.wallpaperLayout
+                                if (l === "carousel") return "Where the wallpaper panel opens on screen"
+                                if (l === "skew") return "Left or right edge of the screen"
+                                if (l === "grid") return "Fixed for this style: screen centre"
+                                return "Fixed for this style: full screen"
+                            }
+                        }
+                        PosPicker {
+                            visible: Config.wallpaperLayout === "carousel" || Config.wallpaperLayout === "skew"
+                            allowed: Config.wallpaperLayout === "carousel" ? [] : ["left", "right"]
+                            value: Config.wallpaperLayout === "carousel" ? Config.wallpaperPos : (Config.hAlign(Config.wallpaperPos) === "right" ? "right" : "left")
+                            onEdited: v => Config.setPanelPos("wallpaper", v)
                         }
                     }
 
@@ -2726,8 +2707,7 @@ FloatingWindow {
                             onEdited: v => Config.setWallpaperAnim(v)
                         }
                         Divider {}
-                        SettingRow { label: I18n.tr("Focus: blur the real screen"); description: I18n.tr("Captures your screen to blur it (screencopy). Experimental, may crash quickshell. Off = blurred wallpaper instead") }
-                        SettingSwitch { checked: Config.wallpaperRealBlur; onToggled: Config.setWallpaperRealBlur(checked) }
+                        SettingRow { label: I18n.tr("Focus: blur the real screen"); description: I18n.tr("Captures your screen to blur it (screencopy). Experimental, may crash quickshell. Off = blurred wallpaper instead"); SettingSwitch { checked: Config.wallpaperRealBlur; onToggled: Config.setWallpaperRealBlur(checked) } }
                         Divider {}
                         SettingRow { label: I18n.tr("Change effect") }
                         ChipGrid {
@@ -2797,8 +2777,7 @@ FloatingWindow {
                     }
 
                     Card {
-                        SettingRow { label: I18n.tr("Use Kryptonium lock screen"); description: I18n.tr("Off: lock key still runs hyprlock / swaylock like before. On: the lock button, Mod+L binds and idle locks must call: qs ipc call lock lock") }
-                        SettingSwitch { checked: Config.lockCfg.custom; onToggled: Config.setLock("custom", checked) }
+                        SettingRow { label: I18n.tr("Use Kryptonium lock screen"); description: I18n.tr("Off: lock key still runs hyprlock / swaylock like before. On: the lock button, Mod+L binds and idle locks must call: qs ipc call lock lock"); SettingSwitch { checked: Config.lockCfg.custom; onToggled: Config.setLock("custom", checked) } }
                         Divider {}
                         SettingRow { label: I18n.tr("Test lock"); description: I18n.tr("Locks for 15 seconds then unlocks by itself, so you can try the look without risk. You can also type your password to unlock early") }
                         ActionButton { label: I18n.tr("Test (15 s)"); onClicked: Lock.lock(true) }
@@ -2847,8 +2826,7 @@ FloatingWindow {
 
                     Card {
                         SettingRow { label: I18n.tr("Color") }
-                        SettingRow { label: I18n.tr("Sync with wallpaper") }
-                        SettingSwitch { checked: Config.lockCfg.sync; onToggled: Config.setLock("sync", checked) }
+                        SettingRow { label: I18n.tr("Sync with wallpaper"); SettingSwitch { checked: Config.lockCfg.sync; onToggled: Config.setLock("sync", checked) } }
                         SettingRow { label: I18n.tr("Custom color") }
                         TextField {
                             Layout.fillWidth: true
@@ -2971,10 +2949,13 @@ FloatingWindow {
 
                     Card {
                         visible: Config.lockCfg.layout === "iphone"
-                        SettingRow { label: I18n.tr("Liquid glass"); description: I18n.tr("Frosted, light-bending glass on cards and the password field") }
-                        SettingSwitch { checked: Config.lockCfg.glass; onToggled: Config.setLock("glass", checked) }
+                        SettingRow { label: I18n.tr("Liquid glass"); description: I18n.tr("Frosted, light-bending glass on cards and the password field"); SettingSwitch { checked: Config.lockCfg.glass; onToggled: Config.setLock("glass", checked) } }
                         Divider {}
-                        SettingRow { label: I18n.tr("Refraction") }
+                        SettingRow { label: I18n.tr("Liquid glass clock text"); description: I18n.tr("The big clock digits become see-through glass that bends the wallpaper"); SettingSwitch { checked: Config.lockCfg.clockLiquid !== false; onToggled: Config.setLock("clockLiquid", checked) } }
+                        Divider {}
+                        SettingRow { label: I18n.tr("Glass clock panel"); description: I18n.tr("Liquid glass panel behind the clock. Use Edit layout to stretch it by its handles"); SettingSwitch { checked: !!Config.lockCfg.clockGlass; onToggled: Config.setLock("clockGlass", checked) } }
+                        Divider {}
+                        SettingRow { label: I18n.tr("Refraction"); description: I18n.tr("How much the glass bends what is behind it, plus blur and tint below"); illus: "glass" }
                         SliderControl { value: Config.lockCfg.glassRefract; from: 0; to: 100; unit: "%"; onEdited: v => Config.setLock("glassRefract", Math.round(v)) }
                         SettingRow { label: I18n.tr("Glass blur") }
                         SliderControl { value: Config.lockCfg.glassBlur; from: 0; to: 100; unit: "%"; onEdited: v => Config.setLock("glassBlur", Math.round(v)) }
@@ -2992,6 +2973,14 @@ FloatingWindow {
                             leftPadding: 10
                             background: Rectangle { radius: 8; color: Config.s3; border.width: 1; border.color: Config.s4 }
                             onEditingFinished: Config.setLock("pFont", text.trim())
+                        }
+                        SettingRow { label: I18n.tr("Clock style"); illus: "clock" }
+                        ChipGrid {
+                            Layout.fillWidth: true
+                            options: [ { label: I18n.tr("Single line"), value: "line" }, { label: I18n.tr("Stacked, two colors"), value: "stack" } ]
+                            optionsAreObjects: true
+                            value: Config.lockCfg.clockStyle || "line"
+                            onEdited: v => Config.setLock("clockStyle", v)
                         }
                         SettingRow { label: I18n.tr("Clock weight") }
                         ChipGrid {
@@ -3013,6 +3002,14 @@ FloatingWindow {
                             placeholder: "/path/to/cutout.png"
                             onPicked: p => Config.setLock("depth", p)
                         }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 8
+                            ActionButton { label: I18n.tr("Generate from wallpaper"); enabled: !Config.depthBusy; onClicked: Config.genDepth() }
+                            ActionButton { label: I18n.tr("Clear"); bg: Config.s3; fg: "white"; onClicked: Config.setLock("depth", "") }
+                            Text { Layout.fillWidth: true; font.family: Config.fontFamily; color: "#8a8a95"; font.pixelSize: 12; wrapMode: Text.WordWrap; text: I18n.tr(Config.depthStatus) }
+                        }
+                        SettingRow { label: I18n.tr("Auto depth"); description: I18n.tr("Cut out the subject for every new wallpaper. Needs rembg: pipx install \"rembg[cli,cpu]\""); SettingSwitch { checked: !!Config.lockCfg.depthAuto; onToggled: Config.setLock("depthAuto", checked) } }
                     }
 
                     Card {
@@ -3079,23 +3076,17 @@ FloatingWindow {
                     Card {
                         SettingRow { label: I18n.tr("Panel effects") }
                         Divider {}
-                        SettingRow { label: I18n.tr("Bloom backdrop") }
-                        SettingSwitch { checked: Config.fxCfg.bloom; onToggled: Config.setFx("bloom", checked) }
+                        SettingRow { label: I18n.tr("Bloom backdrop"); SettingSwitch { checked: Config.fxCfg.bloom; onToggled: Config.setFx("bloom", checked) } }
                         Divider {}
-                        SettingRow { label: I18n.tr("Edge shimmer") }
-                        SettingSwitch { checked: Config.fxCfg.shimmer; onToggled: Config.setFx("shimmer", checked) }
+                        SettingRow { label: I18n.tr("Edge shimmer"); SettingSwitch { checked: Config.fxCfg.shimmer; onToggled: Config.setFx("shimmer", checked) } }
                         Divider {}
-                        SettingRow { label: I18n.tr("Launcher cascade") }
-                        SettingSwitch { checked: Config.fxCfg.cascade; onToggled: Config.setFx("cascade", checked) }
+                        SettingRow { label: I18n.tr("Launcher cascade"); SettingSwitch { checked: Config.fxCfg.cascade; onToggled: Config.setFx("cascade", checked) } }
                         Divider {}
-                        SettingRow { label: I18n.tr("Hover lift") }
-                        SettingSwitch { checked: Config.fxCfg.lift; onToggled: Config.setFx("lift", checked) }
+                        SettingRow { label: I18n.tr("Hover lift"); SettingSwitch { checked: Config.fxCfg.lift; onToggled: Config.setFx("lift", checked) } }
                         Divider {}
-                        SettingRow { label: I18n.tr("Click ripple") }
-                        SettingSwitch { checked: Config.fxCfg.ripple; onToggled: Config.setFx("ripple", checked) }
+                        SettingRow { label: I18n.tr("Click ripple"); SettingSwitch { checked: Config.fxCfg.ripple; onToggled: Config.setFx("ripple", checked) } }
                         Divider {}
-                        SettingRow { label: I18n.tr("Bar spotlight") }
-                        SettingSwitch { checked: Config.fxCfg.spot; onToggled: Config.setFx("spot", checked) }
+                        SettingRow { label: I18n.tr("Bar spotlight"); SettingSwitch { checked: Config.fxCfg.spot; onToggled: Config.setFx("spot", checked) } }
                     }
 
                     Card {
@@ -3161,8 +3152,7 @@ FloatingWindow {
                         }
                     }
                     Card {
-                        SettingRow { label: I18n.tr("Enable effects"); description: I18n.tr("Off: the generated file is emptied and the compositor goes back to its own settings") }
-                        SettingSwitch { checked: Effects.enabled; onToggled: Effects.enabled = checked }
+                        SettingRow { label: I18n.tr("Enable effects"); description: I18n.tr("Off: the generated file is emptied and the compositor goes back to its own settings"); SettingSwitch { checked: Effects.enabled; onToggled: Effects.enabled = checked } }
                     }
 
                     Card {
@@ -3186,8 +3176,7 @@ FloatingWindow {
                             onEdited: v => Effects.opacity = v
                         }
                         Divider {}
-                        SettingRow { label: I18n.tr("Blur"); description: I18n.tr("Frosted glass behind see-through windows. Niri 26.04+, or MangoWC built with scenefx") }
-                        SettingSwitch { checked: Effects.blur; onToggled: Effects.blur = checked }
+                        SettingRow { label: I18n.tr("Blur"); description: I18n.tr("Frosted glass behind see-through windows. Niri 26.04+, or MangoWC built with scenefx"); SettingSwitch { checked: Effects.blur; onToggled: Effects.blur = checked } }
                         Divider {}
                         SettingRow { label: I18n.tr("Apply opacity and blur to") }
                         SegmentedButton {
@@ -3198,7 +3187,7 @@ FloatingWindow {
                     }
 
                     Card {
-                        SettingRow { label: I18n.tr("Corner radius") }
+                        SettingRow { label: I18n.tr("Corner radius"); description: I18n.tr("How round the corners of windows and cards are"); illus: "radius" }
                         SliderControl {
                             value: Effects.radius; from: 0; to: 24; unit: " px"
                             onEdited: v => Effects.radius = v
@@ -3216,11 +3205,9 @@ FloatingWindow {
                             onEdited: v => Effects.ring = v
                         }
                         Divider {}
-                        SettingRow { label: I18n.tr("Hide title bars"); description: I18n.tr("Removes the bar with the close/maximize buttons on top of windows (Niri). New windows only, reopen the terminal") }
-                        SettingSwitch { checked: Effects.noCsd; onToggled: Effects.noCsd = checked }
+                        SettingRow { label: I18n.tr("Hide title bars"); description: I18n.tr("Removes the bar with the close/maximize buttons on top of windows (Niri). New windows only, reopen the terminal"); SettingSwitch { checked: Effects.noCsd; onToggled: Effects.noCsd = checked } }
                         Divider {}
-                        SettingRow { label: I18n.tr("Border glow") }
-                        SettingSwitch { checked: Effects.glow; onToggled: Effects.glow = checked }
+                        SettingRow { label: I18n.tr("Border glow"); SettingSwitch { checked: Effects.glow; onToggled: Effects.glow = checked } }
                     }
 
                     Card {
@@ -3297,8 +3284,7 @@ FloatingWindow {
                     Text { font.family: Config.fontFamily; text: I18n.tr("Notifications"); color: "white"; font.pixelSize: 20; font.bold: true }
 
                     Card {
-                        SettingRow { label: I18n.tr("Popups") }
-                        SettingSwitch { checked: Config.notifCfg.toasts; onToggled: Config.setNotif("toasts", checked) }
+                        SettingRow { label: I18n.tr("Popups"); SettingSwitch { checked: Config.notifCfg.toasts; onToggled: Config.setNotif("toasts", checked) } }
                         Divider {}
                         SettingRow { label: I18n.tr("Muted apps"); description: I18n.tr("App names separated by commas. Their popups are hidden") }
                         TextField {
@@ -3310,14 +3296,11 @@ FloatingWindow {
                             onEditingFinished: Config.setNotif("muted", text)
                         }
                         Divider {}
-                        SettingRow { label: I18n.tr("Do not disturb"); description: I18n.tr("Silences popups. Critical notifications still get through") }
-                        SettingSwitch { checked: Config.notifCfg.dnd; onToggled: Config.setNotif("dnd", checked) }
+                        SettingRow { label: I18n.tr("Do not disturb"); description: I18n.tr("Silences popups. Critical notifications still get through"); SettingSwitch { checked: Config.notifCfg.dnd; onToggled: Config.setNotif("dnd", checked) } }
                         Divider {}
-                        SettingRow { label: I18n.tr("Message preview") }
-                        SettingSwitch { checked: Config.notifCfg.body; onToggled: Config.setNotif("body", checked) }
+                        SettingRow { label: I18n.tr("Message preview"); SettingSwitch { checked: Config.notifCfg.body; onToggled: Config.setNotif("body", checked) } }
                         Divider {}
-                        SettingRow { label: I18n.tr("Action buttons") }
-                        SettingSwitch { checked: Config.notifCfg.actions; onToggled: Config.setNotif("actions", checked) }
+                        SettingRow { label: I18n.tr("Action buttons"); SettingSwitch { checked: Config.notifCfg.actions; onToggled: Config.setNotif("actions", checked) } }
                     }
 
                     Card {
@@ -3368,8 +3351,7 @@ FloatingWindow {
                     }
 
                     Card {
-                        SettingRow { label: I18n.tr("Night light") }
-                        SettingSwitch { checked: Tools.nightOn; onToggled: Tools.setNight(checked) }
+                        SettingRow { label: I18n.tr("Night light"); SettingSwitch { checked: Tools.nightOn; onToggled: Tools.setNight(checked) } }
                         Divider {}
                         SettingRow { label: I18n.tr("Color temperature") }
                         SliderControl {
@@ -3378,8 +3360,7 @@ FloatingWindow {
                         }
                     }
                     Card {
-                        SettingRow { label: I18n.tr("Night light schedule"); description: I18n.tr("Warms the screen only between the two hours below") }
-                        SettingSwitch { checked: Tools.nightSched; onToggled: Tools.setSched(checked, Tools.nightFrom, Tools.nightTo) }
+                        SettingRow { label: I18n.tr("Night light schedule"); description: I18n.tr("Warms the screen only between the two hours below"); SettingSwitch { checked: Tools.nightSched; onToggled: Tools.setSched(checked, Tools.nightFrom, Tools.nightTo) } }
                         SettingRow { label: I18n.tr("From") }
                         SliderControl {
                             value: Tools.nightFrom; from: 0; to: 23; unit: " h"
@@ -3391,8 +3372,7 @@ FloatingWindow {
                             onEdited: v => Tools.setSched(Tools.nightSched, Tools.nightFrom, Math.round(v))
                         }
                         Divider {}
-                        SettingRow { label: I18n.tr("Paste after picking"); description: I18n.tr("Types Ctrl+V into the app after you pick a clipboard item. Needs wtype") }
-                        SettingSwitch { checked: Tools.autoPaste; onToggled: Tools.setAutoPaste(checked) }
+                        SettingRow { label: I18n.tr("Paste after picking"); description: I18n.tr("Types Ctrl+V into the app after you pick a clipboard item. Needs wtype"); SettingSwitch { checked: Tools.autoPaste; onToggled: Tools.setAutoPaste(checked) } }
                     }
                     Card {
                         SettingRow { label: I18n.tr("Sunrise and sunset by location"); description: I18n.tr("Fill both to follow the sun. Empty uses the hours above") }
@@ -3415,15 +3395,13 @@ FloatingWindow {
                     }
                     Card {
                         objectName: "privacy-dot"
-                        SettingRow { label: I18n.tr("Privacy indicators"); description: I18n.tr("Shows a dot while the microphone, camera or screen sharing is in use") }
-                        SettingSwitch { checked: Config.styleCfg.privacy !== false; onToggled: Config.setStyle("privacy", checked) }
+                        SettingRow { label: I18n.tr("Privacy indicators"); description: I18n.tr("Shows a dot while the microphone, camera or screen sharing is in use"); SettingSwitch { checked: Config.styleCfg.privacy !== false; onToggled: Config.setStyle("privacy", checked) } }
                     }
 
 
 
                     Card {
-                        SettingRow { label: I18n.tr("Keep awake") }
-                        SettingSwitch { checked: Tools.keepAwake; onToggled: Tools.setAwake(checked) }
+                        SettingRow { label: I18n.tr("Keep awake"); SettingSwitch { checked: Tools.keepAwake; onToggled: Tools.setAwake(checked) } }
                     }
 
                     Card {
@@ -3459,8 +3437,7 @@ FloatingWindow {
                         SettingRow { label: I18n.tr("Clipboard history"); description: Tools.canClip ? "History of copied text and images" : "Needs cliphist and wl-clipboard (" + Tools.missing(["cliphist", "wl-copy", "wl-paste"]).toLowerCase() + ")" }
                         ActionButton { label: I18n.tr("Open"); enabled: Tools.canClip; onClicked: Tools.toggleClip() }
                         Divider {}
-                        SettingRow { label: I18n.tr("Record clipboard"); description: I18n.tr("Runs wl-paste --watch cliphist store in the background") }
-                        SettingSwitch { checked: Tools.clipWatch; onToggled: Tools.setClipWatch(checked) }
+                        SettingRow { label: I18n.tr("Record clipboard"); description: I18n.tr("Runs wl-paste --watch cliphist store in the background"); SettingSwitch { checked: Tools.clipWatch; onToggled: Tools.setClipWatch(checked) } }
                         Divider {}
                         SettingRow { label: I18n.tr("Clipboard history limit"); description: I18n.tr("Entries kept. Applies after the shell restarts") }
                         SliderControl {
@@ -3473,8 +3450,7 @@ FloatingWindow {
                         SettingRow { label: I18n.tr("Keybinds"); description: I18n.tr("qs ipc call tools clipboard | screenshot | screenshotFull | ocr | record | recordFull | night | awake  (add -c kryptonium if needed)") }
                     }
                     Card {
-                        SettingRow { label: I18n.tr("Tux Sleep Reminder"); description: I18n.tr("Stay idle for 15 seconds") }
-                        SettingSwitch { checked: Config.styleCfg.tuxsleep !== false; onToggled: Config.setStyle("tuxsleep", checked) }
+                        SettingRow { label: I18n.tr("Tux Sleep Reminder"); description: I18n.tr("Stay idle for 15 seconds"); SettingSwitch { checked: Config.styleCfg.tuxsleep !== false; onToggled: Config.setStyle("tuxsleep", checked) } }
                     }
                 }
 
@@ -3685,15 +3661,13 @@ FloatingWindow {
                             onEdited: v => Config.setTerm("cursor", v)
                         }
                         Divider {}
-                        SettingRow { label: I18n.tr("Cursor trail"); description: I18n.tr("A short glowing trail behind the cursor. Kitty only") }
-                        SettingSwitch { checked: !!(Config.styleCfg.term || {}).trail; onToggled: Config.setTerm("trail", checked) }
+                        SettingRow { label: I18n.tr("Cursor trail"); description: I18n.tr("A short glowing trail behind the cursor. Kitty only"); SettingSwitch { checked: !!(Config.styleCfg.term || {}).trail; onToggled: Config.setTerm("trail", checked) } }
                     }
                     Card {
                         SettingRow { label: I18n.tr("Glass look"); description: I18n.tr("Soft transparent terminal with wide padding and a glowing cursor trail") }
                         ActionButton { label: I18n.tr("Apply glass look"); onClicked: Config.applyGlassTerm() }
                         Divider {}
-                        SettingRow { label: I18n.tr("Rounded glass frame"); description: I18n.tr("Rounds window corners and adds a thin border and blur. Hyprland only") }
-                        SettingSwitch { checked: !!Config.styleCfg.hyprGlass; onToggled: Config.setHyprGlass(checked) }
+                        SettingRow { label: I18n.tr("Rounded glass frame"); description: I18n.tr("Rounds window corners and adds a thin border and blur. Hyprland only"); SettingSwitch { checked: !!Config.styleCfg.hyprGlass; onToggled: Config.setHyprGlass(checked) } }
                     }
                     Card {
                         SettingRow { label: I18n.tr("Prompt style"); description: I18n.tr("Writes a clean two line starship prompt in your accent color. Needs starship installed and enabled in your shell. Your old starship.toml is backed up") }

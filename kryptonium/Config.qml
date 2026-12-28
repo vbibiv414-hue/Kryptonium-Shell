@@ -139,6 +139,28 @@ Singleton {
 
     onColorWallChanged: {
         if (useWallpaperColors) syncWallpaperColors()
+        if (lockCfg.depthAuto && colorWall !== "") genDepth()
+    }
+    property string depthStatus: ""
+    property bool depthBusy: false
+    property string depthFor: ""
+    function genDepth() {
+        if (colorWall === "" || depthBusy) return
+        let h = 5381; for (const ch of colorWall) h = ((h << 5) + h + ch.charCodeAt(0)) >>> 0
+        depthFor = Quickshell.env("HOME") + "/.cache/kryptonium/depth-" + h.toString(16) + ".png"
+        depthStatus = "Working..."
+        depthBusy = true
+        depthProc.command = ["sh", "-c", "mkdir -p \"${2%/*}\"; [ -s \"$2\" ] && exit 0; command -v rembg >/dev/null || exit 127; rembg i \"$1\" \"$2\"", "sh", colorWall, depthFor]
+        depthProc.running = true
+    }
+    Process {
+        id: depthProc
+        stderr: SplitParser { onRead: line => console.warn("[depth]", line) }
+        onExited: code => {
+            root.depthBusy = false
+            if (code === 0) { root.depthStatus = "Done"; root.setLock("depth", root.depthFor) }
+            else root.depthStatus = code === 127 ? "rembg is not installed" : "Failed, see qs log"
+        }
     }
 
     readonly property string path: Quickshell.env("HOME") + "/.local/state/kryptonium/ui.json"
@@ -426,7 +448,7 @@ Singleton {
         order: ["clock", "weather", "system", "stats", "controls", "media", "power"],
         pos: {}, posF: {},
         layout: "iphone", shotBg: true, floatW: 78, floatH: 72, panelOp: 45,
-        rot: {},
+        rot: {}, size: {}, clockGlass: false, clockLiquid: true, clockStyle: "line", depthAuto: false,
         indicator: "dots", typeFx: "pop", errorFx: "shake", unlockFx: "fade"
     })
     function setLock(k, v) { const c = Object.assign({}, lockCfg); c[k] = v; lockCfg = c; saveTimer.restart() }
@@ -439,8 +461,12 @@ Singleton {
         const r = Object.assign({}, lockCfg.rot || {}); r[id] = deg
         setLock("rot", r)
     }
+    function setLockSize(id, sx, sy) {
+        const s = Object.assign({}, lockCfg.size || {}); s[id] = { x: sx, y: sy }
+        setLock("size", s)
+    }
     function resetLockLayout() {
-        const c = Object.assign({}, lockCfg); c.pos = {}; c.posF = {}; c.rot = {}; lockCfg = c; saveTimer.restart()
+        const c = Object.assign({}, lockCfg); c.pos = {}; c.posF = {}; c.rot = {}; c.size = {}; lockCfg = c; saveTimer.restart()
     }
     function setLockSide(id, side) {
         const s = Object.assign({}, lockCfg.sides); s[id] = side
@@ -744,7 +770,7 @@ Singleton {
             if (typeof d.primaryScreen === "string") primaryScreen = d.primaryScreen
             if (typeof d.welcomeDone === "boolean") welcomeDone = d.welcomeDone
             if (typeof d.lang === "string") lang = d.lang
-            if (d.wallpaperLayout) wallpaperLayout = d.wallpaperLayout
+            if (d.wallpaperLayout) wallpaperLayout = d.wallpaperLayout === "strip" ? "carousel" : d.wallpaperLayout
             if (d.settingsLayout) settingsLayout = d.settingsLayout
             if (d.wallpaperWheel) wallpaperWheel = d.wallpaperWheel
             if (d.wallpaperAnim) wallpaperAnim = d.wallpaperAnim
@@ -757,6 +783,7 @@ Singleton {
                 m.pos = Object.assign({}, d.lockCfg.pos || {})
                 m.posF = Object.assign({}, d.lockCfg.posF || {})
                 m.rot = Object.assign({}, d.lockCfg.rot || {})
+                m.size = Object.assign({}, d.lockCfg.size || {})
                 if (!Array.isArray(m.order) || m.order.length !== lockCfg.order.length) m.order = lockCfg.order
                 if (m.layout === "full" || m.layout === "floating") m.layout = "iphone"
                 lockCfg = m

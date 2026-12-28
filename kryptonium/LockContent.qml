@@ -610,7 +610,7 @@ Item {
             color: lc.acc; font.family: Config.fontFamily; font.pixelSize: 92; font.bold: true
         }
     }
-    LockDragHandle { parent: stage; x: greet.x; y: greet.y; width: greet.width; height: greet.height; rotation: greet.rotation; host: lc; key: "greeting"; item: greet; centered: true }
+    LockDragHandle { parent: stage; x: greet.x; y: greet.y; width: greet.width; height: greet.height; rotation: greet.rotation; host: lc; key: "greeting"; item: greet; centered: true; visible: lc.editing && !lc.phone }
 
     Item {
         id: passWrap
