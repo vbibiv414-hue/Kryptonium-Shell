@@ -48,11 +48,18 @@ Flags: `-y` runs without the interface, `--dry-run` shows what would happen, `--
 |---|---|---|
 | <img height="24" alt="Arch Linux" src="https://img.shields.io/badge/Arch%20Linux-1793D1?style=for-the-badge&logo=archlinux&logoColor=white"> <img height="24" alt="CachyOS" src="https://img.shields.io/badge/CachyOS-00AA88?style=for-the-badge&logo=cachyos&logoColor=white"> <img height="24" alt="EndeavourOS" src="https://img.shields.io/badge/EndeavourOS-7F7FFF?style=for-the-badge&logo=endeavouros&logoColor=white"> <img height="24" alt="Manjaro" src="https://img.shields.io/badge/Manjaro-35BFA4?style=for-the-badge&logo=manjaro&logoColor=white"> <img height="24" alt="Artix" src="https://img.shields.io/badge/Artix-10A0CC?style=for-the-badge&logo=artixlinux&logoColor=white"> | 🟢 Stable | Installed for you by `install.sh` (pacman, then paru or yay for the AUR) |
 | <img height="24" alt="Fedora" src="https://img.shields.io/badge/Fedora-51A2DA?style=for-the-badge&logo=fedora&logoColor=white"> | 🟢 Stable, manual | Commands below |
-| <img height="24" alt="Gentoo" src="https://img.shields.io/badge/Gentoo-54487A?style=for-the-badge&logo=gentoo&logoColor=white"> | 🔴 Unstable | Not for daily use yet |
-| <img height="24" alt="Void Linux" src="https://img.shields.io/badge/Void%20Linux-478061?style=for-the-badge&logo=voidlinux&logoColor=white"> | 🔴 Unstable | Not for daily use yet |
-| <img height="24" alt="Debian" src="https://img.shields.io/badge/Debian-A81D33?style=for-the-badge&logo=debian&logoColor=white"> <img height="24" alt="Ubuntu" src="https://img.shields.io/badge/Ubuntu-E95420?style=for-the-badge&logo=ubuntu&logoColor=white"> <img height="24" alt="openSUSE" src="https://img.shields.io/badge/openSUSE-73BA25?style=for-the-badge&logo=opensuse&logoColor=white"> <img height="24" alt="NixOS" src="https://img.shields.io/badge/NixOS-5277C3?style=for-the-badge&logo=nixos&logoColor=white"> <img height="24" alt="Alpine" src="https://img.shields.io/badge/Alpine-0D597F?style=for-the-badge&logo=alpinelinux&logoColor=white"> | 🔴 Unstable | Not for daily use yet |
+| <img height="24" alt="Gentoo" src="https://img.shields.io/badge/Gentoo-54487A?style=for-the-badge&logo=gentoo&logoColor=white"> | 🔴 Under maintenance | Not supported yet |
+| <img height="24" alt="Void Linux" src="https://img.shields.io/badge/Void%20Linux-478061?style=for-the-badge&logo=voidlinux&logoColor=white"> | 🔴 Under maintenance | Not supported yet |
+| <img height="24" alt="Debian" src="https://img.shields.io/badge/Debian-A81D33?style=for-the-badge&logo=debian&logoColor=white"> <img height="24" alt="Ubuntu" src="https://img.shields.io/badge/Ubuntu-E95420?style=for-the-badge&logo=ubuntu&logoColor=white"> <img height="24" alt="openSUSE" src="https://img.shields.io/badge/openSUSE-73BA25?style=for-the-badge&logo=opensuse&logoColor=white"> <img height="24" alt="NixOS" src="https://img.shields.io/badge/NixOS-5277C3?style=for-the-badge&logo=nixos&logoColor=white"> <img height="24" alt="Alpine" src="https://img.shields.io/badge/Alpine-0D597F?style=for-the-badge&logo=alpinelinux&logoColor=white"> | 🔴 Under maintenance | Not supported yet |
 
 ### Arch and Arch-based
+
+CachyOS, Arch, EndeavourOS, Manjaro and Artix. Screenshots are from CachyOS.
+
+| | |
+|---|---|
+| ![Hyprland with fastfetch](assets/shots/hypr-1.jpg) | ![Hyprland with lyrics and player](assets/shots/hypr-2.jpg) |
+| ![Hyprland with the music island](assets/shots/hypr-3.jpg) | ![Niri overview](assets/shots/niri.jpg) |
 
 `install.sh` does everything. To install the packages by hand:
 
@@ -62,6 +69,12 @@ paru -S --needed wlopm wtype noto-fonts-cjk tesseract tesseract-data-eng xdg-uti
 ```
 
 ### Fedora
+
+Screenshots are from Fedora KDE with Hyprland.
+
+| | | |
+|---|---|---|
+| ![Fedora, satellite wallpaper](assets/shots/fedora-1.jpg) | ![Fedora, eclipse wallpaper](assets/shots/fedora-2.jpg) | ![Fedora, Concorde wallpaper](assets/shots/fedora-3.jpg) |
 
 `install.sh` copies the files but does not install packages on Fedora. Install them yourself first:
 
@@ -80,11 +93,29 @@ mkdir -p ~/.local/share/fonts && curl -fsSL https://github.com/ryanoasis/nerd-fo
 
 Then run `./install.sh --no-deps`. Fedora package names change between releases. If one is missing, open an issue.
 
-### Unstable distros
+### Gentoo, Void and others
 
-Gentoo, Void, and every other distro are not stable. **Do not install Kryptonium on them yet.** The dependency names, the Quickshell build and the compositor packages have not been checked there, and the installer cannot set them up. The dev will fix them and mark each distro stable here once it works. Until then you can read the Arch package list above and map it yourself, but expect things to break.
+🚧 **Under maintenance.** These distros have no install section and no screenshots because they do not work yet. **Do not install Kryptonium on them.** The dev is fixing the dependency names, the Quickshell build and the compositor packages, and will add a section here once a distro is stable.
 
 ## Compositor support
+
+### Hyprland
+
+The most tested target. Full blur, shadows and rounded corners.
+
+![Hyprland](assets/shots/hypr-2.jpg)
+
+### Niri
+
+Scrolling columns, with the shell's bar and widgets on the overview.
+
+![Niri](assets/shots/niri.jpg)
+
+### MangoWC
+
+![MangoWC](assets/shots/mango.jpg)
+
+### Feature table
 
 | | Hyprland | Niri | MangoWC |
 |---|---|---|---|
