@@ -15,13 +15,6 @@
 
 A small Quickshell shell for Wayland that runs the same config on Hyprland, Niri and MangoWC. It ships a bar, dock, launcher, control panel, notifications, wallpaper manager, desktop widgets, a custom lock screen and a settings app, with six UI languages (English, Vietnamese, Chinese, Russian, Spanish, Japanese).
 
-![Overview](assets/overview.jpg)
-
-| | |
-|---|---|
-| ![Control panel](assets/control.jpg) | ![Desktop pet](assets/pet.jpg) |
-| ![Teal wallpaper theme](assets/teal.jpg) | ![Fastfetch widget on a forest wallpaper](assets/forest.jpg) |
-
 ## Install
 
 One command. It opens a small terminal installer: language, desktop, extras, packages, then it installs everything.
@@ -52,14 +45,7 @@ Flags: `-y` runs without the interface, `--dry-run` shows what would happen, `--
 | <img height="24" alt="Void Linux" src="https://img.shields.io/badge/Void%20Linux-478061?style=for-the-badge&logo=voidlinux&logoColor=white"> | 🔴 Under maintenance | Not supported yet |
 | <img height="24" alt="Debian" src="https://img.shields.io/badge/Debian-A81D33?style=for-the-badge&logo=debian&logoColor=white"> <img height="24" alt="Ubuntu" src="https://img.shields.io/badge/Ubuntu-E95420?style=for-the-badge&logo=ubuntu&logoColor=white"> <img height="24" alt="openSUSE" src="https://img.shields.io/badge/openSUSE-73BA25?style=for-the-badge&logo=opensuse&logoColor=white"> <img height="24" alt="NixOS" src="https://img.shields.io/badge/NixOS-5277C3?style=for-the-badge&logo=nixos&logoColor=white"> <img height="24" alt="Alpine" src="https://img.shields.io/badge/Alpine-0D597F?style=for-the-badge&logo=alpinelinux&logoColor=white"> | 🔴 Under maintenance | Not supported yet |
 
-### Arch and Arch-based
-
-CachyOS, Arch, EndeavourOS, Manjaro and Artix. Screenshots are from CachyOS.
-
-| | |
-|---|---|
-| ![Hyprland with fastfetch](assets/shots/hypr-1.jpg) | ![Hyprland with lyrics and player](assets/shots/hypr-2.jpg) |
-| ![Hyprland with the music island](assets/shots/hypr-3.jpg) | ![Niri overview](assets/shots/niri.jpg) |
+### Arch Linux
 
 `install.sh` does everything. To install the packages by hand:
 
@@ -67,6 +53,26 @@ CachyOS, Arch, EndeavourOS, Manjaro and Artix. Screenshots are from CachyOS.
 sudo pacman -S --needed quickshell qt6-5compat qt6-svg qt6-multimedia python python-pillow curl pipewire wireplumber libpulse networkmanager bluez util-linux brightnessctl power-profiles-daemon grim slurp wl-clipboard wf-recorder wlr-randr fastfetch cava ttf-jetbrains-mono-nerd cliphist satty libnotify zenity
 paru -S --needed wlopm wtype noto-fonts-cjk tesseract tesseract-data-eng xdg-utils
 ```
+
+### Arch-based (CachyOS, EndeavourOS, Manjaro)
+
+Same installer and same packages as Arch. Screenshots are from CachyOS.
+
+| | |
+|---|---|
+| ![Hyprland with fastfetch](assets/shots/hypr-1.jpg) | ![Niri with lyrics and player](assets/shots/niri-2.jpg) |
+| ![Niri with the music island](assets/shots/niri-3.jpg) | ![MangoWC](assets/shots/mango.jpg) |
+
+### Artix
+
+Same installer and same packages as Arch (runit, no systemd needed). Screenshots are from Artix.
+
+![Overview](assets/overview.jpg)
+
+| | |
+|---|---|
+| ![Control panel](assets/control.jpg) | ![Desktop pet](assets/pet.jpg) |
+| ![Teal wallpaper theme](assets/teal.jpg) | ![Fastfetch widget on a forest wallpaper](assets/forest.jpg) |
 
 ### Fedora
 
@@ -103,13 +109,17 @@ Then run `./install.sh --no-deps`. Fedora package names change between releases.
 
 The most tested target. Full blur, shadows and rounded corners.
 
-![Hyprland](assets/shots/hypr-2.jpg)
+| | |
+|---|---|
+| ![Hyprland on CachyOS](assets/shots/hypr-1.jpg) | ![Hyprland on Fedora](assets/shots/fedora-1.jpg) |
 
 ### Niri
 
 Scrolling columns, with the shell's bar and widgets on the overview.
 
-![Niri](assets/shots/niri.jpg)
+| | |
+|---|---|
+| ![Niri](assets/shots/niri-2.jpg) | ![Niri overview](assets/shots/niri-1.jpg) |
 
 ### MangoWC
 
