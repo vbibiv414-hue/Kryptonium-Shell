@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/banner-ascii.svg" alt="Kryptonium" width="100%"></p>
+<p align="center"><img src="assets/banner.svg" alt="Kryptonium" width="100%"></p>
 
 <p align="center">
 <img height="26" alt="HYPRLAND" src="https://img.shields.io/badge/-HYPRLAND-2c3a44?style=for-the-badge&logo=hyprland&logoColor=white&labelColor=1e2a32">
@@ -31,7 +31,7 @@ cd Kryptonium-Shell
 ./install.sh
 ```
 
-Then start it with `qs -c kryptonium`. The installer copies `kryptonium/` to `~/.config/quickshell/kryptonium`, moves any previous install to a `.bak` folder, and prints the autostart line for each compositor when it finishes. You need one of Hyprland, Niri or MangoWC.
+Then start it with `kryptonium` (a small wrapper for `qs -c kryptonium`; it also takes `kryptonium ipc call launcher toggle`). The installer copies `kryptonium/` to `~/.config/quickshell/kryptonium`, adds the `kryptonium` command to `/usr/local/bin`, moves any previous install to a `.bak` folder, and prints the autostart line for each compositor when it finishes. You need one of Hyprland, Niri or MangoWC.
 
 Flags: `-y` runs without the interface, `--dry-run` shows what would happen, `--no-deps` copies files only, `--sddm` also installs the login theme.
 

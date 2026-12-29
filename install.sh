@@ -225,7 +225,9 @@ pkgs_task() {
 files_task() {
     if [ "$dry" -eq 1 ]; then echo "+ copy $here/kryptonium to $dst"; sleep 0.3; return 0; fi
     if [ -d "$dst" ]; then mv "$dst" "$dst.bak.$(date +%s)"; echo "previous install moved to $dst.bak.*"; fi
-    mkdir -p "$dst" && cp -r "$here/kryptonium/." "$dst/" && echo "installed: $dst"
+    mkdir -p "$dst" && cp -r "$here/kryptonium/." "$dst/" && echo "installed: $dst" || return 1
+    printf '#!/bin/sh\nexec qs -c kryptonium "$@"\n' >"$here/.kr-bin" && { sudo install -Dm755 "$here/.kr-bin" /usr/local/bin/kryptonium || install -Dm755 "$here/.kr-bin" "$HOME/.local/bin/kryptonium"; }
+    rm -f "$here/.kr-bin"; echo "command: kryptonium"
 }
 sddm_task() {
     if [ "$dry" -eq 1 ]; then echo "+ sh $here/sddm/install.sh"; sleep 0.3; else sh "$here/sddm/install.sh"; fi
@@ -290,15 +292,15 @@ snippets() {
     for w in "${wm_names[@]}"; do
         [ "${WMON[$w]}" = 1 ] || continue
         case "$w" in
-            Hyprland) P "   Hyprland   exec-once = qs -c kryptonium   ${D}(lua: hl.exec_cmd(\"qs -c kryptonium\"))${R}" ;;
-            niri) P "   niri       spawn-at-startup \"qs\" \"-c\" \"kryptonium\"" ;;
-            mango) P "   mango      exec_once=qs -c kryptonium" ;;
+            Hyprland) P "   Hyprland   exec-once = kryptonium   ${D}(lua: hl.exec_cmd(\"kryptonium\"))${R}" ;;
+            niri) P "   niri       spawn-at-startup \"kryptonium\"" ;;
+            mango) P "   mango      exec-once=kryptonium   ${D}(older builds: put it in ~/.config/mango/autostart.sh)${R}" ;;
         esac
     done
 }
 step_done() {
     local n i act=()
-    ITEMS=("$(t "Start it now")"); act=(start); NOTES=("qs -c kryptonium")
+    ITEMS=("$(t "Start it now")"); act=(start); NOTES=("kryptonium")
     [ "$EX_SDDM" -eq 1 ] && { ITEMS+=("$(t "Restart now")"); act+=(reboot); NOTES+=(""); }
     ITEMS+=("$(t Later)"); act+=(later); NOTES+=("")
     SEL=0; n=${#ITEMS[@]}
@@ -317,7 +319,7 @@ step_done() {
             q|esc) return 0 ;;
             enter)
                 case "${act[$SEL]}" in
-                    start) cleanup; setsid -f qs -c kryptonium >/dev/null 2>&1; echo "started"; return 0 ;;
+                    start) cleanup; setsid -f kryptonium >/dev/null 2>&1; echo "started"; return 0 ;;
                     reboot) cleanup; sudo reboot; return 0 ;;
                     *) return 0 ;;
                 esac ;;
@@ -330,7 +332,7 @@ if [ "$tty" -eq 0 ]; then
     [ "$NEED_OK" -eq 0 ] && { echo "missing packages and no AUR helper: ${MISSING_NAMES[*]}"; exit 1; }
     build_tasks
     run_tasks || { tail -n 15 "$LOG"; echo "failed, log: $LOG"; exit 1; }
-    echo "start it with: qs -c kryptonium"
+    echo "start it with: kryptonium"
     exit 0
 fi
 
