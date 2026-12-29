@@ -1,13 +1,15 @@
 #!/bin/sh
 set -e
 [ "$(id -u)" -eq 0 ] || exec sudo sh "$0" "$@"
-src="$(cd "$(dirname "$0")" && pwd)/kryptonium-saturn"
-dst=/usr/share/sddm/themes/kryptonium-saturn
+name="${1:-kryptonium-saturn}"
+src="$(cd "$(dirname "$0")" && pwd)/$name"
+dst=/usr/share/sddm/themes/$name
 [ -f "$src/Main.qml" ] || { echo "missing $src/Main.qml"; exit 1; }
 rm -rf "$dst"
 mkdir -p /usr/share/sddm/themes /etc/sddm.conf.d
 cp -r "$src" "$dst"
-printf '[Theme]\nCurrent=kryptonium-saturn\n' > /etc/sddm.conf.d/10-kryptonium-saturn.conf
+rm -f /etc/sddm.conf.d/10-kryptonium-saturn.conf
+printf '[Theme]\nCurrent=%s\n' "$name" > /etc/sddm.conf.d/10-kryptonium.conf
 if [ -f /etc/sddm.conf ] && grep -q '^ *Current=' /etc/sddm.conf; then
     echo "warning: /etc/sddm.conf sets Current= and overrides this theme, edit or remove that line"
 fi

@@ -1,0 +1,9 @@
+[SddmGreeterTheme]
+Name=Kryptonium Mono
+Description=Black and white login screen with a stacked clock and hold to power off
+Author=Kryptonium
+Version=1.0
+Type=sddm-theme
+MainScript=Main.qml
+ConfigFile=theme.conf
+QtVersion=6
