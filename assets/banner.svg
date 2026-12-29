@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="260" viewBox="0 0 1200 260">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1620"/>
+      <stop offset="1" stop-color="#1b2433"/>
+    </linearGradient>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7fd6e8"/>
+      <stop offset="1" stop-color="#3f9db4"/>
+    </linearGradient>
+    <radialGradient id="planet" cx="0.35" cy="0.3" r="0.9">
+      <stop offset="0" stop-color="#f3d9a4"/>
+      <stop offset="0.55" stop-color="#c99a5b"/>
+      <stop offset="1" stop-color="#7a5632"/>
+    </radialGradient>
+    <clipPath id="front"><rect x="0" y="130" width="400" height="200"/></clipPath>
+    <clipPath id="back"><rect x="0" y="0" width="400" height="130"/></clipPath>
+  </defs>
+  <rect width="1200" height="260" rx="22" fill="url(#bg)"/>
+  <g fill="#ffffff" opacity="0.55">
+    <circle cx="520" cy="40" r="1.4"/><circle cx="640" cy="210" r="1.2"/><circle cx="760" cy="60" r="1.6"/>
+    <circle cx="880" cy="30" r="1.1"/><circle cx="560" cy="120" r="1"/><circle cx="700" cy="150" r="1.3"/>
+    <circle cx="330" cy="30" r="1.2"/><circle cx="420" cy="225" r="1.4"/><circle cx="960" cy="230" r="1.2"/>
+  </g>
+  <g transform="translate(60,36)">
+    <rect width="188" height="188" rx="14" fill="url(#tile)"/>
+    <rect x="5" y="5" width="178" height="178" rx="10" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="2"/>
+    <text x="16" y="38" font-family="Georgia, serif" font-size="26" font-weight="700" fill="#0d1620">36</text>
+    <text x="172" y="36" text-anchor="end" font-family="Georgia, serif" font-size="15" fill="#0d1620" fill-opacity="0.75">83.798</text>
+    <text x="94" y="124" text-anchor="middle" font-family="Georgia, serif" font-size="92" font-weight="700" fill="#0d1620">Kr</text>
+    <text x="94" y="166" text-anchor="middle" font-family="Georgia, serif" font-size="22" fill="#0d1620" fill-opacity="0.85">Krypton</text>
+  </g>
+  <text x="300" y="130" font-family="Georgia, serif" font-size="76" font-weight="700" fill="#eaf3f7" letter-spacing="2">Kryptonium</text>
+  <text x="304" y="176" font-family="Georgia, serif" font-size="25" fill="#9fb4c2">A small Quickshell shell for Hyprland, Niri and MangoWC</text>
+  <g transform="translate(910,22) rotate(-18 130 108)">
+    <g clip-path="url(#back)" transform="translate(0,0)">
+      <ellipse cx="130" cy="108" rx="125" ry="30" fill="none" stroke="#e2c58f" stroke-width="12" stroke-opacity="0.9"/>
+      <ellipse cx="130" cy="108" rx="100" ry="22" fill="none" stroke="#b99764" stroke-width="7" stroke-opacity="0.8"/>
+    </g>
+    <circle cx="130" cy="108" r="62" fill="url(#planet)"/>
+    <path d="M70 92 Q130 80 190 92" stroke="#a87c48" stroke-opacity="0.5" stroke-width="6" fill="none"/>
+    <path d="M69 118 Q130 130 191 118" stroke="#8a6238" stroke-opacity="0.45" stroke-width="5" fill="none"/>
+    <g clip-path="url(#front)">
+      <ellipse cx="130" cy="108" rx="125" ry="30" fill="none" stroke="#e2c58f" stroke-width="12"/>
+      <ellipse cx="130" cy="108" rx="100" ry="22" fill="none" stroke="#b99764" stroke-width="7"/>
+    </g>
+  </g>
+</svg>

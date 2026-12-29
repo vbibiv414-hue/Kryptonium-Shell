@@ -1,4 +1,17 @@
-# Kryptonium
+<p align="center"><img src="assets/banner.svg" alt="Kryptonium" width="100%"></p>
+
+<p align="center">
+<img height="26" alt="HYPRLAND" src="https://img.shields.io/badge/-HYPRLAND-2c3a44?style=for-the-badge&logo=hyprland&logoColor=white&labelColor=1e2a32">
+<img height="26" alt="NIRI" src="https://img.shields.io/badge/-NIRI-2c3a44?style=for-the-badge&logo=niri&logoColor=white&labelColor=1e2a32">
+<img height="26" alt="MANGOWC" src="https://img.shields.io/badge/-MANGOWC-2c3a44?style=for-the-badge&logo=wayland&logoColor=white&labelColor=1e2a32">
+</p>
+
+<p align="center">
+<img height="26" alt="last-commit" src="https://img.shields.io/github/last-commit/vbibiv414-hue/Kryptonium-Shell?style=for-the-badge&logo=git&logoColor=white&labelColor=1e2a32&color=2c3a44">
+<img height="26" alt="stars" src="https://img.shields.io/github/stars/vbibiv414-hue/Kryptonium-Shell?style=for-the-badge&logo=github&logoColor=white&labelColor=1e2a32&color=2c3a44">
+<img height="26" alt="repo-size" src="https://img.shields.io/github/repo-size/vbibiv414-hue/Kryptonium-Shell?style=for-the-badge&logo=github&logoColor=white&labelColor=1e2a32&color=2c3a44">
+<img height="26" alt="license" src="https://img.shields.io/github/license/vbibiv414-hue/Kryptonium-Shell?style=for-the-badge&logo=opensourceinitiative&logoColor=white&labelColor=1e2a32&color=2c3a44">
+</p>
 
 A small Quickshell shell for Wayland that runs the same config on Hyprland, Niri and MangoWC. It ships a bar, dock, launcher, control panel, notifications, wallpaper manager, desktop widgets, a custom lock screen and a settings app, with six UI languages (English, Vietnamese, Chinese, Russian, Spanish, Japanese).
 
@@ -33,11 +46,11 @@ Flags: `-y` runs without the interface, `--dry-run` shows what would happen, `--
 
 | Distro | Status | Dependencies |
 |---|---|---|
-| Arch, CachyOS, EndeavourOS, Manjaro, Artix | Stable | Installed for you by `install.sh` (pacman, then paru or yay for the AUR) |
-| Fedora | Stable, manual | Commands below |
-| Gentoo | Unstable | Not for daily use yet |
-| Void | Unstable | Not for daily use yet |
-| Debian, Ubuntu, openSUSE, NixOS, Alpine and others | Unstable | Not for daily use yet |
+| <img height="24" alt="Arch Linux" src="https://img.shields.io/badge/Arch%20Linux-1793D1?style=for-the-badge&logo=archlinux&logoColor=white"> <img height="24" alt="CachyOS" src="https://img.shields.io/badge/CachyOS-00AA88?style=for-the-badge&logo=cachyos&logoColor=white"> <img height="24" alt="EndeavourOS" src="https://img.shields.io/badge/EndeavourOS-7F7FFF?style=for-the-badge&logo=endeavouros&logoColor=white"> <img height="24" alt="Manjaro" src="https://img.shields.io/badge/Manjaro-35BFA4?style=for-the-badge&logo=manjaro&logoColor=white"> <img height="24" alt="Artix" src="https://img.shields.io/badge/Artix-10A0CC?style=for-the-badge&logo=artixlinux&logoColor=white"> | 🟢 Stable | Installed for you by `install.sh` (pacman, then paru or yay for the AUR) |
+| <img height="24" alt="Fedora" src="https://img.shields.io/badge/Fedora-51A2DA?style=for-the-badge&logo=fedora&logoColor=white"> | 🟢 Stable, manual | Commands below |
+| <img height="24" alt="Gentoo" src="https://img.shields.io/badge/Gentoo-54487A?style=for-the-badge&logo=gentoo&logoColor=white"> | 🔴 Unstable | Not for daily use yet |
+| <img height="24" alt="Void Linux" src="https://img.shields.io/badge/Void%20Linux-478061?style=for-the-badge&logo=voidlinux&logoColor=white"> | 🔴 Unstable | Not for daily use yet |
+| <img height="24" alt="Debian" src="https://img.shields.io/badge/Debian-A81D33?style=for-the-badge&logo=debian&logoColor=white"> <img height="24" alt="Ubuntu" src="https://img.shields.io/badge/Ubuntu-E95420?style=for-the-badge&logo=ubuntu&logoColor=white"> <img height="24" alt="openSUSE" src="https://img.shields.io/badge/openSUSE-73BA25?style=for-the-badge&logo=opensuse&logoColor=white"> <img height="24" alt="NixOS" src="https://img.shields.io/badge/NixOS-5277C3?style=for-the-badge&logo=nixos&logoColor=white"> <img height="24" alt="Alpine" src="https://img.shields.io/badge/Alpine-0D597F?style=for-the-badge&logo=alpinelinux&logoColor=white"> | 🔴 Unstable | Not for daily use yet |
 
 ### Arch and Arch-based
 
