@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/banner.svg" alt="Kryptonium" width="100%"></p>
+<p align="center"><img src="assets/banner-ascii.svg" alt="Kryptonium" width="100%"></p>
 
 <p align="center">
 <img height="26" alt="HYPRLAND" src="https://img.shields.io/badge/-HYPRLAND-2c3a44?style=for-the-badge&logo=hyprland&logoColor=white&labelColor=1e2a32">

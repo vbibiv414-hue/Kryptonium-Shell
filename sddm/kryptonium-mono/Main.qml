@@ -16,10 +16,50 @@ Item {
     property color fg: dark ? "#ffffff" : "#000000"
     property color dim: dark ? "#7a7a7a" : "#8a8a8a"
     property color line: dark ? "#33ffffff" : "#33000000"
-    Behavior on bg { ColorAnimation { duration: 350 } }
-    Behavior on fg { ColorAnimation { duration: 350 } }
-    Behavior on dim { ColorAnimation { duration: 350 } }
-    Behavior on line { ColorAnimation { duration: 350 } }
+
+    property bool prevDark: true
+    property bool ripOn: false
+    property real rip: 0
+    property real ripX: 0
+    property real ripY: 0
+    readonly property real ripMax: Math.sqrt(width * width + height * height)
+
+    function pal(d, k) {
+        if (k === "bg") return d ? "#000000" : "#ffffff"
+        if (k === "fg") return d ? "#ffffff" : "#000000"
+        if (k === "dim") return d ? "#7a7a7a" : "#8a8a8a"
+        return d ? "#33ffffff" : "#33000000"
+    }
+    function c(it, k) {
+        var d = dark
+        if (ripOn) {
+            var p = it.mapToItem(root, it.width / 2, it.height / 2)
+            if (Math.sqrt((p.x - ripX) * (p.x - ripX) + (p.y - ripY) * (p.y - ripY)) >= rip) d = prevDark
+        }
+        return pal(d, k)
+    }
+    function toggleMode() {
+        if (ripOn) return
+        var p = modeBtn.mapToItem(root, modeBtn.width / 2, modeBtn.height / 2)
+        ripX = p.x
+        ripY = p.y
+        rip = 0
+        prevDark = dark
+        ripOn = true
+        dark = !dark
+        ripAnim.restart()
+        pw.forceActiveFocus()
+    }
+    NumberAnimation {
+        id: ripAnim
+        target: root
+        property: "rip"
+        from: 0
+        to: root.ripMax
+        duration: 700
+        easing.type: Easing.InOutCubic
+        onFinished: { root.ripOn = false; root.prevDark = root.dark }
+    }
 
     property string holdLabel: ""
     property real holdX: width - 60 * u
@@ -91,7 +131,16 @@ Item {
         }
     }
 
-    Rectangle { anchors.fill: parent; color: root.bg }
+    Rectangle { anchors.fill: parent; color: root.pal(root.ripOn ? root.prevDark : root.dark, "bg") }
+    Rectangle {
+        visible: root.ripOn
+        width: 2 * root.rip
+        height: width
+        radius: width / 2
+        x: root.ripX - width / 2
+        y: root.ripY - width / 2
+        color: root.pal(root.dark, "bg")
+    }
 
     Column {
         id: clock
@@ -100,18 +149,20 @@ Item {
         spacing: -64 * root.u
 
         Text {
+            id: hh
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.two(root.now.getHours())
             font.family: light.name
             font.pixelSize: 240 * root.u
-            color: root.fg
+            color: root.c(hh, "fg")
         }
         Text {
+            id: mm
             anchors.horizontalCenter: parent.horizontalCenter
             text: root.two(root.now.getMinutes())
             font.family: light.name
             font.pixelSize: 240 * root.u
-            color: root.dim
+            color: root.c(mm, "dim")
         }
         Item { width: 1; height: 120 * root.u }
         Text {
@@ -120,7 +171,7 @@ Item {
             font.family: semi.name
             font.pixelSize: 20 * root.u
             font.letterSpacing: 1 * root.u
-            color: root.dim
+            color: root.c(parent, "dim")
         }
     }
 
@@ -144,7 +195,7 @@ Item {
             radius: height / 2
             color: "transparent"
             border.width: 1
-            border.color: pw.activeFocus ? root.fg : root.line
+            border.color: root.c(parent, pw.activeFocus ? "fg" : "line")
             Behavior on border.color { ColorAnimation { duration: 200 } }
         }
         Icon {
@@ -152,7 +203,7 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             name: "lock"
             size: 20 * root.u
-            color: root.dim
+            color: root.c(parent, "dim")
         }
         TextInput {
             id: pw
@@ -161,7 +212,7 @@ Item {
             passwordCharacter: "•"
             font.family: semi.name
             font.pixelSize: 20 * root.u
-            color: root.fg
+            color: root.c(parent, "fg")
             clip: true
             enabled: !root.busy
             focus: true
@@ -176,10 +227,10 @@ Item {
             height: width
             radius: width / 2
             anchors { right: parent.right; rightMargin: 6 * root.u; verticalCenter: parent.verticalCenter }
-            color: root.fg
+            color: root.c(parent, "fg")
             opacity: pw.text === "" || root.busy ? 0.35 : 1
             Behavior on opacity { NumberAnimation { duration: 150 } }
-            Icon { anchors.centerIn: parent; name: "arrow"; size: 22 * root.u; color: root.bg }
+            Icon { anchors.centerIn: parent; name: "arrow"; size: 22 * root.u; color: root.c(parent, "bg") }
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.doLogin() }
         }
     }
@@ -190,7 +241,7 @@ Item {
         text: root.error !== "" ? root.error : keyboard.capsLock ? "Caps Lock is on" : ""
         font.family: semi.name
         font.pixelSize: 15 * root.u
-        color: root.error !== "" ? "#ff6b6b" : root.dim
+        color: root.error !== "" ? "#ff6b6b" : root.c(parent, "dim")
     }
 
     Row {
@@ -202,15 +253,15 @@ Item {
             text: userBox.currentText
             font.family: semi.name
             font.pixelSize: 16 * root.u
-            color: userHit.containsMouse ? root.fg : root.dim
+            color: root.c(parent, userHit.containsMouse ? "fg" : "dim")
             MouseArea { id: userHit; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.cycle(userBox) }
         }
-        Rectangle { width: 1; height: 16 * root.u; anchors.verticalCenter: parent.verticalCenter; color: root.line }
+        Rectangle { width: 1; height: 16 * root.u; anchors.verticalCenter: parent.verticalCenter; color: root.c(parent, "line") }
         Text {
             text: sessBox.currentText
             font.family: semi.name
             font.pixelSize: 16 * root.u
-            color: sessHit.containsMouse ? root.fg : root.dim
+            color: root.c(parent, sessHit.containsMouse ? "fg" : "dim")
             MouseArea { id: sessHit; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.cycle(sessBox) }
         }
     }
@@ -224,9 +275,9 @@ Item {
         y: root.height - height - 32 * root.u
         color: "transparent"
         border.width: 1
-        border.color: root.line
-        Icon { anchors.centerIn: parent; name: root.dark ? "moon" : "sun"; size: 20 * root.u; color: root.fg }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { root.dark = !root.dark; pw.forceActiveFocus() } }
+        border.color: root.c(parent, "line")
+        Icon { anchors.centerIn: parent; name: root.dark ? "moon" : "sun"; size: 20 * root.u; color: root.c(parent, "fg") }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleMode() }
     }
 
     Row {
@@ -247,8 +298,8 @@ Item {
                 radius: width / 2
                 color: "transparent"
                 border.width: 1
-                border.color: root.line
-                Icon { anchors.centerIn: parent; name: modelData.icon; size: 20 * root.u; color: root.fg }
+                border.color: root.c(parent, "line")
+                Icon { anchors.centerIn: parent; name: modelData.icon; size: 20 * root.u; color: root.c(parent, "fg") }
                 MouseArea {
                     anchors.fill: parent
                     cursorShape: Qt.PointingHandCursor
