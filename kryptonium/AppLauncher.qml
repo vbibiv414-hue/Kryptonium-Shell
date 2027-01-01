@@ -16,6 +16,7 @@ PanelWindow {
     property bool cascadeOn: false
     Timer { id: cascadeTimer; interval: 1000; onTriggered: root.cascadeOn = false }
     visible: showWindow
+    Region { id: blurArea; item: launcherPanel; radius: launcherPanel.radius }
     anchors.top: true
     anchors.bottom: true
     anchors.left: true
@@ -348,12 +349,11 @@ PanelWindow {
 
     Rectangle {
         anchors.fill: parent
-        color: Config.fxCfg.bloom || Config.sysBlur ? "transparent" : "#000000cc"
+        color: Config.fxCfg.bloom || Config.glassOn ? "transparent" : "#000000cc"
         opacity: Config.fxCfg.bloom ? 1 : (AppLauncherState.launcherOpen ? 1 : 0)
         Behavior on opacity { SpringAnim { token: "effectsFast" } }
 
         Bloom {
-            visible: !Config.sysBlur
             open: AppLauncherState.launcherOpen
             ox: safe.x + launcherPanel.x + launcherPanel.width / 2
             oy: safe.y + launcherPanel.y + launcherPanel.height / 2
@@ -839,6 +839,7 @@ PanelWindow {
 
     onVisibleChanged: {
         if (visible) Config.applySysBlur()
+        if (Config.niriBlur) root.BackgroundEffect.blurRegion = visible ? blurArea : null
         if (visible) {
             cascadeOn = true
             cascadeTimer.restart()

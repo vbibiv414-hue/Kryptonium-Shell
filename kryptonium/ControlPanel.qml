@@ -22,7 +22,11 @@ PanelWindow {
     signal settingsRequested()
     readonly property var notifList: Notifs.tracked
     visible: showWindow
-    onVisibleChanged: if (visible) Config.applySysBlur()
+    Region { id: blurArea; item: panel; radius: panel.radius }
+    onVisibleChanged: {
+        if (visible) Config.applySysBlur()
+        if (Config.niriBlur) root.BackgroundEffect.blurRegion = visible ? blurArea : null
+    }
     anchors.top: true
     anchors.bottom: true
     anchors.left: true
@@ -360,7 +364,6 @@ PanelWindow {
     }
 
     Bloom {
-        visible: !Config.sysBlur
         open: root.panelOpen
         ox: safe.x + panel.x + panel.width / 2
         oy: safe.y + panel.y + panel.height / 2
@@ -371,7 +374,7 @@ PanelWindow {
     Rectangle {
         anchors.fill: parent
         color: "#000000"
-        opacity: !Config.sysBlur && !Config.fxCfg.bloom && Config.ctlLayout === "center" && root.panelOpen ? 0.4 : 0
+        opacity: !Config.glassOn && !Config.fxCfg.bloom && Config.ctlLayout === "center" && root.panelOpen ? 0.4 : 0
         visible: opacity > 0.01
         Behavior on opacity { SpringAnim { token: "effectsDefault" } }
     }

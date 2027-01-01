@@ -13,7 +13,7 @@ Item {
     Behavior on p { SpringAnim { token: "spatialSlow" } }
 
     anchors.fill: parent
-    visible: p > 0.001 && Config.fxCfg.bloom
+    visible: p > 0.001 && Config.fxCfg.bloom && !Config.sysBlur
 
     readonly property real far: Math.sqrt(width * width + height * height)
     readonly property real size: Math.max(40, far * 2.1 * p)

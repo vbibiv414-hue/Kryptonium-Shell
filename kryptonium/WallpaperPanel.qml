@@ -16,7 +16,11 @@ PanelWindow {
     property bool panelOpen: false
     property bool showWindow: false
     visible: showWindow
-    onVisibleChanged: if (visible) Config.applySysBlur()
+    Region { id: blurArea; item: panel; radius: panel.radius }
+    onVisibleChanged: {
+        if (visible) Config.applySysBlur()
+        if (Config.niriBlur) root.BackgroundEffect.blurRegion = visible && !panel.skew && root.lay !== "focus" ? blurArea : null
+    }
     signal closeRequested()
     anchors.top: true
     anchors.bottom: true

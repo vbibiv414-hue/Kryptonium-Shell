@@ -32,9 +32,21 @@ Singleton {
     property alias glassBlur: adapter.glassBlur
     property alias panelOpacity: adapter.panelOpacity
     readonly property bool glassOn: barGlass && !!currentWallpaper
-    readonly property bool sysBlur: glassOn && Compositor.name === "hyprland"
+    property bool niriBlur: false
+    readonly property bool sysBlur: glassOn && (Compositor.name === "hyprland" || niriBlur)
+    onGlassOnChanged: applySysBlur()
+    Process {
+        id: niriGlass
+        command: ["sh", "-c", "d=\"$1\"; c=\"$d/config.kdl\"; [ -f \"$c\" ] || exit 1; " +
+            "printf '%s\\n' 'layer-rule {' '    match namespace=\"^quickshell-(controlpanel|wallpaperpanel|launcher)$\"' '    background-effect {' '        xray false' '    }' '}' > \"$d/kryptonium-glass.kdl\"; " +
+            "if ! grep -qF kryptonium-glass.kdl \"$c\"; then cp \"$c\" \"$c.kryptonium-glass-bak\" || exit 1; printf '\\ninclude \"kryptonium-glass.kdl\"\\n' >> \"$c\"; added=1; fi; " +
+            "niri validate >/dev/null 2>&1 || { [ \"$added\" ] && cp \"$c.kryptonium-glass-bak\" \"$c\"; : > \"$d/kryptonium-glass.kdl\"; exit 1; }",
+            "sh", root.niriDir]
+        onExited: code => root.niriBlur = code === 0
+    }
     function applySysBlur() {
-        if (sysBlur) Quickshell.execDetached(["hyprctl", "eval", "hl.layer_rule({ name = 'kryptonium-glass', match = { namespace = '^quickshell-(controlpanel|wallpaperpanel|launcher)$' }, blur = true, ignore_alpha = 0.15 })"])
+        if (glassOn && !niriBlur && Compositor.name === "niri") niriGlass.running = true
+        if (sysBlur && Compositor.name === "hyprland") Quickshell.execDetached(["hyprctl", "eval", "hl.layer_rule({ name = 'kryptonium-glass', match = { namespace = '^quickshell-(controlpanel|wallpaperpanel|launcher)$' }, blur = true, ignore_alpha = 0.15 })"])
     }
     onSysBlurChanged: applySysBlur()
     readonly property color cardS2: glassOn ? Qt.rgba(0.04, 0.06, 0.09, cardOpacity / 100 * 0.85) : s2
