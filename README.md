@@ -35,6 +35,14 @@ Then start it with `kryptonium` (a small wrapper for `qs -c kryptonium`; it also
 
 Flags: `-y` runs without the interface, `--dry-run` shows what would happen, `--no-deps` copies files only, `--sddm` also installs the login theme.
 
+## Liquid glass
+
+| ![App launcher](assets/shots/glass-launcher.jpg) | ![Control panel](assets/shots/glass-control.jpg) |
+|---|---|
+| ![Weather tab](assets/shots/glass-weather.jpg) | ![Dock menu](assets/shots/glass-dock.jpg) |
+
+Turn it on or off in Settings > Bar, under Transparency. Panels blur the windows behind them on Hyprland and on niri 26.04 or newer. On MangoWC they blur the wallpaper.
+
 ## Supported distros
 
 | Distro | Status | Dependencies |
@@ -146,6 +154,10 @@ Two Qt 6 SDDM themes. Both need SDDM 0.21 or newer.
 
 - `kryptonium-mono`: black or white, a stacked clock, and shutdown, restart and sleep that you hold down. The screen fills with the opposite color from the button, and the action runs when it is full. Let go early and it shrinks back. The moon button switches black and white, and `mode=black` or `mode=white` in its `theme.conf` sets the default.
 - `kryptonium-saturn`: a parallax Saturn background with glass panels, in dark, light and black tones. Blur needs Qt 6.5 or newer (older versions get a tinted panel).
+
+| ![kryptonium-mono](assets/shots/sddm-mono.jpg) | ![kryptonium-saturn](assets/shots/sddm-saturn.jpg) |
+|---|---|
+| `kryptonium-mono` | `kryptonium-saturn` |
 
 ```sh
 sh sddm/install.sh kryptonium-mono
