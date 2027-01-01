@@ -30,7 +30,7 @@ optional=(wlopm wtype noto-fonts-cjk tesseract tesseract-data-eng xdg-utils)
 declare -A OPT
 for p in "${optional[@]}"; do OPT[$p]=1; done
 wm_names=(Hyprland niri mango)
-declare -A WMPKG=([Hyprland]=hyprland [niri]=niri [mango]=mangowc-git)
+declare -A WMPKG=([Hyprland]=hyprland [niri]=niri [mango]=mangowm)
 declare -A WMCMD=([Hyprland]=Hyprland [niri]=niri [mango]=mango)
 declare -A WMON
 for w in "${wm_names[@]}"; do command -v "${WMCMD[$w]}" >/dev/null 2>&1 && WMON[$w]=1 || WMON[$w]=0; done
@@ -135,7 +135,7 @@ resolve() {
     [ "$is_arch" -eq 1 ] || return 0
     local list=("${required[@]}") p w
     for p in "${optional[@]}"; do [ "${OPT[$p]}" = 1 ] && list+=("$p"); done
-    for w in "${wm_names[@]}"; do [ "${WMON[$w]}" = 1 ] && list+=("${WMPKG[$w]}"); done
+    for w in "${wm_names[@]}"; do [ "${WMON[$w]}" = 1 ] && ! command -v "${WMCMD[$w]}" >/dev/null 2>&1 && list+=("${WMPKG[$w]}"); done
     [ "$EX_SDDM" -eq 1 ] && list+=(sddm)
     [ "$EX_REMBG" -eq 1 ] && list+=(python-pipx)
     for p in "${list[@]}"; do
