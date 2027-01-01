@@ -19,14 +19,13 @@ PanelWindow {
 
     readonly property bool vertical: Config.barPosition === "left" || Config.barPosition === "right"
     readonly property int pillRadius: Config.rMd
-    readonly property bool joined: (Config.barStyle === "joined" && Config.barVariant !== "solid" && Config.barVariant !== "frame" && Config.barVariant !== "noctalia" && Config.barLayout !== "triple") || Config.barFlat
+    readonly property bool joined: (Config.barStyle === "joined" && Config.barVariant !== "solid" && Config.barVariant !== "noctalia" && Config.barLayout !== "triple") || Config.barFlat
     readonly property bool solid: Config.barSolid
     readonly property real pillA: Config.pillCfg.widget >= 0 ? Config.pillCfg.widget / 100 : (solid ? 0 : 1)
     readonly property real wsA: Config.pillCfg.ws >= 0 ? Config.pillCfg.ws / 100 : (solid ? 0 : 1)
-    function pillBg(a) { return a <= 0.005 ? "transparent" : Qt.alpha(Config.s3, a) }
+    function pillBg(a) { return a <= 0.005 ? "transparent" : Qt.alpha(Qt.lighter(Config.s3, 1.55), a) }
     function pillHv(a) { return a < 0.08 ? "#26ffffff" : Qt.alpha(Config.s4, Math.min(1, a + 0.15)) }
     readonly property bool triple: Config.barLayout === "triple" && !joined
-    readonly property bool frame: Config.barVariant === "frame"
     readonly property bool noc: Config.barVariant === "noctalia"
     readonly property int edge: (Config.barFlat || solid) ? 0 : 16
     readonly property real islRadius: Config.barFlat ? 0 : (Config.barPill ? Math.round(Config.barHeight / 2) : Config.radius)
@@ -45,11 +44,10 @@ PanelWindow {
     anchors.bottom: !vertical ? Config.barPosition === "bottom" : true
     anchors.left: vertical ? Config.barPosition === "left" : true
     anchors.right: vertical ? Config.barPosition === "right" : true
-    readonly property int frameEdge: frame ? -Config.frameCfg.thick : 0
-    margins.top: Config.barPosition === "top" ? gapPx : (vertical ? frameEdge : 0)
-    margins.bottom: Config.barPosition === "bottom" ? gapPx : (vertical ? frameEdge : 0)
-    margins.left: Config.barPosition === "left" ? gapPx : (vertical ? 0 : frameEdge)
-    margins.right: Config.barPosition === "right" ? gapPx : (vertical ? 0 : frameEdge)
+    margins.top: Config.barPosition === "top" ? gapPx : 0
+    margins.bottom: Config.barPosition === "bottom" ? gapPx : 0
+    margins.left: Config.barPosition === "left" ? gapPx : 0
+    margins.right: Config.barPosition === "right" ? gapPx : 0
     implicitHeight: Config.snapPx(Math.round((Config.barHeight + 4) * s), modelData)
     implicitWidth: Config.snapPx(Math.round((Config.barHeight + 4) * s), modelData)
     color: "transparent"
@@ -107,7 +105,7 @@ PanelWindow {
             readonly property bool hasFill: k === "cpu" || k === "ram" || k === "battery" || k === "volume"
             readonly property real level: k === "cpu" ? SysStats.cpu / 100 : (k === "ram" ? SysStats.ram / 100 : (k === "battery" ? Math.max(0, SysStats.battery) / 100 : (muted ? 0 : Math.min(1, vol))))
             readonly property bool low: k === "battery" && SysStats.battery >= 0 && SysStats.battery <= 20 && !SysStats.charging
-            readonly property string iconText: k === "script" ? "\uf120" : k === "net" ? "\uf1eb" : (k === "temp" ? "\uf2c9" : (k === "battery" ? (SysStats.charging ? "\uf0e7" : "\uf240") : (k === "volume" ? (muted ? "\uf026" : "\uf028") : "")))
+            readonly property string iconName: k === "script" ? "terminal" : k === "net" ? "wifi" : k === "cpu" ? "cpu" : k === "ram" ? "memory-stick" : k === "calendar" ? "calendar" : (k === "temp" ? "thermometer" : (k === "battery" ? (SysStats.charging ? "battery-charging" : (low ? "battery-low" : "battery")) : (k === "volume" ? (muted ? "volume-x" : "volume-2") : "")))
             readonly property string labelText: k === "cpu" ? "CPU" : (k === "ram" ? "RAM" : (k === "calendar" ? Qt.formatDate(sysClock.date, "ddd") : ""))
             readonly property string valueText: {
                 if (k === "cpu") return SysStats.cpu + "%"
@@ -120,13 +118,15 @@ PanelWindow {
                 const r = SysStats.rxKbps
                 return r >= 1024 ? (r / 1024).toFixed(1) + "M" : Math.round(r) + "K"
             }
-            readonly property color inkColor: (hasFill && level > 0.5) ? Config.s2 : "#d5d6d8"
+            readonly property bool lit: k === "net" || (k === "volume" && !muted)
+            readonly property color inkColor: lit ? Config.s2 : "#e4e4e8"
 
             Layout.alignment: Qt.AlignCenter
             implicitWidth: (vertical ? Math.max(28, mwCol.implicitWidth + 10) : mwRow.implicitWidth + 20) * sz
             implicitHeight: (vertical ? mwCol.implicitHeight + 14 : 26) * sz
             radius: Math.min(width, height) / 2
-            color: Config.s4
+            color: lit ? Qt.alpha(Config.accent, 0.92) : bar.pillBg(bar.pillA)
+            Behavior on color { ColorAnimation { duration: Config.ms(160) } }
             z: dragging ? 10 : 0
             opacity: dragging ? 0.85 : 1
             transform: Translate { x: vertical ? 0 : mw.dragOff; y: vertical ? mw.dragOff : 0 }
@@ -137,15 +137,14 @@ PanelWindow {
             Component.onDestruction: SysStats.users -= 1
 
             Rectangle {
-                visible: mw.hasFill
-                radius: parent.radius
-                color: mw.low ? "#ff6b6b" : Qt.lighter(Config.accent, 1.15)
-                x: 0
-                y: vertical ? parent.height - height : 0
-                width: vertical ? parent.width : Math.max(parent.height, parent.width * mw.level)
-                height: vertical ? Math.max(parent.width, parent.height * mw.level) : parent.height
+                visible: mw.hasFill && !vertical
+                x: 14
+                y: parent.height - height - 3
+                height: 2.5
+                radius: height / 2
+                width: Math.max(4, (parent.width - 28) * mw.level)
+                color: mw.low ? "#ff6b6b" : (mw.lit ? mw.inkColor : Config.accent)
                 Behavior on width { SpringAnim { token: "spatialDefault" } }
-                Behavior on height { SpringAnim { token: "spatialDefault" } }
             }
 
             MouseArea {
@@ -160,9 +159,10 @@ PanelWindow {
                 visible: !vertical
                 scale: mw.sz
                 anchors.centerIn: parent
-                spacing: 5
-                Text { visible: mw.iconText !== ""; anchors.verticalCenter: parent.verticalCenter; text: mw.iconText; color: mw.inkColor; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13 }
-                Text { visible: mw.labelText !== ""; anchors.verticalCenter: parent.verticalCenter; text: mw.labelText; color: mw.k === "calendar" ? Config.accent : mw.inkColor; font.family: Config.fontFamily; font.pixelSize: Config.fontSize; font.bold: mw.k === "calendar" }
+                anchors.verticalCenterOffset: mw.hasFill ? -1 : 0
+                spacing: 6
+                Ico { visible: mw.iconName !== ""; anchors.verticalCenter: parent.verticalCenter; name: mw.iconName; size: 15; color: mw.low ? "#ff6b6b" : (mw.k === "calendar" ? Config.accent : mw.inkColor) }
+                Text { visible: mw.k === "calendar"; anchors.verticalCenter: parent.verticalCenter; text: mw.labelText; color: Config.accent; font.family: Config.fontFamily; font.pixelSize: Config.fontSize; font.bold: true }
                 Text { anchors.verticalCenter: parent.verticalCenter; text: mw.valueText; color: mw.inkColor; font.family: Config.fontFamily; font.pixelSize: Config.fontSize; font.bold: true }
             }
             Column {
@@ -170,9 +170,8 @@ PanelWindow {
                 visible: vertical
                 scale: mw.sz
                 anchors.centerIn: parent
-                spacing: 1
-                Text { visible: mw.iconText !== ""; anchors.horizontalCenter: parent.horizontalCenter; text: mw.iconText; color: mw.inkColor; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 }
-                Text { visible: mw.labelText !== ""; anchors.horizontalCenter: parent.horizontalCenter; text: mw.labelText; color: mw.inkColor; font.family: Config.fontFamily; font.pixelSize: Math.max(9, Config.fontSize - 3) }
+                spacing: 2
+                Ico { visible: mw.iconName !== ""; anchors.horizontalCenter: parent.horizontalCenter; name: mw.iconName; size: 15; color: mw.low ? "#ff6b6b" : mw.inkColor }
                 Text { anchors.horizontalCenter: parent.horizontalCenter; text: mw.valueText; color: mw.inkColor; font.family: Config.fontFamily; font.pixelSize: Math.max(9, Config.fontSize - 2); font.bold: true }
             }
 
@@ -449,6 +448,18 @@ PanelWindow {
         property real slideOff: appeared ? 0 : ((Config.barPosition === "top" || Config.barPosition === "left") ? -mag : mag)
         default property alias content: islGrid.data
 
+        LockGlass {
+            anchors.fill: parent
+            z: -1
+            visible: isl.glassOn
+            host: wpHost
+            force: true
+            radius: bar.islRadius
+            strengthO: 7
+            blurO: Config.glassBlur / 20
+            tintO: 0.1
+        }
+
         implicitWidth: vertical ? Math.max(Config.barHeight, islGrid.implicitWidth + 8) : islGrid.implicitWidth + 32
         implicitHeight: vertical ? islGrid.implicitHeight + 32 : Config.barHeight
         x: vertical ? (solid ? (Config.barPosition === "right" ? parent.width - width : 0) : (parent.width - width) / 2) : center ? (solid ? zoom.solidOff + (zoom.solidLen - width) / 2 : (parent.width - width) / 2) : (atStart ? (solid ? zoom.solidOff : edge) : (solid ? zoom.solidOff + zoom.solidLen - width : parent.width - width - edge))
@@ -459,7 +470,8 @@ PanelWindow {
         bottomLeftRadius: joined && (vertical ? atStart : !atStart) ? 0 : islRadius
         topRightRadius: joined && (vertical ? !atStart : atStart) ? 0 : islRadius
         bottomRightRadius: joined && atStart ? 0 : islRadius
-        color: solid ? "transparent" : Qt.alpha(Config.s2, Config.barOpacity / 100)
+        color: solid ? "transparent" : Qt.alpha(Config.s2, glassOn ? Config.barOpacity / 100 * 0.3 : Config.barOpacity / 100)
+        readonly property bool glassOn: Config.barGlass && !solid && !!Config.currentWallpaper
         border.width: (joined || solid) ? 0 : 1
         border.color: '#26ffffff'
 
@@ -550,6 +562,8 @@ PanelWindow {
         id: ib
         property string glyph: ""
         property string glyphFont: ""
+        property string icon: ""
+        property int icoSize: 16
         property color glyphColor: '#d5d6d8'
         property int glyphSize: 16
         property bool hovered: false
@@ -568,7 +582,15 @@ PanelWindow {
             NumberAnimation { target: ib; property: "bScale"; to: 0.86; duration: Config.ms(110); easing.type: Easing.BezierSpline; easing.bezierCurve: Config.curIn }
             NumberAnimation { target: ib; property: "bScale"; to: 1.0; duration: Config.ms(260); easing.type: Easing.BezierSpline; easing.bezierCurve: Config.curSpring }
         }
+        Ico {
+            visible: ib.icon !== ""
+            anchors.centerIn: parent
+            name: ib.icon
+            size: ib.icoSize
+            color: ib.glyphColor
+        }
         Text {
+            visible: ib.icon === ""
             anchors.centerIn: parent
             text: ib.glyph
             color: ib.glyphColor
@@ -611,6 +633,28 @@ PanelWindow {
         height: bar.height / bar.s
         scale: bar.s
         transformOrigin: Item.TopLeft
+        Item {
+            id: wpHost
+            readonly property real winX: bar.vertical ? (Config.barPosition === "left" ? bar.margins.left : bar.screen.width - bar.width - bar.margins.right) : bar.margins.left
+            readonly property real winY: bar.vertical ? bar.margins.top : (Config.barPosition === "top" ? bar.margins.top : bar.screen.height - bar.height - bar.margins.bottom)
+            x: -winX
+            y: -winY
+            width: bar.screen.width
+            height: bar.screen.height
+            visible: false
+            property alias bgTex: wpTex
+            Image {
+                id: wpImg
+                anchors.fill: parent
+                source: Config.barGlass && Config.currentWallpaper ? "file://" + Config.currentWallpaper : ""
+                fillMode: Image.PreserveAspectCrop
+                asynchronous: true
+                cache: false
+                sourceSize: Qt.size(bar.screen.width / 2, bar.screen.height / 2)
+                onStatusChanged: if (status === Image.Ready) wpTex.scheduleUpdate()
+            }
+            ShaderEffectSource { id: wpTex; sourceItem: wpImg; live: false; visible: false; width: wpHost.width; height: wpHost.height }
+        }
         readonly property real zLen: bar.vertical ? height : width
         readonly property real solidMin: (bar.vertical ? startIsland.height + endIsland.height + (bar.triple ? centerIsland.height : 0) : startIsland.width + endIsland.width + (bar.triple ? centerIsland.width : 0)) + 12
         readonly property real solidLen: Math.min(zLen, Math.max(solidMin, zLen * Config.solidEff.len / 100))
@@ -624,14 +668,25 @@ PanelWindow {
             y: vertical ? zoom.solidOff : (Config.barPosition === "bottom" ? parent.height - Config.barHeight : 0)
             width: vertical ? Config.barHeight : zoom.solidLen
             height: vertical ? zoom.solidLen : Config.barHeight
-            readonly property real rr: bar.frame ? 0 : (bar.noc ? Math.round(Config.barHeight / 2) : Config.radius)
+            readonly property real rr: (bar.noc ? Math.round(Config.barHeight / 2) : Config.radius)
             transform: Scale {
                 origin.x: solidBg.width / 2
                 origin.y: solidBg.height / 2
                 xScale: vertical ? 1 : bar.growP
                 yScale: vertical ? bar.growP : 1
             }
-            color: Qt.alpha(Config.s2, Config.barOpacity / 100)
+            color: Qt.alpha(Config.s2, Config.glassOn ? Config.barOpacity / 100 * 0.3 : Config.barOpacity / 100)
+            LockGlass {
+                anchors.fill: parent
+                z: -1
+                visible: Config.glassOn
+                host: wpHost
+                force: true
+                radius: solidBg.rr
+                strengthO: 7
+                blurO: Config.glassBlur / 20
+                tintO: 0.1
+            }
             border.width: floatAll ? 1 : 0
             border.color: "#26ffffff"
             topLeftRadius: (floatAll || Config.barPosition === "bottom" || Config.barPosition === "right") ? rr : 0
@@ -660,16 +715,16 @@ PanelWindow {
                 }
                 IconButton {
                     Layout.alignment: Qt.AlignCenter
-                    glyph: "\udb83\ude09"
+                    icon: "image"
                     glyphColor: '#d5d6d8'
-                    glyphSize: 14
+                    icoSize: 16
                     onClicked: bar.wallpaperRequested()
                 }
                 IconButton {
                     Layout.alignment: Qt.AlignCenter
-                    glyph: "\u2699"
+                    icon: "settings"
                     glyphColor: '#d5d6d8'
-                    glyphSize: 16
+                    icoSize: 16
                     onClicked: bar.settingsToggled()
                 }
             }
@@ -680,11 +735,11 @@ PanelWindow {
                 hoverable: true
                 pad: vertical ? 8 : 12
                 gap: 6
-                Text {
+                Ico {
                     Layout.alignment: Qt.AlignCenter
-                    text: "\u2601"
+                    name: "cloud-sun"
                     color: '#c9cacb'
-                    font.pixelSize: 14
+                    size: 16
                 }
                 Text {
                     Layout.alignment: Qt.AlignCenter
@@ -838,11 +893,11 @@ PanelWindow {
                 hoverable: true
                 pad: vertical ? 8 : 12
                 gap: 6
-                Text {
+                Ico {
                     Layout.alignment: Qt.AlignCenter
-                    text: "\u2601"
+                    name: "cloud-sun"
                     color: '#c9cacb'
-                    font.pixelSize: 14
+                    size: 16
                 }
                 Text {
                     Layout.alignment: Qt.AlignCenter
@@ -862,21 +917,21 @@ PanelWindow {
                 readonly property var player: Mpris.players.values[0]
                 IconButton {
                     Layout.alignment: Qt.AlignCenter
-                    glyph: "\uf048"
-                    glyphSize: 12
+                    icon: "skip-back"
+                    icoSize: 14
                     onClicked: { if (parent.parent.player) parent.parent.player.previous() }
                 }
                 IconButton {
                     Layout.alignment: Qt.AlignCenter
-                    glyph: parent.parent.player && parent.parent.player.isPlaying ? "\uf04c" : "\uf04b"
+                    icon: parent.parent.player && parent.parent.player.isPlaying ? "pause" : "play"
                     glyphColor: Config.accent
-                    glyphSize: 13
+                    icoSize: 15
                     onClicked: { if (parent.parent.player) parent.parent.player.togglePlaying() }
                 }
                 IconButton {
                     Layout.alignment: Qt.AlignCenter
-                    glyph: "\uf051"
-                    glyphSize: 12
+                    icon: "skip-forward"
+                    icoSize: 14
                     onClicked: { if (parent.parent.player) parent.parent.player.next() }
                 }
                 Text {

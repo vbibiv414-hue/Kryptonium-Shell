@@ -526,7 +526,7 @@ Scope {
                 transformOrigin: Item.TopLeft
                 scale: root.musicK
                 radius: Config.rXl
-                color: Qt.alpha(Config.s1, 0.92)
+                color: Qt.alpha(Config.s1, Config.glassOn ? 0.5 : 0.92)
                 border.width: 1
                 border.color: Qt.alpha("white", 0.07)
                 opacity: left.show ? 1 : 0

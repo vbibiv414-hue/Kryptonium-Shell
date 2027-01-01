@@ -119,13 +119,12 @@ Item {
                         opacity: ent.isHead ? 0 : (rowMa.pressed ? 0.1 : (rowMa.containsMouse && !ent.sel ? 0.05 : 0))
                         Behavior on opacity { SpringAnim { token: "effectsFast" } }
                     }
-                    Text {
+                    Ico {
                         visible: !ent.isHead
-                        x: ent.modelData.sub ? 28 : 20; width: 32; height: rail.rowH
-                        horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-                        text: ent.isHead ? "" : ent.modelData.icon
+                        x: (ent.modelData.sub ? 28 : 20) + (32 - size) / 2; y: (rail.rowH - size) / 2
+                        name: ent.isHead ? "" : ent.modelData.icon
                         color: ent.sel ? Config.accent : "#9a9aa6"
-                        font.pixelSize: 17
+                        size: 19
                         Behavior on color { CAnim {} }
                     }
                     Text {

@@ -12,7 +12,7 @@ Item {
     required property var cp
 
     readonly property color ink: Config.s2
-    readonly property color cardBg: Config.s3
+    readonly property color cardBg: Config.cardS3
     readonly property string nf: "JetBrainsMono Nerd Font"
     property string tab: "notifs"
     property string uptime: "..."
@@ -80,7 +80,7 @@ Item {
             Rectangle {
                 Layout.preferredWidth: 36; Layout.preferredHeight: 36; radius: 18
                 color: Config.accent
-                Text { anchors.centerIn: parent; text: Distro.glyph; font.family: dash.nf; font.pixelSize: 18; color: dash.ink }
+                Ico { anchors.centerIn: parent; name: Distro.glyph; size: 18; color: dash.ink }
             }
             Text {
                 text: "Up " + dash.uptime
@@ -102,7 +102,7 @@ Item {
                     scale: hbMa.pressed ? 0.9 : 1
                     Behavior on color { ColorAnimation { duration: Config.ms(140) } }
                     Behavior on scale { SpringAnim { token: "ctlTile" } }
-                    Text { anchors.centerIn: parent; text: hb.modelData.icon; font.family: dash.nf; font.pixelSize: 13; color: "white" }
+                    Ico { anchors.centerIn: parent; name: hb.modelData.icon; size: 13; color: "white" }
                     MouseArea {
                         id: hbMa; anchors.fill: parent; hoverEnabled: true
                         onClicked: {
@@ -149,7 +149,7 @@ Item {
                         x: 8; anchors.verticalCenter: parent.verticalCenter
                         width: 42; height: 42; radius: 21
                         color: bt.lit ? Qt.rgba(0, 0, 0, 0.14) : Config.s5
-                        Text { anchors.centerIn: parent; text: bt.modelData.icon; font.family: dash.nf; font.pixelSize: 16; color: bt.lit ? dash.ink : "white" }
+                        Ico { anchors.centerIn: parent; name: bt.modelData.icon; size: 16; color: bt.lit ? dash.ink : "white" }
                         MouseArea {
                             anchors.fill: parent
                             onClicked: bt.modelData.key === "network" ? dash.cp.toggleWifiRadio() : dash.cp.toggleBluetooth()
@@ -198,10 +198,10 @@ Item {
                     Row {
                         anchors.centerIn: parent
                         spacing: 8
-                        Text {
+                        Ico {
                             anchors.verticalCenter: parent.verticalCenter
-                            text: st.lit ? st.modelData.icon : st.modelData.off
-                            font.family: dash.nf; font.pixelSize: 15; color: st.lit ? dash.ink : "white"
+                            name: st.lit ? st.modelData.icon : st.modelData.off
+                            size: 15; color: st.lit ? dash.ink : "white"
                         }
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
@@ -266,7 +266,7 @@ Item {
                     Row {
                         anchors.centerIn: parent
                         spacing: 8
-                        Text { anchors.verticalCenter: parent.verticalCenter; text: xt.modelData.icon; font.family: dash.nf; font.pixelSize: 14; color: xt.lit ? dash.ink : "white" }
+                        Ico { anchors.verticalCenter: parent.verticalCenter; name: xt.modelData.icon; size: 14; color: xt.lit ? dash.ink : "white" }
                         Text { anchors.verticalCenter: parent.verticalCenter; text: I18n.tr(xt.modelData.title); font.family: Config.fontFamily; font.pixelSize: 11; font.bold: true; color: xt.lit ? dash.ink : "white" }
                     }
                     MouseArea {
@@ -301,7 +301,7 @@ Item {
                         anchors.centerIn: parent
                         anchors.verticalCenterOffset: -2
                         spacing: 6
-                        Text { text: tb.modelData.icon; font.family: dash.nf; font.pixelSize: 12; color: tb.on ? Config.accent : "#8f8f99"; anchors.verticalCenter: parent.verticalCenter }
+                        Ico { name: tb.modelData.icon; size: 12; color: tb.on ? Config.accent : "#8f8f99"; anchors.verticalCenter: parent.verticalCenter }
                         Text { text: tb.modelData.label; font.family: Config.fontFamily; font.pixelSize: 12; font.bold: tb.on; color: tb.on ? Config.accent : "#8f8f99"; anchors.verticalCenter: parent.verticalCenter }
                     }
                     Rectangle {
@@ -406,7 +406,7 @@ Item {
                             text: ar.node && ar.node.audio ? Math.round(ar.node.audio.volume * 100) + "%" : "--"
                             font.family: Config.fontFamily; font.pixelSize: 10; color: "#8f8f99"
                         }
-                        Text { x: 14; y: 30; text: ar.modelData.icon; font.family: dash.nf; font.pixelSize: 14; color: Config.accent }
+                        Ico { x: 14; y: 30; name: ar.modelData.icon; size: 14; color: Config.accent }
                         Slider {
                             id: sl
                             x: 40; y: 26; width: parent.width - 54; height: 24

@@ -33,7 +33,7 @@ Item {
         id: btnComp
         Item {
             WShape { anchors.fill: parent; kind: "pill"; slot: "button"; color: bma.containsMouse ? Config.s5 : Config.s3 }
-            Text { anchors.centerIn: parent; text: "\uf120"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 28; color: Config.accent }
+            Ico { anchors.centerIn: parent; name: "\uf120"; size: 28; color: Config.accent }
             MouseArea { id: bma; anchors.fill: parent; hoverEnabled: true; onClicked: ScriptWidget.runClick() }
         }
     }
@@ -246,7 +246,7 @@ Item {
                         x: parent.width / 2 - 14; y: -44
                         width: 28; height: 28; radius: 14
                         color: rotMa.pressed ? "white" : Config.accent
-                        Text { anchors.centerIn: parent; text: "\uf01e"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13; color: Config.s2 }
+                        Ico { anchors.centerIn: parent; name: "\uf01e"; size: 13; color: Config.s2 }
                         MouseArea {
                             id: rotMa
                             anchors.fill: parent
@@ -353,7 +353,7 @@ Item {
                                 id: tabRow
                                 anchors.centerIn: parent
                                 spacing: 8
-                                Text { text: tab.modelData.icon; color: tab.open ? Config.s2 : "#c8c8d0"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 15; anchors.verticalCenter: parent.verticalCenter }
+                                Ico { name: tab.modelData.icon; color: tab.open ? Config.s2 : "#c8c8d0"; size: 15; anchors.verticalCenter: parent.verticalCenter }
                                 Text { text: tab.modelData.name; color: tab.open ? Config.s2 : "#c8c8d0"; font.family: Config.fontFamily; font.pixelSize: 13; font.bold: tab.open; anchors.verticalCenter: parent.verticalCenter }
                             }
                             MouseArea { id: tabMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: picker.cat = tab.open ? -1 : tab.index }
@@ -407,7 +407,7 @@ Item {
                                 Column {
                                     anchors.centerIn: parent
                                     spacing: 6
-                                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: tile.modelData.icon; color: Config.accent; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 20 }
+                                    Ico { anchors.horizontalCenter: parent.horizontalCenter; name: tile.modelData.icon; color: Config.accent; size: 20 }
                                     Text { anchors.horizontalCenter: parent.horizontalCenter; width: tile.width - 10; horizontalAlignment: Text.AlignHCenter; elide: Text.ElideRight; text: tile.modelData.label; color: "#c8c8d0"; font.family: Config.fontFamily; font.pixelSize: 12 }
                                 }
                                 MouseArea { id: tileMa; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: canvasWin.addWidget(tile.modelData.type) }

@@ -18,13 +18,13 @@ Item {
             color: Config.accent
             Behavior on width { enabled: !ma.pressed; NumberAnimation { duration: Config.ms(120) } }
         }
-        Text {
+        Ico {
             x: 14
             anchors.verticalCenter: parent.verticalCenter
-            text: s.glyph
+            name: s.glyph
             color: "white"
-            font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: 14
+            
+            size: 14
         }
     }
     MouseArea {

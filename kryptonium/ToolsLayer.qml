@@ -246,7 +246,7 @@ Scope {
                                 readonly property bool on: win.pins.indexOf(modelData.text) >= 0
                                 visible: on || rowMa.containsMouse || pinMa.containsMouse || delMa.containsMouse
                                 color: pinMa.containsMouse ? Config.s4 : "transparent"
-                                Text { anchors.centerIn: parent; text: "\uf08d"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: pin.on ? Config.accent : "#8a8a95" }
+                                Ico { anchors.centerIn: parent; name: "\uf08d"; size: 12; color: pin.on ? Config.accent : "#8a8a95" }
                                 MouseArea { id: pinMa; anchors.fill: parent; hoverEnabled: true; onClicked: win.togglePin(modelData) }
                             }
                             Text {

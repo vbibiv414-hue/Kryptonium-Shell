@@ -24,12 +24,12 @@ Item {
         Row {
             anchors.centerIn: parent
             spacing: 6
-            Text {
+            Ico {
                 anchors.verticalCenter: parent.verticalCenter
-                text: b.glyph
+                name: b.glyph
                 color: ma.containsMouse ? Config.accent : b.tint
-                font.family: "JetBrainsMono Nerd Font"
-                font.pixelSize: b.glyphSize
+                
+                size: b.glyphSize
             }
             Text {
                 id: lab

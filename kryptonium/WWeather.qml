@@ -22,5 +22,5 @@ Item {
     }
     WShape { slot: "weather"; anchors.centerIn: parent; width: w.s; height: w.s; visible: w.ov; kind: "pill"; color: WTheme.surface }
     Text { x: w.ov ? (w.width - width) / 2 : w.width * 0.5; y: w.ov ? w.height * 0.52 : w.height * 0.14; font.family: Config.fontFamily; text: Weather.tempText.replace("C", ""); color: WTheme.text; font.pixelSize: w.s * 0.2; font.bold: true }
-    Text { x: w.ov ? (w.width - width) / 2 : w.width * 0.14; y: w.ov ? w.height * 0.2 : w.height * 0.5; font.family: WTheme.iconFont; text: w.icon(Weather.code); color: WTheme.fill; font.pixelSize: w.s * 0.3 }
+    Ico { x: w.ov ? (w.width - width) / 2 : w.width * 0.14; y: w.ov ? w.height * 0.2 : w.height * 0.5; name: w.icon(Weather.code); color: WTheme.fill; size: w.s * 0.3 }
 }

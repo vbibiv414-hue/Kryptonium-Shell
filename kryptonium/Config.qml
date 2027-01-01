@@ -27,6 +27,19 @@ Singleton {
     property alias barStyle: adapter.barStyle
     property alias barHeight: adapter.barHeight
     property alias barOpacity: adapter.barOpacity
+    property alias barGlass: adapter.barGlass
+    property alias cardOpacity: adapter.cardOpacity
+    property alias glassBlur: adapter.glassBlur
+    property alias panelOpacity: adapter.panelOpacity
+    readonly property bool glassOn: barGlass && !!currentWallpaper
+    readonly property bool sysBlur: glassOn && Compositor.name === "hyprland"
+    function applySysBlur() {
+        if (sysBlur) Quickshell.execDetached(["hyprctl", "eval", "hl.layer_rule({ name = 'kryptonium-glass', match = { namespace = '^quickshell-(controlpanel|wallpaperpanel|launcher)$' }, blur = true, ignore_alpha = 0.15 })"])
+    }
+    onSysBlurChanged: applySysBlur()
+    readonly property color cardS2: glassOn ? Qt.rgba(0.04, 0.06, 0.09, cardOpacity / 100 * 0.85) : s2
+    readonly property color cardS3: glassOn ? Qt.rgba(0.04, 0.06, 0.09, cardOpacity / 100) : s3
+    readonly property color cardS4: glassOn ? Qt.rgba(0.04, 0.06, 0.09, Math.min(1, cardOpacity / 100 + 0.15)) : s4
 
     property alias showWorkspaces: adapter.showWorkspaces
     property alias showWeather: adapter.showWeather
@@ -84,6 +97,10 @@ Singleton {
             property string barPosition: "top"
             property string barStyle: "split"
             property int barOpacity: 76
+            property bool barGlass: true
+            property int cardOpacity: 40
+            property int glassBlur: 50
+            property int panelOpacity: 55
 
             property bool showWorkspaces: true
             property bool showWeather: true
@@ -168,7 +185,6 @@ Singleton {
     property var screens: ({})
 
     property string launcherPos: "top"
-    property bool panelFlare: true
     property string launcherLayout: "island"
     property var launcherPins: []
     function setLauncherLayout(v) { launcherLayout = v; saveTimer.restart() }
@@ -213,7 +229,7 @@ Singleton {
     property string wallpaperAnim: "cascade"
     property int wallpaperWheel: 4
     readonly property bool barFlat: barVariant === "flat"
-    readonly property bool barSolid: barVariant === "solid" || barVariant === "noctalia" || barVariant === "frame"
+    readonly property bool barSolid: barVariant === "solid" || barVariant === "noctalia"
     property var notifCfg: ({ toasts: true, pos: "top-right", timeout: 6, max: 4, dnd: false, body: true, actions: true })
     property var islandCfg: ({ openOn: "hover", delay: 120, grow: true, style: "black", opacity: 1, top: 6, border: true, flash: true, peek: true, weatherCompact: true, weatherRow: true, btns: ["launcher", "wallpaper", "weather", "control", "settings", "lock"] })
     readonly property bool dyn: barVariant === "dynamic"
@@ -246,7 +262,7 @@ Singleton {
     }
     function setNotif(k, v) { const c = Object.assign({}, notifCfg); c[k] = v; notifCfg = c; saveTimer.restart() }
     property var fxCfg: ({ bloom: true, shimmer: true, cascade: true, lift: true, ripple: true, spot: true })
-    property var dockCfg: ({ style: "pill", magnify: true, strength: 70, dots: true, attach: true, reveal: "expand" })
+    property var dockCfg: ({ style: "pill", magnify: true, strength: 70, dots: true, reveal: "expand" })
     property var dockReserve: ({})
     function setDockReserve(n, v) {
         if ((dockReserve[n] || 0) === v) return
@@ -264,9 +280,9 @@ Singleton {
     }
     function edgeInset(side, name) {
         if (barVariant === "dynamic") return 0
-        const bt = frameOn ? (barThick[name + "#w"] !== undefined ? barThick[name + "#w"] : barHeight + 4) : (barThick[name] !== undefined ? barThick[name] : barHeight)
-        if (barPosition === side) return bt + (barVariant === "frame" ? 0 : barGap)
-        return frameOn ? frameCfg.thick : 0
+        const bt = barThick[name] !== undefined ? barThick[name] : barHeight
+        if (barPosition === side) return bt + barGap
+        return 0
     }
     function inset(side, name) {
         return edgeInset(side, name) + (dockPosition === side ? (dockReserve[name] || 0) : 0)
@@ -381,10 +397,7 @@ Singleton {
     function springQs(t) { return springK(t) / 79.4 }
     function springQd(t) { return 2 * springZ(t) * Math.sqrt(springK(t)) / 75.4 * 0.93 }
     function setAnimLevel(v) { animLevel = v; saveTimer.restart() }
-    readonly property bool frameOn: barVariant === "frame"
-    property var frameCfg: ({ thick: 8, round: 22 })
-    function setFrame(k, v) { const c = Object.assign({}, frameCfg); c[k] = v; frameCfg = c; saveTimer.restart() }
-    readonly property var solidEff: barVariant === "frame" ? ({ len: 100, pos: 50, gap: 0 }) : (barVariant === "noctalia" ? nocCfg : solidCfg)
+    readonly property var solidEff: barVariant === "noctalia" ? nocCfg : solidCfg
     function setSolidEff(k, v) { if (barVariant === "noctalia") setNoc(k, v); else setSolid(k, v) }
     property var barThick: ({})
     function setBarThick(n, v) {
@@ -404,7 +417,7 @@ Singleton {
         saveTimer.restart()
     }
     function setControlLayout(v) { controlLayout = v; saveTimer.restart() }
-    readonly property var presetKeys: ["accent", "radius", "fontFamily", "fontSize", "barHeight", "barPosition", "barStyle", "barOpacity", "showWorkspaces", "showWeather", "showMedia", "showTray", "showCava", "showDate", "useWallpaperColors", "paletteScheme", "dockAutoHide", "dockEnabled", "dockPosition", "dockIconSize", "clock24", "desktopWidgets", "launcherPos", "launcherLayout", "controlPos", "wallpaperPos", "barVariant", "barLayout", "barRightClick", "solidCfg", "nocCfg", "barWidgets", "barMini", "frameCfg", "wsCfg", "introCfg", "fxCfg", "styleCfg", "dockCfg", "notifCfg", "islandCfg", "liveCfg", "controlLayout", "controlHover", "barPopouts", "wallpaperLayout", "wallpaperWheel", "wallpaperAnim", "wallpaperRealBlur", "lockCfg", "backdropCfg", "themeMode", "pillCfg", "animLevel", "settingsLayout"]
+    readonly property var presetKeys: ["accent", "radius", "fontFamily", "fontSize", "barHeight", "barPosition", "barStyle", "barOpacity", "barGlass", "cardOpacity", "glassBlur", "panelOpacity", "showWorkspaces", "showWeather", "showMedia", "showTray", "showCava", "showDate", "useWallpaperColors", "paletteScheme", "dockAutoHide", "dockEnabled", "dockPosition", "dockIconSize", "clock24", "desktopWidgets", "launcherPos", "launcherLayout", "controlPos", "wallpaperPos", "barVariant", "barLayout", "barRightClick", "solidCfg", "nocCfg", "barWidgets", "barMini", "wsCfg", "introCfg", "fxCfg", "styleCfg", "dockCfg", "notifCfg", "islandCfg", "liveCfg", "controlLayout", "controlHover", "barPopouts", "wallpaperLayout", "wallpaperWheel", "wallpaperAnim", "wallpaperRealBlur", "lockCfg", "backdropCfg", "themeMode", "pillCfg", "animLevel", "settingsLayout"]
     function capture() {
         const o = {}
         for (const k of presetKeys) { const v = root[k]; if (v !== undefined) o[k] = JSON.parse(JSON.stringify(v)) }
@@ -686,7 +699,6 @@ Singleton {
             nocCfg: nocCfg,
             barWidgets: barWidgets,
             barMini: barMini,
-            frameCfg: frameCfg,
             wsCfg: wsCfg,
             introCfg: introCfg,
             fxCfg: fxCfg,
@@ -729,7 +741,9 @@ Singleton {
     }
 
     Component.onCompleted: {
+        if (barVariant === "frame") barVariant = "island"
         checkBackdropRule()
+        Qt.callLater(applySysBlur)
         try {
             const raw = file.text()
             if (!raw) { firstRunDefaults(); return }
@@ -752,7 +766,6 @@ Singleton {
                 const add = barMini.filter(m => have.indexOf(m.k) < 0)
                 barMini = keep.concat(add)
             }
-            if (d.frameCfg) frameCfg = Object.assign({}, frameCfg, d.frameCfg)
             if (d.notifCfg) notifCfg = Object.assign({}, notifCfg, d.notifCfg)
             if (d.islandCfg) islandCfg = Object.assign({}, islandCfg, d.islandCfg)
             if (d.liveCfg) liveCfg = Object.assign({}, liveCfg, d.liveCfg)

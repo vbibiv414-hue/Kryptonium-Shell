@@ -69,7 +69,6 @@ ShellRoot {
         id: welcome
         onSettingsRequested: settingsOpen = true
     }
-    FrameLayer {}
 
     ControlPanel {
         ControlHotspot { panel: controlPanel }

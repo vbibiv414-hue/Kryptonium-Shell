@@ -197,9 +197,10 @@ PanelWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     text: Weather.icon(Weather.code) + " " + Weather.tempText
                     color: Config.accent
-                    font.family: "JetBrainsMono Nerd Font"
+                    
                     font.pixelSize: 12
-                }
+ font.family: "JetBrainsMono Nerd Font"
+}
             }
         }
 
@@ -296,13 +297,13 @@ PanelWindow {
                 x: 18; y: 78
                 width: parent.width - 36
                 height: 30
-                Text {
+                Ico {
                     id: wIcon
                     anchors.verticalCenter: parent.verticalCenter
-                    text: Weather.icon(Weather.code)
+                    name: Weather.icon(Weather.code)
                     color: Config.accent
-                    font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 22
+                    
+                    size: 22
                 }
                 Text {
                     id: wTemp
@@ -535,12 +536,12 @@ PanelWindow {
                         scale: tma.pressed ? 0.94 : 1
                         Behavior on color { ColorAnimation { duration: Config.ms(140) } }
                         Behavior on scale { SpringAnim { token: "spatialFast" } }
-                        Text {
+                        Ico {
                             anchors.centerIn: parent
-                            text: tile.modelData.g
+                            name: tile.modelData.g
                             color: tile.modelData.on ? "#101014" : "white"
-                            font.family: "JetBrainsMono Nerd Font"
-                            font.pixelSize: 17
+                            
+                            size: 17
                         }
                         MouseArea {
                             id: tma

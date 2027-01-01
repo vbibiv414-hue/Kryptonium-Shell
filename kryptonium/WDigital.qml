@@ -11,7 +11,7 @@ Item {
         radius: Math.min(26, w.s * 0.24)
         DepthSheen {}
         DepthShadow { level: 2 }
-        color: Qt.alpha(Config.s1, 0.94)
+        color: Qt.alpha(Config.s1, Config.glassOn ? 0.5 : 0.94)
         border.width: 1
         border.color: Qt.rgba(1, 1, 1, 0.06)
     }

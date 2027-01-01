@@ -281,7 +281,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         width: 40; height: 40; radius: 20
                         color: Qt.rgba(1, 1, 1, pa.containsMouse ? 0.3 : 0.18)
-                        Text { anchors.centerIn: parent; text: ph.pl && ph.pl.isPlaying ? "\uf04c" : "\uf04b"; color: "white"; font.family: ph.nf; font.pixelSize: 14 }
+                        Ico { anchors.centerIn: parent; name: ph.pl && ph.pl.isPlaying ? "\uf04c" : "\uf04b"; color: "white"; size: 14 }
                         MouseArea { id: pa; anchors.fill: parent; hoverEnabled: true; enabled: !ph.host.editing; onClicked: if (ph.pl) ph.pl.togglePlaying() }
                     }
                 }
@@ -474,7 +474,7 @@ Item {
                     color: ga.containsMouse ? Qt.lighter(host.acc, 1.15) : host.acc
                     scale: ga.pressed ? 0.92 : 1
                     Behavior on scale { SpringAnim { token: "spatialFast" } }
-                    Text { anchors.centerIn: parent; text: host.busyNow ? "\uf110" : "\uf061"; color: "#101014"; font.family: ph.nf; font.pixelSize: 18 }
+                    Ico { anchors.centerIn: parent; name: host.busyNow ? "\uf110" : "\uf061"; color: "#101014"; size: 18 }
                     MouseArea { id: ga; anchors.fill: parent; hoverEnabled: true; enabled: !host.preview; onClicked: Lock.submit() }
                 }
             }

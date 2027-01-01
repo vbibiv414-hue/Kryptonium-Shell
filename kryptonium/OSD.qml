@@ -200,7 +200,7 @@ done
             width: Math.max(1, 56 + (fullW - 56) * rv)
             height: Math.max(1, 34 + 26 * rv)
             radius: height / 2
-            color: Qt.alpha(Config.s2, 0.941)
+            color: Qt.alpha(Config.s2, Config.glassOn ? 0.55 : 0.941)
             border.width: 1
             border.color: Qt.rgba(1, 1, 1, 0.1)
             opacity: Math.min(1, rv * 5)

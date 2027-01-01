@@ -65,7 +65,7 @@ FloatingWindow {
         appearance: "theme color accent font palette radius dark light animations lite off performance clock 24 hour 12 time",
         bar: "bar position height opacity pill transparency island solid float surround layout popouts right click widgets workspace",
         widgets: "shapes shape corners radius round icon badge cookie squircle flower heart accent widgets clock battery volume cpu ram network temperature calendar tray cava media",
-        dock: "dock icons size position autohide pill magnify running attach frame expand reveal slide",
+        dock: "dock icons size position autohide pill magnify running expand reveal slide",
         layout: "layout launcher control panel wallpaper position hover style",
         display: "display screens monitor resolution refresh rate arrangement main scale dock size bar size auto-fit",
         templates: "templates presets themes",
@@ -90,37 +90,37 @@ FloatingWindow {
     }
     readonly property var navShown: navList.filter(n => pageMatch(navQuery, n))
     readonly property var subList: [
-        { icon: "\u2699", label: I18n.tr("Appearance"), page: "appearance" },
-        { icon: "\u223F", label: I18n.tr("Motion"), page: "motion" },
-        { icon: "\u2630", label: I18n.tr("Components"), page: "components" },
-        { icon: "\u25D0", label: I18n.tr("Templates"), page: "templates" },
-        { icon: "\u25A8", label: I18n.tr("Wallpaper"), page: "wallpaper" },
-        { icon: "\u26BF", label: I18n.tr("Lock screen"), page: "lock" },
-        { icon: "\u25AC", label: I18n.tr("Bar"), page: "bar" },
-        { icon: "\u25A3", label: I18n.tr("Widgets"), page: "widgets" },
-        { icon: "\u25A1", label: I18n.tr("Dock"), page: "dock" },
-        { icon: "\u25A4", label: I18n.tr("Layout"), page: "layout" },
-        { icon: "\u25F0", label: I18n.tr("Hot corners"), page: "corners" },
-        { icon: "\u25AD", label: I18n.tr("Display"), page: "display" },
-        { icon: "\u2638", label: I18n.tr("Compositor"), page: "compositor" },
-        { icon: "\u2726", label: I18n.tr("Effects"), page: "effects" },
-        { icon: "\u2692", label: I18n.tr("Tools"), page: "tools" },
-        { icon: "\u2318", label: I18n.tr("Keybinds"), page: "keybinds" },
-        { icon: "\u2196", label: I18n.tr("Cursor"), page: "cursor" },
-        { icon: "\u25B8", label: I18n.tr("Terminal"), page: "terminal" },
-        { icon: "\u2328", label: I18n.tr("Fastfetch"), page: "fastfetch" }
+        { icon: "paintbrush", label: I18n.tr("Appearance"), page: "appearance" },
+        { icon: "activity", label: I18n.tr("Motion"), page: "motion" },
+        { icon: "layout-grid", label: I18n.tr("Components"), page: "components" },
+        { icon: "layers", label: I18n.tr("Templates"), page: "templates" },
+        { icon: "image", label: I18n.tr("Wallpaper"), page: "wallpaper" },
+        { icon: "lock", label: I18n.tr("Lock screen"), page: "lock" },
+        { icon: "panel-top", label: I18n.tr("Bar"), page: "bar" },
+        { icon: "shapes", label: I18n.tr("Widgets"), page: "widgets" },
+        { icon: "panel-bottom", label: I18n.tr("Dock"), page: "dock" },
+        { icon: "layout-template", label: I18n.tr("Layout"), page: "layout" },
+        { icon: "square-dashed", label: I18n.tr("Hot corners"), page: "corners" },
+        { icon: "monitor", label: I18n.tr("Display"), page: "display" },
+        { icon: "app-window", label: I18n.tr("Compositor"), page: "compositor" },
+        { icon: "sparkles", label: I18n.tr("Effects"), page: "effects" },
+        { icon: "wrench", label: I18n.tr("Tools"), page: "tools" },
+        { icon: "command", label: I18n.tr("Keybinds"), page: "keybinds" },
+        { icon: "mouse-pointer-2", label: I18n.tr("Cursor"), page: "cursor" },
+        { icon: "terminal", label: I18n.tr("Terminal"), page: "terminal" },
+        { icon: "cpu", label: I18n.tr("Fastfetch"), page: "fastfetch" }
     ]
     readonly property var navList: [
-        { icon: "\u2302", label: I18n.tr("Home"), page: "home" },
-        { icon: "\u2736", label: I18n.tr("Presets"), page: "presets" },
-        { icon: "\u2699", label: I18n.tr("Style"), page: "g_style" },
-        { icon: "\u25A8", label: I18n.tr("Wallpaper"), page: "g_wall" },
-        { icon: "\u25AC", label: I18n.tr("Bar"), page: "g_bar" },
-        { icon: "\u25A1", label: I18n.tr("Dock"), page: "g_dock" },
-        { icon: "\u25AD", label: I18n.tr("Display"), page: "g_display" },
-        { icon: "\u2709", label: I18n.tr("Notifications"), page: "notifs" },
-        { icon: "\u2692", label: I18n.tr("Tools"), page: "g_tools" },
-        { icon: "\u24D8", label: I18n.tr("About"), page: "about" }
+        { icon: "house", label: I18n.tr("Home"), page: "home" },
+        { icon: "wand-sparkles", label: I18n.tr("Presets"), page: "presets" },
+        { icon: "paintbrush", label: I18n.tr("Style"), page: "g_style" },
+        { icon: "image", label: I18n.tr("Wallpaper"), page: "g_wall" },
+        { icon: "panel-top", label: I18n.tr("Bar"), page: "g_bar" },
+        { icon: "panel-bottom", label: I18n.tr("Dock"), page: "g_dock" },
+        { icon: "monitor", label: I18n.tr("Display"), page: "g_display" },
+        { icon: "bell", label: I18n.tr("Notifications"), page: "notifs" },
+        { icon: "wrench", label: I18n.tr("Tools"), page: "g_tools" },
+        { icon: "info", label: I18n.tr("About"), page: "about" }
     ]
     readonly property string host: hostFile.text().trim()
     property bool blink: true
@@ -875,13 +875,13 @@ FloatingWindow {
             anchors.leftMargin: nav.compact ? 0 : (nav.sub ? 30 : 14)
             anchors.rightMargin: nav.compact ? 0 : 10
             spacing: nav.compact ? 0 : 12
-            Text {
-                text: nav.icon
+            Ico {
+                name: nav.icon
                 color: nav.on ? Config.accent : "#8a8a95"
-                font.pixelSize: nav.sub ? 13 : 15
+                size: nav.sub ? 15 : 18
                 Layout.preferredWidth: 18
                 Layout.fillWidth: nav.compact
-                horizontalAlignment: Text.AlignHCenter
+                Layout.alignment: Qt.AlignVCenter | (nav.compact ? Qt.AlignHCenter : Qt.AlignLeft)
             }
             Text { visible: !nav.compact; font.family: Config.fontFamily; text: nav.label; elide: Text.ElideRight; color: nav.on ? "white" : (nav.sub ? "#9a9aa6" : "#b8b8c2"); font.pixelSize: nav.sub ? 12 : 13; font.bold: nav.on && !nav.sub; Layout.fillWidth: true }
             Text { visible: !nav.compact && !nav.sub && root.groups[nav.page] !== undefined; text: root.openGroup === nav.page ? "\u25BE" : "\u25B8"; color: "#8a8a95"; font.pixelSize: 12 }
@@ -1017,7 +1017,7 @@ FloatingWindow {
                                 id: tpRow
                                 anchors.centerIn: parent
                                 spacing: 7
-                                Text { text: tp.modelData.icon; color: tp.on ? Config.s2 : "#8a8a95"; font.pixelSize: 13; anchors.verticalCenter: parent.verticalCenter }
+                                Ico { name: tp.modelData.icon; color: tp.on ? Config.s2 : "#8a8a95"; size: 15; anchors.verticalCenter: parent.verticalCenter }
                                 Text { text: tp.modelData.label; color: tp.on ? Config.s2 : "#c8c8d0"; font.family: Config.fontFamily; font.pixelSize: 12; font.bold: tp.on; anchors.verticalCenter: parent.verticalCenter }
                             }
                             MouseArea { id: tpMa; anchors.fill: parent; hoverEnabled: true; onClicked: root.navGo(tp.modelData.page) }
@@ -1166,12 +1166,12 @@ FloatingWindow {
                         color: Config.s3
                         border.width: serpSearch.activeFocus ? 1 : 0
                         border.color: Config.accent
-                        Text {
+                        Ico {
                             x: 12
                             anchors.verticalCenter: parent.verticalCenter
-                            text: "\uf002"
-                            font.family: "JetBrainsMono Nerd Font"
-                            font.pixelSize: 12
+                            name: "\uf002"
+                            
+                            size: 12
                             color: "#7a7a85"
                         }
                         TextField {
@@ -1740,7 +1740,6 @@ FloatingWindow {
                                 { value: "island",   label: I18n.tr("Islands"),  kind: "bar-island" },
                                 { value: "solid",    label: I18n.tr("Solid"),    kind: "bar-solid" },
                                 { value: "noctalia", label: I18n.tr("Float"), kind: "bar-noctalia" },
-                                { value: "frame",    label: I18n.tr("Surround"), kind: "bar-frame" },
                                 { value: "rail",     label: I18n.tr("Side rail"), kind: "bar-rail" },
                                 { value: "dynamic",  label: I18n.tr("Dynamic Island"), kind: "bar-dynamic" }
                             ]
@@ -1849,7 +1848,7 @@ FloatingWindow {
                         }
                     }
                     Card {
-                        visible: Config.barSolid && Config.barVariant !== "frame"
+                        visible: Config.barSolid
                         SettingRow { label: I18n.tr("Length") }
                         SliderControl {
                             value: Config.solidEff.len; from: 20; to: 100; unit: "%"
@@ -1873,26 +1872,34 @@ FloatingWindow {
                             onEdited: v => Config.setSolidEff("gap", v)
                         }
                     }
-                    Card {
-                        visible: Config.barVariant === "frame"
-                        SettingRow { label: I18n.tr("Surround thickness") }
-                        SliderControl {
-                            value: Config.frameCfg.thick; from: 4; to: 24; unit: " px"
-                            onEdited: v => Config.setFrame("thick", v)
-                        }
-                        Divider {}
-                        SettingRow { label: I18n.tr("Inner corner radius") }
-                        SliderControl {
-                            value: Config.frameCfg.round; from: 0; to: 48; unit: " px"
-                            onEdited: v => Config.setFrame("round", v)
-                        }
-                    }
                     Text { text: I18n.tr("TRANSPARENCY"); color: Config.accent; font.family: Config.fontFamily; font.pixelSize: 11; font.bold: true; font.letterSpacing: 1.2; Layout.topMargin: 6 }
                     Card {
                         SettingRow { label: I18n.tr("Bar opacity") }
                         SliderControl {
                             value: Config.barOpacity; from: 30; to: 100; unit: "%"
                             onEdited: v => Config.barOpacity = v
+                        }
+                        SettingRow {
+                            label: I18n.tr("Liquid glass")
+                            SettingSwitch { checked: Config.barGlass; onToggled: Config.barGlass = checked }
+                        }
+                        SettingRow { visible: Config.barGlass; label: I18n.tr("Glass blur") }
+                        SliderControl {
+                            visible: Config.barGlass
+                            value: Config.glassBlur; from: 0; to: 100; unit: "%"
+                            onEdited: v => Config.glassBlur = v
+                        }
+                        SettingRow { visible: Config.barGlass; label: I18n.tr("Panel opacity") }
+                        SliderControl {
+                            visible: Config.barGlass
+                            value: Config.panelOpacity; from: 20; to: 100; unit: "%"
+                            onEdited: v => Config.panelOpacity = v
+                        }
+                        SettingRow { visible: Config.barGlass; label: I18n.tr("Card opacity") }
+                        SliderControl {
+                            visible: Config.barGlass
+                            value: Config.cardOpacity; from: 0; to: 100; unit: "%"
+                            onEdited: v => Config.cardOpacity = v
                         }
                         Divider {}
                         SettingRow { label: I18n.tr("Pill opacity") }
@@ -2235,13 +2242,6 @@ FloatingWindow {
                             options: ["Expand", "Slide"]
                             value: Config.dockCfg.reveal === "slide" ? "Slide" : "Expand"
                             onEdited: v => Config.setDock("reveal", v.toLowerCase())
-                        }
-                        Divider { visible: Config.frameOn }
-                        SettingRow { visible: Config.frameOn; label: I18n.tr("Attach to frame") }
-                        SettingSwitch {
-                            visible: Config.frameOn
-                            checked: Config.dockCfg.attach
-                            onToggled: Config.setDock("attach", checked)
                         }
                     }
                     Text { text: I18n.tr("STYLE"); color: Config.accent; font.family: Config.fontFamily; font.pixelSize: 11; font.bold: true; font.letterSpacing: 1.2; Layout.topMargin: 6 }

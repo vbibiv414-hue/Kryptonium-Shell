@@ -72,6 +72,7 @@ Item {
         Row {
             anchors.horizontalCenter: parent.horizontalCenter
             spacing: w.height * 0.045
+            scale: Math.min(1, parent.width / implicitWidth)
             Repeater {
                 model: [ "prev", "back", "play", "fwd", "next" ]
                 delegate: Rectangle {

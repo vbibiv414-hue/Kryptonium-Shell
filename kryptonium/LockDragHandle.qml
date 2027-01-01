@@ -24,7 +24,7 @@ Item {
             x: parent.width / 2 - 14; y: -48
             width: 28; height: 28; radius: 14
             color: host.liveRotId === h.key ? "white" : host.acc
-            Text { anchors.centerIn: parent; text: "\uf01e"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13; color: Config.s2 }
+            Ico { anchors.centerIn: parent; name: "\uf01e"; size: 13; color: Config.s2 }
         }
         Rectangle {
             x: 8; y: -10

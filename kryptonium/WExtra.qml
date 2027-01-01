@@ -85,11 +85,11 @@ Item {
         Column {
             anchors.centerIn: parent
             spacing: pill.width * 0.06
-            Text {
+            Ico {
                 anchors.horizontalCenter: parent.horizontalCenter
-                font.family: WTheme.iconFont
-                text: w.kind === "battery" ? (w.batCharging ? "\uf0e7" : "\uf240") : (w.muted ? "\uf026" : "\uf028")
-                font.pixelSize: pill.width * 0.3
+                
+                name: w.kind === "battery" ? (w.batCharging ? "\uf0e7" : "\uf240") : (w.muted ? "\uf026" : "\uf028")
+                size: pill.width * 0.3
                 color: pill.shown > 0.62 ? WTheme.ink : WTheme.text
             }
             Text {
@@ -117,7 +117,7 @@ Item {
             height: width
             radius: width / 2
             color: WTheme.fill
-            Text { anchors.centerIn: parent; font.family: WTheme.iconFont; text: "\uf1eb"; font.pixelSize: parent.width * 0.5; color: WTheme.ink }
+            Ico { anchors.centerIn: parent; name: "\uf1eb"; size: parent.width * 0.5; color: WTheme.ink }
         }
         Column {
             anchors.left: netBadge.right

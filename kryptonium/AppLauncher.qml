@@ -10,6 +10,7 @@ PanelWindow {
     id: root
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
     WlrLayershell.layer: WlrLayer.Overlay
+    WlrLayershell.namespace: "quickshell-launcher"
     property bool showWindow: false
     property bool windowReady: false
     property bool cascadeOn: false
@@ -347,11 +348,12 @@ PanelWindow {
 
     Rectangle {
         anchors.fill: parent
-        color: Config.fxCfg.bloom ? "transparent" : "#000000cc"
+        color: Config.fxCfg.bloom || Config.sysBlur ? "transparent" : "#000000cc"
         opacity: Config.fxCfg.bloom ? 1 : (AppLauncherState.launcherOpen ? 1 : 0)
         Behavior on opacity { SpringAnim { token: "effectsFast" } }
 
         Bloom {
+            visible: !Config.sysBlur
             open: AppLauncherState.launcherOpen
             ox: safe.x + launcherPanel.x + launcherPanel.width / 2
             oy: safe.y + launcherPanel.y + launcherPanel.height / 2
@@ -371,64 +373,18 @@ PanelWindow {
         y: root.insT
         width: parent.width - root.insL - root.insR
         height: parent.height - root.insT - root.insB
-    Item {
-        id: flareL
-        readonly property real s: Math.round(Math.min(Config.rLg, launcherPanel.height))
-        readonly property bool isTop: launcherPanel.va === "top"
-        visible: launcherPanel.flare && s >= 1
-        width: s
-        height: s
-        clip: true
-        x: launcherPanel.x - s
-        y: isTop ? launcherPanel.y : launcherPanel.y + launcherPanel.height - s
-        Rectangle {
-            x: -flareL.s * 2
-            y: flareL.isTop ? flareL.s - flareL.s * 2 : -flareL.s * 2
-            width: flareL.s * 4
-            height: flareL.s * 4
-            radius: flareL.s * 2
-            color: "transparent"
-            border.width: flareL.s
-            border.color: Qt.alpha(Config.s2, Config.barOpacity / 100)
-        }
-    }
-    Item {
-        id: flareR
-        readonly property real s: flareL.s
-        readonly property bool isTop: flareL.isTop
-        visible: flareL.visible
-        width: s
-        height: s
-        clip: true
-        x: launcherPanel.x + launcherPanel.width
-        y: flareL.y
-        Rectangle {
-            x: flareR.s - flareR.s * 2
-            y: flareR.isTop ? flareR.s - flareR.s * 2 : -flareR.s * 2
-            width: flareR.s * 4
-            height: flareR.s * 4
-            radius: flareR.s * 2
-            color: "transparent"
-            border.width: flareR.s
-            border.color: Qt.alpha(Config.s2, Config.barOpacity / 100)
-        }
-    }
     Rectangle {
         id: launcherPanel
+        WpGlass { radius: launcherPanel.radius }
         readonly property string pos: root.lay === "list" ? "bottom" : (root.lay === "grid" ? "center" : Config.launcherPos)
         x: Config.posX(pos, parent.width, width, 20)
         readonly property string va: Config.vAlign(pos)
-        readonly property bool flare: Config.frameOn && Config.panelFlare && (va === "top" || va === "bottom")
-        y: Config.posY(pos, parent.height, height, flare ? 0 : (va === "top" ? 4 : 12))
+        y: Config.posY(pos, parent.height, height, va === "top" ? 4 : 12)
         width: root.expanded ? Math.round((root.lay === "list" ? 580 : (root.lay === "grid" ? 760 : 460)) * Config.launcherScale / 100) : 130
         height: root.expanded ? (root.lay === "list" ? Math.min(parent.height - 100, 110 + Math.min(8, Math.max(1, root.extras.length + root.filteredApps.length)) * 56) : (root.lay === "grid" ? Math.min(parent.height - 120, 560) : 480)) : 36
         radius: root.lay === "island" ? Config.rMd : Config.rXl
-        topLeftRadius: flare && va === "top" ? 0 : radius
-        topRightRadius: flare && va === "top" ? 0 : radius
-        bottomLeftRadius: flare && va === "bottom" ? 0 : radius
-        bottomRightRadius: flare && va === "bottom" ? 0 : radius
-        color: flare ? Qt.alpha(Config.s2, Config.barOpacity / 100) : Qt.alpha(Config.s1, 0.902)
-        border.width: flare ? 0 : 1
+        color: Qt.alpha(Config.s1, Config.barGlass && Config.currentWallpaper ? Config.panelOpacity / 100 : 0.902)
+        border.width: 1
         border.color: '#26ffffff'
         clip: true
 
@@ -456,6 +412,7 @@ PanelWindow {
                 text: AppLauncherState.searchText
                 onTextChanged: { AppLauncherState.searchText = text; root.selIdx = 0 }
                 color: '#cdcdcd'
+                placeholderTextColor: "#8e8e9b"
                 font.pixelSize: 16
                 background: Rectangle {
                     radius: 10
@@ -510,12 +467,12 @@ PanelWindow {
                         height: exRow.modelData.thumb ? 38 : 32
                         radius: exRow.modelData.thumb ? 9 : 16
                         color: exRow.sel ? Config.accent : Config.s4
-                        Text {
+                        Ico {
                             visible: !exRow.modelData.thumb
                             anchors.centerIn: parent
-                            text: exRow.modelData.icon
-                            font.family: "JetBrainsMono Nerd Font"
-                            font.pixelSize: 14
+                            name: exRow.modelData.icon
+                            
+                            size: 14
                             color: exRow.sel ? Config.s2 : "#d5d6d8"
                         }
                     }
@@ -881,6 +838,7 @@ PanelWindow {
     }
 
     onVisibleChanged: {
+        if (visible) Config.applySysBlur()
         if (visible) {
             cascadeOn = true
             cascadeTimer.restart()

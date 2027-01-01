@@ -11,8 +11,8 @@ Item {
     required property var cp
 
     readonly property string nf: "JetBrainsMono Nerd Font"
-    readonly property color card: Config.s3
-    readonly property color cardHi: Config.s4
+    readonly property color card: Config.cardS3
+    readonly property color cardHi: Config.cardS4
     readonly property var player: Mpris.players.values[0]
     property string uptime: "..."
     property bool statsOn: false
@@ -95,11 +95,11 @@ Item {
                         Layout.preferredWidth: 34
                         Layout.preferredHeight: 34
                         radius: 17
-                        color: hbMa.containsMouse ? cc.cardHi : Config.s2
+                        color: hbMa.containsMouse ? cc.cardHi : Config.cardS2
                         scale: hbMa.pressed ? 0.9 : 1
                         Behavior on color { ColorAnimation { duration: Config.ms(120) } }
                         Behavior on scale { SpringAnim { token: "ctlTile" } }
-                        Text { anchors.centerIn: parent; text: hb.modelData.icon; font.family: cc.nf; font.pixelSize: 13; color: "white" }
+                        Ico { anchors.centerIn: parent; name: hb.modelData.icon; size: 13; color: "white" }
                         MouseArea {
                             id: hbMa
                             anchors.fill: parent
@@ -175,14 +175,14 @@ Item {
                                 Layout.preferredWidth: big ? 38 : 30
                                 Layout.preferredHeight: big ? 38 : 30
                                 radius: width / 2
-                                color: big ? Config.accent : (mbMa.containsMouse ? cc.cardHi : Config.s2)
+                                color: big ? Config.accent : (mbMa.containsMouse ? cc.cardHi : Config.cardS2)
                                 scale: mbMa.pressed ? 0.9 : 1
                                 Behavior on scale { SpringAnim { token: "ctlTile" } }
-                                Text {
+                                Ico {
                                     anchors.centerIn: parent
-                                    text: mb.modelData.a === "play" ? (cc.player && cc.player.isPlaying ? "\uf04c" : "\uf04b") : mb.modelData.i
-                                    font.family: cc.nf
-                                    font.pixelSize: mb.big ? 14 : 11
+                                    name: mb.modelData.a === "play" ? (cc.player && cc.player.isPlaying ? "\uf04c" : "\uf04b") : mb.modelData.i
+                                    
+                                    size: mb.big ? 14 : 11
                                     color: mb.big ? Config.s2 : "white"
                                 }
                                 MouseArea {
@@ -210,7 +210,7 @@ Item {
                 Column {
                     anchors.centerIn: parent
                     spacing: 2
-                    Text { anchors.horizontalCenter: parent.horizontalCenter; text: cc.wicon(Weather.code); font.family: cc.nf; font.pixelSize: 28; color: Config.accent }
+                    Ico { anchors.horizontalCenter: parent.horizontalCenter; name: cc.wicon(Weather.code); size: 28; color: Config.accent }
                     Text { anchors.horizontalCenter: parent.horizontalCenter; text: Weather.tempText; font.family: Config.fontFamily; font.pixelSize: 18; font.bold: true; color: "white" }
                 }
             }
@@ -256,9 +256,9 @@ Item {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 54
                     radius: 18
-                    color: lit ? Qt.alpha(Config.accent, 0.26) : (tgMa.containsMouse ? cc.cardHi : cc.card)
+                    color: lit ? Qt.alpha(Config.accent, 0.92) : (tgMa.containsMouse ? cc.cardHi : cc.card)
                     border.width: 1
-                    border.color: lit ? Qt.alpha(Config.accent, 0.5) : "transparent"
+                    border.color: "transparent"
                     scale: tgMa.pressed ? 0.95 : 1
                     Behavior on color { ColorAnimation { duration: Config.ms(160) } }
                     Behavior on scale { SpringAnim { token: "ctlTile" } }
@@ -269,12 +269,12 @@ Item {
                         anchors.right: parent.right
                         anchors.rightMargin: 8
                         spacing: 9
-                        Text { anchors.verticalCenter: parent.verticalCenter; text: tg.modelData.icon; font.family: cc.nf; font.pixelSize: 16; color: tg.lit ? Config.accent : "#9a9a9a" }
+                        Ico { anchors.verticalCenter: parent.verticalCenter; name: tg.modelData.icon; size: 16; color: tg.lit ? Config.s2 : "#9a9a9a" }
                         Column {
                             anchors.verticalCenter: parent.verticalCenter
                             width: parent.width - 30
-                            Text { width: parent.width; text: tg.modelData.label; color: "white"; elide: Text.ElideRight; font.family: Config.fontFamily; font.pixelSize: 11; font.bold: true }
-                            Text { width: parent.width; text: tg.sub; color: "#8f8f8f"; elide: Text.ElideRight; font.family: Config.fontFamily; font.pixelSize: 10 }
+                            Text { width: parent.width; text: tg.modelData.label; color: tg.lit ? Config.s2 : "white"; elide: Text.ElideRight; font.family: Config.fontFamily; font.pixelSize: 11; font.bold: true }
+                            Text { width: parent.width; text: tg.sub; color: tg.lit ? Qt.alpha(Config.s2, 0.7) : "#8f8f8f"; elide: Text.ElideRight; font.family: Config.fontFamily; font.pixelSize: 10 }
                         }
                     }
                     MouseArea {
@@ -329,7 +329,7 @@ Item {
                         Layout.fillWidth: true
                         Layout.fillHeight: true
                         spacing: 10
-                        Text { text: vr.modelData.icon; font.family: cc.nf; font.pixelSize: 14; color: Config.accent; Layout.preferredWidth: 18 }
+                        Ico { name: vr.modelData.icon; size: 14; color: Config.accent; Layout.preferredWidth: 18 }
                         Slider {
                             id: vs
                             Layout.fillWidth: true
@@ -455,7 +455,7 @@ Item {
                         width: nl.width
                         height: 46
                         radius: 12
-                        color: ndMa.containsMouse ? cc.cardHi : Config.s2
+                        color: ndMa.containsMouse ? cc.cardHi : Config.cardS2
                         Behavior on color { ColorAnimation { duration: Config.ms(120) } }
                         Column {
                             anchors.fill: parent

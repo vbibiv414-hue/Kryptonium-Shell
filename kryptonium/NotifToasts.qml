@@ -143,7 +143,7 @@ Scope {
                     width: parent.width
                     height: Math.max(col.implicitHeight, 48) + 28
                     radius: Config.rXl + 2
-                    color: Qt.alpha(Config.s1, 0.949)
+                    color: Qt.alpha(Config.s1, Config.glassOn ? 0.55 : 0.949)
                     border.width: 1
                     border.color: row.urg === 2 ? "#99ff6b6b" : "#26ffffff"
                     Behavior on height { SpringAnim { token: "spatialDefault" } }
@@ -215,12 +215,12 @@ Scope {
                                     implicitSize: 24
                                     source: path
                                 }
-                                Text {
+                                Ico {
                                     anchors.centerIn: parent
                                     visible: row.image === "" && appImg.path === ""
-                                    text: "\uf0f3"
-                                    font.family: "JetBrainsMono Nerd Font"
-                                    font.pixelSize: 17
+                                    name: "\uf0f3"
+                                    
+                                    size: 17
                                     color: row.tone
                                 }
                             }

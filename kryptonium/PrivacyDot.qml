@@ -56,9 +56,9 @@ Scope {
                 id: row
                 anchors.centerIn: parent
                 spacing: 8
-                Text { visible: root.mic; text: "\uf130"; color: "#ff9f43"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14 }
-                Text { visible: root.cam; text: "\uf030"; color: "#2ed573"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14 }
-                Text { visible: root.scr; text: "\uf108"; color: "#54a0ff"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14 }
+                Ico { visible: root.mic; name: "\uf130"; color: "#ff9f43"; size: 14 }
+                Ico { visible: root.cam; name: "\uf030"; color: "#2ed573"; size: 14 }
+                Ico { visible: root.scr; name: "\uf108"; color: "#54a0ff"; size: 14 }
             }
         }
     }

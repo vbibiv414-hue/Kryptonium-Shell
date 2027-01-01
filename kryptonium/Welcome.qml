@@ -161,7 +161,7 @@ Scope {
                                                 anchors.verticalCenter: parent.verticalCenter
                                                 x: 14
                                                 spacing: 12
-                                                Text { anchors.verticalCenter: parent.verticalCenter; text: hb.modelData.g; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 15; color: Config.accent }
+                                                Ico { anchors.verticalCenter: parent.verticalCenter; name: hb.modelData.g; size: 15; color: Config.accent }
                                                 Text { anchors.verticalCenter: parent.verticalCenter; text: hb.modelData.l; font.family: Config.fontFamily; font.pixelSize: 13; color: "white" }
                                             }
                                             MouseArea { id: hbMa; anchors.fill: parent; hoverEnabled: true; onClicked: root.act(hb.index) }

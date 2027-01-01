@@ -46,14 +46,6 @@ Flow {
                 Rectangle { visible: sc2.kind === "bar-solid"; x: 0; y: parent.height - 9; width: parent.width; height: 9; topLeftRadius: 4; topRightRadius: 4; color: sc2.ink }
 
                 Rectangle { visible: sc2.kind === "bar-noctalia"; x: 22; y: 9; width: parent.width - 44; height: 11; radius: 6; color: sc2.ink }
-                Item {
-                    visible: sc2.kind === "bar-frame"
-                    anchors.fill: parent
-                    Rectangle { x: 0; y: 0; width: parent.width; height: 9; color: sc2.ink }
-                    Rectangle { x: 0; y: 9; width: 4; height: parent.height - 9; color: sc2.ink }
-                    Rectangle { x: parent.width - 4; y: 9; width: 4; height: parent.height - 9; color: sc2.ink }
-                    Rectangle { x: 4; y: parent.height - 4; width: parent.width - 8; height: 4; color: sc2.ink }
-                }
 
                 Rectangle { visible: sc2.kind === "bar-rail"; x: 6; y: 6; width: 9; height: parent.height - 12; radius: 5; color: sc2.ink }
 

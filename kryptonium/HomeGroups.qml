@@ -96,11 +96,11 @@ ColumnLayout {
                                     shape: cma.containsMouse ? (hg.shapeFor[card.modelData] || "cookie9") : "circle"
                                     fill: Qt.alpha(Config.accent, cma.containsMouse ? 0.34 : 0.2)
                                 }
-                                Text {
+                                Ico {
                                     anchors.centerIn: parent
-                                    text: card.nav ? card.nav.icon : ""
+                                    name: card.nav ? card.nav.icon : ""
                                     color: Config.accent
-                                    font.pixelSize: grp.modelData.big ? 20 : 17
+                                    size: grp.modelData.big ? 22 : 19
                                 }
                             }
                             ColumnLayout {

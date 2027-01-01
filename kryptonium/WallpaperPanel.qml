@@ -16,6 +16,7 @@ PanelWindow {
     property bool panelOpen: false
     property bool showWindow: false
     visible: showWindow
+    onVisibleChanged: if (visible) Config.applySysBlur()
     signal closeRequested()
     anchors.top: true
     anchors.bottom: true
@@ -466,12 +467,13 @@ print(json.dumps(out))
 
     Rectangle {
         id: panel
+        WpGlass { radius: panel.radius; visible: on && !panel.skew }
         visible: root.lay !== "focus"
         readonly property bool skew: root.lay === "skew"
         width: skew ? 480 : (root.lay === "strip" ? parent.width - 40 : (root.lay === "grid" ? Math.min(parent.width - 80, 860) : 680))
         height: skew ? parent.height - 80 : (root.lay === "grid" ? Math.min(parent.height - 120, 540) : (root.lay === "strip" ? 230 : 300))
         radius: skew ? 0 : 22
-        color: skew ? "transparent" : Qt.alpha(Config.s2, 0.910)
+        color: skew ? "transparent" : Qt.alpha(Config.s2, Config.barGlass && Config.currentWallpaper ? Config.panelOpacity / 100 : 0.910)
         readonly property string pos: Config.wallpaperPos
         property real slide: (root.anim === "slide" && !root.panelOpen) ? 1 : 0
         readonly property string effPos: root.lay === "grid" ? "center"
@@ -524,13 +526,13 @@ print(json.dumps(out))
                             color: root.hueFilter === "" ? "#44ffffff" : "transparent"
                             border.width: root.hueFilter === "" ? 1 : 0
                             border.color: "white"
-                            Text { anchors.centerIn: parent; text: "\uf00a"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13; color: "white" }
+                            Ico { anchors.centerIn: parent; name: "\uf00a"; size: 13; color: "white" }
                             MouseArea { anchors.fill: parent; onClicked: root.hueFilter = "" }
                         }
                         Rectangle {
                             width: 28; height: 28; radius: 9
                             color: rndMa.containsMouse ? "#33ffffff" : "transparent"
-                            Text { anchors.centerIn: parent; text: "\uf074"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13; color: "#cccccc" }
+                            Ico { anchors.centerIn: parent; name: "\uf074"; size: 13; color: "#cccccc" }
                             MouseArea {
                                 id: rndMa; anchors.fill: parent; hoverEnabled: true
                                 onClicked: {
@@ -566,9 +568,9 @@ print(json.dumps(out))
                             Behavior on width { SpringAnim { token: "spatialFast" } }
                             property bool open: false
                             id: tbSearchBox
-                            Text {
+                            Ico {
                                 x: 8; anchors.verticalCenter: parent.verticalCenter
-                                text: "\uf002"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13; color: "#cccccc"
+                                name: "\uf002"; size: 13; color: "#cccccc"
                             }
                             TextField {
                                 id: tbSearch
@@ -604,9 +606,9 @@ print(json.dumps(out))
                     anchors.fill: parent
                     anchors.margins: 8
                     spacing: 8
-                    Text {
-                        text: root.importMode ? "\uf067" : "\uf002"
-                        font.family: "JetBrainsMono Nerd Font"; color: "#888888"; font.pixelSize: 13
+                    Ico {
+                        name: root.importMode ? "\uf067" : "\uf002"
+                        color: "#888888"; size: 13
                     }
                     TextField {
                         font.family: Config.fontFamily
@@ -631,10 +633,10 @@ print(json.dumps(out))
                         Layout.preferredWidth: 26; Layout.preferredHeight: 24
                         radius: 8
                         color: root.importMode ? Config.accent : (impHover.containsMouse ? Config.s4 : "transparent")
-                        Text {
+                        Ico {
                             anchors.centerIn: parent
-                            text: "\uf019"
-                            font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12
+                            name: "\uf019"
+                            size: 12
                             color: root.importMode ? Config.s2 : "#aaaaaa"
                         }
                         MouseArea {
@@ -648,10 +650,10 @@ print(json.dumps(out))
                         Layout.preferredWidth: 26; Layout.preferredHeight: 24
                         radius: 8
                         color: dirHover.containsMouse ? Config.s4 : "transparent"
-                        Text {
+                        Ico {
                             anchors.centerIn: parent
-                            text: "\uf07c"
-                            font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12
+                            name: "\uf07c"
+                            size: 12
                             color: "#aaaaaa"
                         }
                         MouseArea {

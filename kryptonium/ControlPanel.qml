@@ -22,6 +22,7 @@ PanelWindow {
     signal settingsRequested()
     readonly property var notifList: Notifs.tracked
     visible: showWindow
+    onVisibleChanged: if (visible) Config.applySysBlur()
     anchors.top: true
     anchors.bottom: true
     anchors.left: true
@@ -328,7 +329,7 @@ PanelWindow {
         ColumnLayout {
             anchors.centerIn: parent
             spacing: 8
-            Text { text: offState.icon; font.family: "JetBrainsMono Nerd Font"; color: "#5a5a5a"; font.pixelSize: 34; Layout.alignment: Qt.AlignHCenter }
+            Ico { name: offState.icon; color: "#5a5a5a"; size: 34; Layout.alignment: Qt.AlignHCenter }
             Text { font.family: Config.fontFamily; text: offState.title; color: "#ffffff"; font.pixelSize: 14; font.bold: true; Layout.alignment: Qt.AlignHCenter }
             Text { font.family: Config.fontFamily; text: offState.hint; color: "#7a7a7a"; font.pixelSize: 11; Layout.alignment: Qt.AlignHCenter }
             Rectangle {
@@ -359,6 +360,7 @@ PanelWindow {
     }
 
     Bloom {
+        visible: !Config.sysBlur
         open: root.panelOpen
         ox: safe.x + panel.x + panel.width / 2
         oy: safe.y + panel.y + panel.height / 2
@@ -369,7 +371,7 @@ PanelWindow {
     Rectangle {
         anchors.fill: parent
         color: "#000000"
-        opacity: !Config.fxCfg.bloom && Config.ctlLayout === "center" && root.panelOpen ? 0.4 : 0
+        opacity: !Config.sysBlur && !Config.fxCfg.bloom && Config.ctlLayout === "center" && root.panelOpen ? 0.4 : 0
         visible: opacity > 0.01
         Behavior on opacity { SpringAnim { token: "effectsDefault" } }
     }
@@ -384,12 +386,13 @@ PanelWindow {
         DepthSheen {}
         DepthShadow { level: 4 }
         id: panel
+        WpGlass { radius: panel.radius }
         readonly property string lay: Config.ctlLayout
         readonly property bool tall: lay === "sidebar" || lay === "dash" || lay === "drawer"
         width: lay === "cards" ? 440 : lay === "drawer" ? 440 : lay === "tabs" ? 760 : (lay === "dash" ? 400 : (lay === "sidebar" ? 380 : (lay === "center" ? 480 : 360)))
         height: tall ? parent.height - 24 : lay === "tabs" ? Math.min(parent.height - 40, 440) : lay === "cards" ? Math.min(parent.height - 60, 700) : Math.min(parent.height - (lay === "center" ? 120 : 90), 740)
         radius: 24
-        color: Qt.alpha(Config.s2, 0.902)
+        color: Qt.alpha(Config.s2, Config.barGlass && Config.currentWallpaper ? Config.panelOpacity / 100 : 0.902)
         readonly property string pos: Config.ctlPos
         property real slide: root.panelOpen ? 0 : 1
         readonly property bool leftSide: Config.hAlign(pos) === "left"
@@ -496,16 +499,16 @@ PanelWindow {
                         Layout.preferredWidth: 32
                         Layout.preferredHeight: 32
                         radius: 11
-                        color: hovered ? Config.s5 : Config.s3
+                        color: hovered ? Config.s5 : Config.cardS3
                         scale: quickTap.pressed ? 0.9 : 1
                         Behavior on color { ColorAnimation { duration: Config.ms(140); easing.type: Easing.BezierSpline; easing.bezierCurve: Config.curEffects } }
                         Behavior on scale { SpringAnim { token: "ctlPanel" } }
-                        Text {
+                        Ico {
                             anchors.centerIn: parent
-                            text: quickBtn.modelData.icon
-                            font.family: "JetBrainsMono Nerd Font"
+                            name: quickBtn.modelData.icon
+                            
                             color: "#ffffff"
-                            font.pixelSize: 13
+                            size: 13
                         }
                         MouseArea {
                             id: quickTap
@@ -532,11 +535,11 @@ PanelWindow {
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 10
-                    Text {
-                        text: "\uf028"
-                        font.family: "JetBrainsMono Nerd Font"
+                    Ico {
+                        name: "\uf028"
+                        
                         color: Config.accent
-                        font.pixelSize: 14
+                        size: 14
                         Layout.preferredWidth: 18
                     }
                     Slider {
@@ -596,11 +599,11 @@ PanelWindow {
                 RowLayout {
                     Layout.fillWidth: true
                     spacing: 10
-                    Text {
-                        text: "\uf130"
-                        font.family: "JetBrainsMono Nerd Font"
+                    Ico {
+                        name: "\uf130"
+                        
                         color: Config.accent
-                        font.pixelSize: 14
+                        size: 14
                         Layout.preferredWidth: 18
                     }
                     Slider {
@@ -696,7 +699,7 @@ PanelWindow {
                         Layout.fillWidth: true
                         Layout.preferredHeight: 62
                         radius: Config.rLg
-                        color: tile.lit ? Config.s4 : (hovered ? Config.s5 : Config.s3)
+                        color: tile.lit ? Config.s4 : (hovered ? Config.s5 : Config.cardS3)
                         scale: tileTap.pressed ? 0.95 : 1
                         Behavior on color { ColorAnimation { duration: Config.ms(160); easing.type: Easing.BezierSpline; easing.bezierCurve: Config.curEffects } }
                         Behavior on scale { SpringAnim { token: "ctlPanel" } }
@@ -705,11 +708,11 @@ PanelWindow {
                             anchors.fill: parent
                             anchors.margins: 12
                             spacing: 10
-                            Text {
-                                text: tile.modelData.icon
-                                font.family: "JetBrainsMono Nerd Font"
+                            Ico {
+                                name: tile.modelData.icon
+                                
                                 color: tile.lit ? Config.accent : "#d2d2d2"
-                                font.pixelSize: 16
+                                size: 16
                             }
                             ColumnLayout {
                                 spacing: 1
@@ -748,7 +751,7 @@ PanelWindow {
                 Layout.fillWidth: true
                 Layout.preferredHeight: 74
                 radius: Config.rLg
-                color: Config.s4
+                color: Config.cardS4
                 opacity: root.revealT(3)
                 transform: Translate { y: (1 - root.revealT(3)) * 22 }
                 readonly property var player: Mpris.players.values[0]
@@ -775,12 +778,12 @@ PanelWindow {
                             asynchronous: true
                             visible: source != ""
                         }
-                        Text {
+                        Ico {
                             anchors.centerIn: parent
-                            text: "\uf001"
-                            font.family: "JetBrainsMono Nerd Font"
+                            name: "\uf001"
+                            
                             color: "#5f5f5f"
-                            font.pixelSize: 18
+                            size: 18
                             visible: !(mediaRow.parent.player && mediaRow.parent.player.trackArtUrl)
                         }
                     }
@@ -861,7 +864,7 @@ PanelWindow {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 56
                     radius: Config.rLg
-                    color: Config.s3
+                    color: Config.cardS3
                     RowLayout {
                         anchors.fill: parent
                         anchors.margins: 12
@@ -886,17 +889,17 @@ PanelWindow {
                     Layout.fillWidth: true
                     Layout.preferredHeight: 56
                     radius: Config.rLg
-                    color: root.updateCount !== "0" && root.updateCount !== "..." ? Config.s4 : Config.s3
+                    color: root.updateCount !== "0" && root.updateCount !== "..." ? Config.s4 : Config.cardS3
                     Behavior on color { ColorAnimation { duration: Config.ms(200); easing.type: Easing.BezierSpline; easing.bezierCurve: Config.curEffects } }
                     RowLayout {
                         anchors.fill: parent
                         anchors.margins: 12
                         spacing: 10
-                        Text {
-                            text: "\uf021"
-                            font.family: "JetBrainsMono Nerd Font"
+                        Ico {
+                            name: "\uf021"
+                            
                             color: Config.accent
-                            font.pixelSize: 16
+                            size: 16
                         }
                         ColumnLayout {
                             spacing: 1
@@ -927,7 +930,7 @@ PanelWindow {
                         Layout.preferredWidth: dndLabel.implicitWidth + 14
                         Layout.preferredHeight: 18
                         radius: 9
-                        color: Notifs.dnd ? Config.accent : Config.s3
+                        color: Notifs.dnd ? Config.accent : Config.cardS3
                         Behavior on color { ColorAnimation { duration: Config.ms(140); easing.type: Easing.BezierSpline; easing.bezierCurve: Config.curEffects } }
                         Text { id: dndLabel; anchors.centerIn: parent; text: I18n.tr("DND"); color: Notifs.dnd ? Config.s2 : "#8f8f8f"; font.family: Config.fontFamily; font.pixelSize: 9; font.bold: true }
                         MouseArea { anchors.fill: parent; onClicked: Notifs.setDnd(!Notifs.dnd) }
@@ -936,7 +939,7 @@ PanelWindow {
                         Layout.preferredWidth: clearLabel.implicitWidth + 14
                         Layout.preferredHeight: 18
                         radius: 9
-                        color: clearMa.containsMouse ? "#ff6b6b" : Config.s3
+                        color: clearMa.containsMouse ? "#ff6b6b" : Config.cardS3
                         Behavior on color { ColorAnimation { duration: Config.ms(140); easing.type: Easing.BezierSpline; easing.bezierCurve: Config.curEffects } }
                         Text { id: clearLabel; anchors.centerIn: parent; text: I18n.tr("Clear"); color: clearMa.containsMouse ? Config.s2 : "#8f8f8f"; font.family: Config.fontFamily; font.pixelSize: 9; font.bold: true }
                         MouseArea { id: clearMa; anchors.fill: parent; hoverEnabled: true; onClicked: Notifs.clearAll() }
@@ -957,7 +960,7 @@ PanelWindow {
                         width: ListView.view.width
                         height: 52
                         radius: Config.rMd
-                        color: Config.s3
+                        color: Config.cardS3
                         scale: notifTap.pressed ? 0.97 : 1
                         Behavior on scale { SpringAnim { token: "ctlPanel" } }
                         ColumnLayout {
@@ -1024,15 +1027,15 @@ PanelWindow {
                         Layout.preferredWidth: 32
                         Layout.preferredHeight: 32
                         radius: 11
-                        color: hovered ? Config.s5 : Config.s3
+                        color: hovered ? Config.s5 : Config.cardS3
                         scale: backTap.pressed ? 0.9 : 1
                         Behavior on color { ColorAnimation { duration: Config.ms(140); easing.type: Easing.BezierSpline; easing.bezierCurve: Config.curEffects } }
                         Behavior on scale { SpringAnim { token: "ctlPanel" } }
-                        Text {
+                        Ico {
                             anchors.centerIn: parent
-                            text: "\uf053"
-                            font.family: "JetBrainsMono Nerd Font"
-                            color: "#ffffff"; font.pixelSize: 12
+                            name: "\uf053"
+                            
+                            color: "#ffffff"; size: 12
                         }
                         MouseArea {
                             id: backTap
@@ -1095,7 +1098,7 @@ PanelWindow {
                                     border.width: hovered ? 1.5 : 0
                                     border.color: Config.accent
                                     Behavior on border.width { SpringAnim { token: "spatialFast" } }
-                                    Text { anchors.centerIn: parent; text: "\uf021"; font.family: "JetBrainsMono Nerd Font"; color: "#ffffff"; font.pixelSize: 12 }
+                                    Ico { anchors.centerIn: parent; name: "\uf021"; color: "#ffffff"; size: 12 }
                                     MouseArea {
                                         anchors.fill: parent
                                         hoverEnabled: true
@@ -1149,7 +1152,7 @@ PanelWindow {
                                             Layout.fillWidth: true
                                             Layout.preferredHeight: 24
                                             spacing: 8
-                                            Text { text: netCell.modelData.security !== "" ? "\uf023" : "\uf1eb"; font.family: "JetBrainsMono Nerd Font"; color: '#ffffff'; font.pixelSize: 12 }
+                                            Ico { name: netCell.modelData.security !== "" ? "\uf023" : "\uf1eb"; color: '#ffffff'; size: 12 }
                                             Text { font.family: Config.fontFamily; text: netCell.modelData.ssid; color: "#ffffff"; font.pixelSize: 13; Layout.fillWidth: true }
                                             Text { font.family: Config.fontFamily; text: netCell.modelData.signal + "%"; color: "#7a7a7a"; font.pixelSize: 11 }
 
@@ -1300,7 +1303,7 @@ PanelWindow {
                                         anchors.fill: parent
                                         anchors.margins: 10
                                         spacing: 8
-                                        Text { text: "\uf293"; font.family: "JetBrainsMono Nerd Font"; color: '#ffffff'; font.pixelSize: 12 }
+                                        Ico { name: "\uf293"; color: '#ffffff'; size: 12 }
                                         Text { font.family: Config.fontFamily; text: btCell.modelData.name; color: "#ffffff"; font.pixelSize: 13; Layout.fillWidth: true }
                                         Text {
                                             font.family: Config.fontFamily
@@ -1467,7 +1470,7 @@ PanelWindow {
                                         anchors.fill: parent
                                         anchors.margins: 12
                                         spacing: 10
-                                        Text { text: profCard.modelData.icon; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 16; color: root.currentProfile === profCard.modelData.key ? Config.s2 : "#ffffff" }
+                                        Ico { name: profCard.modelData.icon; size: 16; color: root.currentProfile === profCard.modelData.key ? Config.s2 : "#ffffff" }
                                         Text {
                                             font.family: Config.fontFamily
                                             text: profCard.modelData.label
@@ -1511,14 +1514,14 @@ PanelWindow {
                                         Layout.fillWidth: true
                                         Layout.preferredHeight: 70
                                         radius: Config.rMd
-                                        color: Config.s3
+                                        color: Config.cardS3
                                         ColumnLayout {
                                             anchors.fill: parent
                                             anchors.margins: 10
                                             spacing: 4
                                             RowLayout {
                                                 spacing: 6
-                                                Text { text: sysCard.modelData.icon; font.family: "JetBrainsMono Nerd Font"; color: Config.accent; font.pixelSize: 13 }
+                                                Ico { name: sysCard.modelData.icon; color: Config.accent; size: 13 }
                                                 Text { font.family: Config.fontFamily; text: sysCard.modelData.label; color: '#ffffff'; font.pixelSize: 10 }
                                             }
                                             Text { font.family: Config.fontFamily; text: sysCard.modelData.value; color: "#ffffff"; font.pixelSize: 18; font.bold: true }
@@ -1539,7 +1542,7 @@ PanelWindow {
                                         Layout.fillWidth: true
                                         Layout.preferredHeight: 30
                                         radius: 8
-                                        color: Config.s3
+                                        color: Config.cardS3
                                         Text { font.family: Config.fontFamily; anchors.centerIn: parent; text: modelData + "%"; color: "#ffffff"; font.pixelSize: 11 }
                                     }
                                 }
@@ -1557,12 +1560,12 @@ PanelWindow {
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 90
                                 radius: Config.rLg
-                                color: Config.s3
+                                color: Config.cardS3
                                 RowLayout {
                                     anchors.fill: parent
                                     anchors.margins: 14
                                     spacing: 14
-                                    Text { text: "\uf0e7"; font.family: "JetBrainsMono Nerd Font"; color: Config.accent; font.pixelSize: 26 }
+                                    Ico { name: "\uf0e7"; color: Config.accent; size: 26 }
                                     ColumnLayout {
                                         Layout.fillWidth: true
                                         spacing: 4
@@ -1599,7 +1602,7 @@ PanelWindow {
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: 60
                                     radius: Config.rMd
-                                    color: Config.s3
+                                    color: Config.cardS3
                                     ColumnLayout {
                                         anchors.centerIn: parent
                                         spacing: 2
@@ -1612,7 +1615,7 @@ PanelWindow {
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: 60
                                     radius: Config.rMd
-                                    color: Config.s3
+                                    color: Config.cardS3
                                     ColumnLayout {
                                         anchors.centerIn: parent
                                         spacing: 2
@@ -1626,7 +1629,7 @@ PanelWindow {
                                 Layout.fillWidth: true
                                 Layout.preferredHeight: 40
                                 radius: Config.rMd - 2
-                                color: Config.s3
+                                color: Config.cardS3
                                 RowLayout {
                                     anchors.centerIn: parent
                                     spacing: 14
@@ -1672,7 +1675,7 @@ PanelWindow {
                                         anchors.fill: parent
                                         anchors.margins: 12
                                         spacing: 10
-                                        Text { text: actionCard.modelData.icon; font.family: "JetBrainsMono Nerd Font"; color: '#d6d6d6'; font.pixelSize: 18 }
+                                        Ico { name: actionCard.modelData.icon; color: '#d6d6d6'; size: 18 }
                                         Text { text: actionCard.modelData.label; font.family: "JetBrainsMono Nerd Font"; color: '#d6d6d6'; font.pixelSize: 13 }
                                     }
                                     MouseArea {

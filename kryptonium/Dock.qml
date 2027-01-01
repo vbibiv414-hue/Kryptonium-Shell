@@ -9,15 +9,13 @@ Scope {
     readonly property string edge: Config.dockPosition
     readonly property bool dockVertical: edge === "left" || edge === "right"
     readonly property bool pill: Config.dockCfg.style === "pill"
-    readonly property bool attach: Config.frameOn && Config.dockCfg.attach
-    readonly property bool expandMode: attach || Config.dockCfg.reveal !== "slide"
-    readonly property bool magOn: pill && Config.dockCfg.magnify && !attach
-    readonly property real attachR: Math.round(Math.min(24, Math.max(14, Config.radius * 1.5)))
+    readonly property bool expandMode: Config.dockCfg.reveal !== "slide"
+    readonly property bool magOn: pill && Config.dockCfg.magnify
     readonly property real magAmt: Config.dockCfg.strength / 100
     readonly property color tint: Qt.alpha(Config.s2, Config.barOpacity / 100)
 
     Variants {
-        model: (!root.attach && Config.dockEnabled) ? Quickshell.screens : []
+        model: Config.dockEnabled ? Quickshell.screens : []
 
         PanelWindow {
             required property var modelData
@@ -67,20 +65,19 @@ Scope {
             property Item tipAnchor: null
             readonly property bool expanded: anyAppRunning && (!Config.dockAutoHide || hoverHeld || menuApp !== "")
 
-            readonly property int fw: Config.frameCfg.thick
-            readonly property real edgeGap: (root.attach ? fw : 10 + Config.edgeInset(root.edge, screenName))
+            readonly property real edgeGap: (10 + Config.edgeInset(root.edge, screenName))
             readonly property real padLong: root.pill ? 14 : 12
             readonly property real bodyT: iconSize + (root.pill ? 16 : 8)
             readonly property real fullLen: Math.min(
                 (root.dockVertical ? dockGrid.implicitHeight : dockGrid.implicitWidth) + padLong * 2,
                 screenLen - 2 * (edgeGap + 40))
             readonly property real handleLen: 64
-            readonly property real handleT: root.attach ? 4 : 5
+            readonly property real handleT: 5
             readonly property int thick: Math.ceil(edgeGap + bodyT + (root.magOn ? 150 : 60) + (menuApp !== "" ? 150 : 0))
 
             exclusionMode: ExclusionMode.Ignore
 
-            readonly property real reserve: anyAppRunning && !Config.dockAutoHide ? (root.attach ? bodyT : Math.round(bodyT + 10)) : 0
+            readonly property real reserve: anyAppRunning && !Config.dockAutoHide ? Math.round(bodyT + 10) : 0
             onReserveChanged: Config.setDockReserve(screenName, reserve)
             Component.onCompleted: Config.setDockReserve(screenName, reserve)
             Component.onDestruction: Config.setDockReserve(screenName, 0)
@@ -170,20 +167,9 @@ Scope {
                         y: root.dockVertical ? 0 : (root.edge === "top" ? -off : off)
                     }
 
-                    readonly property real rc: root.attach
-                        ? Math.min(root.attachR, Math.min(width, height) / 2)
-                        : (root.pill ? Math.min(Config.radius + 12, Math.min(width, height) / 2) : Config.radius)
-                    readonly property bool flatTop: root.attach && (root.edge === "top")
-                    readonly property bool flatBottom: root.attach && (root.edge === "bottom")
-                    readonly property bool flatLeft: root.attach && (root.edge === "left")
-                    readonly property bool flatRight: root.attach && (root.edge === "right")
-                    radius: rc
-                    topLeftRadius: (flatTop || flatLeft) ? 0 : rc
-                    topRightRadius: (flatTop || flatRight) ? 0 : rc
-                    bottomLeftRadius: (flatBottom || flatLeft) ? 0 : rc
-                    bottomRightRadius: (flatBottom || flatRight) ? 0 : rc
+                    radius: root.pill ? Math.min(Config.radius + 12, Math.min(width, height) / 2) : Config.radius
                     color: root.tint
-                    border.width: root.attach ? 0 : 1
+                    border.width: 1
                     border.color: root.pill ? "#30ffffff" : "#26ffffff"
 
                     HoverHandler {
@@ -270,52 +256,6 @@ Scope {
                     }
                 }
 
-                Item {
-                    id: fil1
-                    readonly property real s: Math.round(Math.min(root.attachR, dock.thickNow))
-                    readonly property string corner: root.edge === "bottom" ? "br" : root.edge === "top" ? "tr" : root.edge === "left" ? "bl" : "br"
-                    readonly property real cx: (corner === "bl" || corner === "tl") ? s : 0
-                    readonly property real cy: (corner === "tr" || corner === "tl") ? s : 0
-                    visible: root.attach && s >= 1
-                    width: s
-                    height: s
-                    clip: true
-                    x: root.dockVertical ? (root.edge === "left" ? dock.x : dock.x + dock.width - s) : dock.x - s
-                    y: root.dockVertical ? dock.y - s : (root.edge === "bottom" ? dock.y + dock.height - s : dock.y)
-                    Rectangle {
-                        x: fil1.cx - fil1.s * 2
-                        y: fil1.cy - fil1.s * 2
-                        width: fil1.s * 4
-                        height: fil1.s * 4
-                        radius: fil1.s * 2
-                        color: "transparent"
-                        border.width: fil1.s
-                        border.color: root.tint
-                    }
-                }
-                Item {
-                    id: fil2
-                    readonly property real s: Math.round(Math.min(root.attachR, dock.thickNow))
-                    readonly property string corner: root.edge === "bottom" ? "bl" : root.edge === "top" ? "tl" : root.edge === "left" ? "tl" : "tr"
-                    readonly property real cx: (corner === "bl" || corner === "tl") ? s : 0
-                    readonly property real cy: (corner === "tr" || corner === "tl") ? s : 0
-                    visible: root.attach && s >= 1
-                    width: s
-                    height: s
-                    clip: true
-                    x: root.dockVertical ? (root.edge === "left" ? dock.x : dock.x + dock.width - s) : dock.x + dock.width
-                    y: root.dockVertical ? dock.y + dock.height : (root.edge === "bottom" ? dock.y + dock.height - s : dock.y)
-                    Rectangle {
-                        x: fil2.cx - fil2.s * 2
-                        y: fil2.cy - fil2.s * 2
-                        width: fil2.s * 4
-                        height: fil2.s * 4
-                        radius: fil2.s * 2
-                        color: "transparent"
-                        border.width: fil2.s
-                        border.color: root.tint
-                    }
-                }
 
                 Rectangle {
                     DepthSheen {}
@@ -330,7 +270,7 @@ Scope {
                     width: tipLabel.implicitWidth + 20
                     height: 26
                     radius: 13
-                    color: Qt.alpha(Config.s2, 0.902)
+                    color: Qt.alpha(Config.s2, Config.glassOn ? 0.5 : 0.902)
                     border.width: 1
                     border.color: "#26ffffff"
                     x: root.dockVertical
@@ -365,7 +305,7 @@ Scope {
                     width: 176
                     height: menuCol.implicitHeight + 12
                     radius: Config.rLg
-                    color: Qt.alpha(Config.s2, 0.941)
+                    color: Qt.alpha(Config.s2, Config.glassOn ? 0.5 : 0.941)
                     border.width: 1
                     border.color: "#30ffffff"
                     transformOrigin: root.edge === "bottom" ? Item.Bottom

@@ -12,8 +12,8 @@ Item {
     required property var cp
 
     readonly property string nf: "JetBrainsMono Nerd Font"
-    readonly property color card: Config.s3
-    readonly property color cardHi: Config.s4
+    readonly property color card: Config.cardS3
+    readonly property color cardHi: Config.cardS4
     readonly property var tabNames: [
         { icon: "\uf015", label: I18n.tr("Dash") },
         { icon: "\uf001", label: I18n.tr("Media") },
@@ -128,7 +128,7 @@ Item {
                 Layout.preferredHeight: 38
                 Layout.preferredWidth: tabRow.implicitWidth + 8
                 radius: 19
-                color: Config.s2
+                color: Config.cardS2
 
                 Rectangle {
                     id: hl
@@ -181,7 +181,7 @@ Item {
                                     text: tb.modelData.icon
                                     font.family: ct.nf
                                     font.pixelSize: 12
-                                    color: tb.sel ? Config.accent : (tbMa.containsMouse ? "#ffffff" : "#8f8f8f")
+                                    color: tb.sel ? Config.accent : (tbMa.containsMouse ? "#ffffff" : (Config.glassOn ? "#d4d4dc" : "#8f8f8f"))
                                     Behavior on color { ColorAnimation { duration: Config.ms(140) } }
                                 }
                                 Text {
@@ -190,7 +190,7 @@ Item {
                                     font.family: Config.fontFamily
                                     font.pixelSize: 12
                                     font.bold: true
-                                    color: tb.sel ? "#ffffff" : (tbMa.containsMouse ? "#ffffff" : "#8f8f8f")
+                                    color: tb.sel ? "#ffffff" : (tbMa.containsMouse ? "#ffffff" : (Config.glassOn ? "#d4d4dc" : "#8f8f8f"))
                                     Behavior on color { ColorAnimation { duration: Config.ms(140) } }
                                 }
                             }
@@ -220,16 +220,16 @@ Item {
                     Layout.preferredWidth: 36
                     Layout.preferredHeight: 36
                     radius: 18
-                    color: hbMa.containsMouse ? ct.cardHi : Config.s2
+                    color: hbMa.containsMouse ? ct.cardHi : Config.cardS2
                     scale: hbMa.pressed ? 0.9 : 1
                     Behavior on color { ColorAnimation { duration: Config.ms(120) } }
                     Behavior on scale { SpringAnim { token: "ctlTile" } }
-                    Text {
+                    Ico {
                         anchors.centerIn: parent
-                        text: hb.modelData.icon
-                        font.family: ct.nf
+                        name: hb.modelData.icon
+                        
                         color: "white"
-                        font.pixelSize: 13
+                        size: 13
                     }
                     MouseArea {
                         id: hbMa
@@ -290,10 +290,10 @@ Item {
                             Item { Layout.fillHeight: true }
                             RowLayout {
                                 spacing: 10
-                                Text {
-                                    text: ct.wicon(Weather.code)
-                                    font.family: ct.nf
-                                    font.pixelSize: 26
+                                Ico {
+                                    name: ct.wicon(Weather.code)
+                                    
+                                    size: 26
                                     color: Config.accent
                                 }
                                 ColumnLayout {
@@ -305,7 +305,7 @@ Item {
                             RowLayout {
                                 Layout.topMargin: 6
                                 spacing: 8
-                                Text { text: "\uf017"; font.family: ct.nf; font.pixelSize: 12; color: "#8f8f8f" }
+                                Ico { name: "\uf017"; size: 12; color: "#8f8f8f" }
                                 Text { text: "up " + ct.uptime; color: "#8f8f8f"; font.family: Config.fontFamily; font.pixelSize: 12 }
                             }
                         }
@@ -354,9 +354,9 @@ Item {
                                     Layout.fillWidth: true
                                     Layout.preferredHeight: 52
                                     radius: 16
-                                    color: lit ? Qt.alpha(Config.accent, 0.26) : (tgMa.containsMouse ? ct.cardHi : ct.card)
+                                    color: lit ? Qt.alpha(Config.accent, 0.92) : (tgMa.containsMouse ? ct.cardHi : ct.card)
                                     border.width: 1
-                                    border.color: lit ? Qt.alpha(Config.accent, 0.5) : "transparent"
+                                    border.color: "transparent"
                                     scale: tgMa.pressed ? 0.95 : 1
                                     Behavior on color { ColorAnimation { duration: Config.ms(160) } }
                                     Behavior on scale { SpringAnim { token: "ctlTile" } }
@@ -366,11 +366,11 @@ Item {
                                         anchors.leftMargin: 11
                                         anchors.rightMargin: 8
                                         spacing: 8
-                                        Text {
-                                            text: tg.modelData.icon
-                                            font.family: ct.nf
-                                            font.pixelSize: 16
-                                            color: tg.lit ? Config.accent : "#9a9a9a"
+                                        Ico {
+                                            name: tg.modelData.icon
+                                            
+                                            size: 16
+                                            color: tg.lit ? Config.s2 : "#9a9a9a"
                                         }
                                         ColumnLayout {
                                             Layout.fillWidth: true
@@ -378,7 +378,7 @@ Item {
                                             Text {
                                                 Layout.fillWidth: true
                                                 text: tg.modelData.label
-                                                color: "white"
+                                                color: tg.lit ? Config.s2 : "white"
                                                 elide: Text.ElideRight
                                                 font.family: Config.fontFamily
                                                 font.pixelSize: 11
@@ -387,7 +387,7 @@ Item {
                                             Text {
                                                 Layout.fillWidth: true
                                                 text: tg.sub
-                                                color: "#8f8f8f"
+                                                color: tg.lit ? Qt.alpha(Config.s2, 0.7) : "#8f8f8f"
                                                 elide: Text.ElideRight
                                                 font.family: Config.fontFamily
                                                 font.pixelSize: 10
@@ -454,10 +454,10 @@ Item {
                                         Layout.fillWidth: true
                                         Layout.fillHeight: true
                                         spacing: 10
-                                        Text {
-                                            text: vr.modelData.icon
-                                            font.family: ct.nf
-                                            font.pixelSize: 14
+                                        Ico {
+                                            name: vr.modelData.icon
+                                            
+                                            size: 14
                                             color: Config.accent
                                             Layout.preferredWidth: 18
                                         }
@@ -551,7 +551,7 @@ Item {
                                     width: nl.width
                                     height: 52
                                     radius: 12
-                                    color: ndMa.containsMouse ? ct.cardHi : Config.s2
+                                    color: ndMa.containsMouse ? ct.cardHi : Config.cardS2
                                     Behavior on color { ColorAnimation { duration: Config.ms(120) } }
                                     Column {
                                         anchors.fill: parent
@@ -634,11 +634,11 @@ Item {
                             asynchronous: true
                             visible: status === Image.Ready
                         }
-                        Text {
+                        Ico {
                             anchors.centerIn: parent
-                            text: "\uf001"
-                            font.family: ct.nf
-                            font.pixelSize: 56
+                            name: "\uf001"
+                            
+                            size: 56
                             color: Config.s5
                             visible: !(pMedia.player && pMedia.player.trackArtUrl)
                         }
@@ -740,11 +740,11 @@ Item {
                                     scale: mbMa.pressed ? 0.9 : 1
                                     Behavior on color { ColorAnimation { duration: Config.ms(120) } }
                                     Behavior on scale { SpringAnim { token: "ctlTile" } }
-                                    Text {
+                                    Ico {
                                         anchors.centerIn: parent
-                                        text: mb.modelData.a === "play" ? (pMedia.player && pMedia.player.isPlaying ? "\uf04c" : "\uf04b") : mb.modelData.i
-                                        font.family: ct.nf
-                                        font.pixelSize: mb.big ? 18 : 14
+                                        name: mb.modelData.a === "play" ? (pMedia.player && pMedia.player.isPlaying ? "\uf04c" : "\uf04b") : mb.modelData.i
+                                        
+                                        size: mb.big ? 18 : 14
                                         color: mb.big ? Config.s2 : "white"
                                     }
                                     MouseArea {
@@ -912,9 +912,10 @@ Item {
                                     y: 10
                                     text: sc.modelData.net ? ("\uf063 " + ct.fmtRate(SysStats.rxKbps) + "   \uf062 " + ct.fmtRate(SysStats.txKbps)) : (SysStats.cpu + "%")
                                     color: "white"
-                                    font.family: ct.nf
+                                    
                                     font.pixelSize: 11
-                                }
+ font.family: "JetBrainsMono Nerd Font"
+}
                                 Shape {
                                     id: sparkShape
                                     x: 0
@@ -964,10 +965,10 @@ Item {
 
                             RowLayout {
                                 spacing: 16
-                                Text {
-                                    text: ct.wicon(Weather.code)
-                                    font.family: ct.nf
-                                    font.pixelSize: 64
+                                Ico {
+                                    name: ct.wicon(Weather.code)
+                                    
+                                    size: 64
                                     color: Config.accent
                                 }
                                 ColumnLayout {
@@ -990,7 +991,7 @@ Item {
                                     required property var modelData
                                     Layout.fillWidth: true
                                     spacing: 10
-                                    Text { text: wr.modelData.icon; font.family: ct.nf; font.pixelSize: 13; color: Config.accent; Layout.preferredWidth: 20 }
+                                    Ico { name: wr.modelData.icon; size: 13; color: Config.accent; Layout.preferredWidth: 20 }
                                     Text { text: wr.modelData.label; color: "#a8a8a8"; font.family: Config.fontFamily; font.pixelSize: 13; Layout.fillWidth: true }
                                     Text { text: wr.modelData.v; color: "white"; font.family: Config.fontFamily; font.pixelSize: 13; font.bold: true }
                                 }
@@ -1032,10 +1033,10 @@ Item {
                                             font.bold: true
                                             Layout.preferredWidth: 46
                                         }
-                                        Text {
-                                            text: ct.wicon(fd.modelData.code)
-                                            font.family: ct.nf
-                                            font.pixelSize: 18
+                                        Ico {
+                                            name: ct.wicon(fd.modelData.code)
+                                            
+                                            size: 18
                                             color: Config.accent
                                             Layout.preferredWidth: 26
                                         }

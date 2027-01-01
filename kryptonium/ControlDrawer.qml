@@ -10,8 +10,8 @@ Item {
     required property var cp
 
     readonly property string nf: "JetBrainsMono Nerd Font"
-    readonly property color card: Config.s3
-    readonly property color cardHi: Config.s4
+    readonly property color card: Config.cardS3
+    readonly property color cardHi: Config.cardS4
     readonly property var tabs: [
         { icon: "\uf252", label: I18n.tr("Timer") },
         { icon: "\uf017", label: I18n.tr("Stopwatch") },
@@ -159,7 +159,7 @@ Item {
         width: 62
         height: parent.height
         radius: 20
-        color: Config.s2
+        color: Config.cardS2
 
         Rectangle {
             x: 6
@@ -227,7 +227,7 @@ Item {
                     height: 38
                     radius: 19
                     color: rbMa.containsMouse ? dw.cardHi : "transparent"
-                    Text { anchors.centerIn: parent; text: rb.modelData.icon; font.family: dw.nf; font.pixelSize: 14; color: "#c8c8c8" }
+                    Ico { anchors.centerIn: parent; name: rb.modelData.icon; size: 14; color: "#c8c8c8" }
                     MouseArea {
                         id: rbMa
                         anchors.fill: parent
@@ -504,7 +504,7 @@ Item {
                     Column {
                         anchors.centerIn: parent
                         spacing: 6
-                        Text { anchors.horizontalCenter: parent.horizontalCenter; text: qa.modelData.icon; font.family: dw.nf; font.pixelSize: 20; color: qa.lit ? Config.accent : "#c0c0c0" }
+                        Ico { anchors.horizontalCenter: parent.horizontalCenter; name: qa.modelData.icon; size: 20; color: qa.lit ? Config.accent : "#c0c0c0" }
                         Text { anchors.horizontalCenter: parent.horizontalCenter; text: qa.modelData.label; font.family: Config.fontFamily; font.pixelSize: 11; color: "white" }
                     }
                     MouseArea {

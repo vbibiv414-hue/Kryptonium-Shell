@@ -92,7 +92,7 @@ PanelWindow {
         width: Math.max(1, pw.pr.width + (pw.cw - pw.pr.width) * t)
         height: Math.max(1, pw.pr.height + (pw.ch - pw.pr.height) * t)
         radius: Math.max(0, Math.min(pr0, Math.min(width, height) / 2) + (20 - pr0) * Math.min(1, t))
-        color: Qt.alpha(Config.s2, 0.949)
+        color: Qt.alpha(Config.s2, Config.glassOn ? 0.55 : 0.949)
         border.width: 1
         border.color: "#2effffff"
         opacity: Math.min(1, t * 5)
@@ -140,7 +140,7 @@ PanelWindow {
                                 Layout.preferredHeight: 30
                                 radius: 15
                                 color: vr.muted ? "#3a2a2a" : (muteMa.containsMouse ? Config.s4 : Config.s4)
-                                Text { anchors.centerIn: parent; text: vr.muted ? vr.modelData.off : vr.modelData.icon; font.family: pw.nf; font.pixelSize: 13; color: vr.muted ? "#ff8a8a" : Config.accent }
+                                Ico { anchors.centerIn: parent; name: vr.muted ? vr.modelData.off : vr.modelData.icon; size: 13; color: vr.muted ? "#ff8a8a" : Config.accent }
                                 MouseArea {
                                     id: muteMa
                                     anchors.fill: parent
@@ -196,13 +196,13 @@ PanelWindow {
                     spacing: 6
                     Row {
                         spacing: 8
-                        Text { text: "\uf1eb"; font.family: pw.nf; font.pixelSize: 15; color: Config.accent }
+                        Ico { name: "\uf1eb"; size: 15; color: Config.accent }
                         Text { text: pw.ssid !== "" ? pw.ssid : I18n.tr("Network"); color: "white"; font.family: Config.fontFamily; font.pixelSize: 13; font.bold: true }
                     }
                     Row {
                         spacing: 18
-                        Text { text: "\uf063 " + pw.rate(SysStats.rxKbps); color: "#c8c8c8"; font.family: pw.nf; font.pixelSize: 12 }
-                        Text { text: "\uf062 " + pw.rate(SysStats.txKbps); color: "#c8c8c8"; font.family: pw.nf; font.pixelSize: 12 }
+                        Text { text: "\uf063 " + pw.rate(SysStats.rxKbps); color: "#c8c8c8"; font.pixelSize: 12; font.family: "JetBrainsMono Nerd Font" }
+                        Text { text: "\uf062 " + pw.rate(SysStats.txKbps); color: "#c8c8c8"; font.pixelSize: 12; font.family: "JetBrainsMono Nerd Font" }
                     }
                     Shape {
                         id: netShape
@@ -228,11 +228,11 @@ PanelWindow {
                 Row {
                     spacing: 14
                     anchors.verticalCenter: parent.verticalCenter
-                    Text {
+                    Ico {
                         anchors.verticalCenter: parent.verticalCenter
-                        text: SysStats.charging ? "\uf0e7" : "\uf240"
-                        font.family: pw.nf
-                        font.pixelSize: 30
+                        name: SysStats.charging ? "\uf0e7" : "\uf240"
+                        
+                        size: 30
                         color: SysStats.battery <= 20 && !SysStats.charging ? "#ff6b6b" : Config.accent
                     }
                     Column {
@@ -307,7 +307,7 @@ PanelWindow {
                         Layout.preferredHeight: 28
                         radius: 14
                         color: pvMa.containsMouse ? Config.s4 : "transparent"
-                        Text { anchors.centerIn: parent; text: "\uf053"; font.family: pw.nf; font.pixelSize: 11; color: "white" }
+                        Ico { anchors.centerIn: parent; name: "\uf053"; size: 11; color: "white" }
                         MouseArea { id: pvMa; anchors.fill: parent; hoverEnabled: true; onClicked: pw.month = new Date(pw.month.getFullYear(), pw.month.getMonth() - 1, 1) }
                     }
                     Text {
@@ -324,7 +324,7 @@ PanelWindow {
                         Layout.preferredHeight: 28
                         radius: 14
                         color: nxMa.containsMouse ? Config.s4 : "transparent"
-                        Text { anchors.centerIn: parent; text: "\uf054"; font.family: pw.nf; font.pixelSize: 11; color: "white" }
+                        Ico { anchors.centerIn: parent; name: "\uf054"; size: 11; color: "white" }
                         MouseArea { id: nxMa; anchors.fill: parent; hoverEnabled: true; onClicked: pw.month = new Date(pw.month.getFullYear(), pw.month.getMonth() + 1, 1) }
                     }
                 }
